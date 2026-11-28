@@ -99,40 +99,52 @@ export default function DailyFileMessage(props: MessageProps) {
             streamProtocol: 'mqtt'
         }));
 
-        const ds = await dsAPI.getDataStreamById(dsId);
-        const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
-        const latestObservationQuery = await ds.searchObservations(
-            new ObservationFilter({
-                phenomenonTime: `${windowStartIso}/now`,
-                order: 'desc',
-            }),
-            15,
-        );
-        const latestObservationArray = await latestObservationQuery.nextPage();
-        if (!isActive() || !Array.isArray(latestObservationArray)) return;
+        try {
+            const ds = await dsAPI.getDataStreamById(dsId);
+            const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
+            const latestObservationQuery = await ds.searchObservations(
+                new ObservationFilter({
+                    phenomenonTime: `${windowStartIso}/now`,
+                    order: 'desc',
+                }),
+                15,
+            );
+            const latestObservationArray = await latestObservationQuery.nextPage();
+            if (!isActive() || !Array.isArray(latestObservationArray) || latestObservationArray.length === 0) return;
 
-        const messages: DailyFileType[] = latestObservationArray.flatMap((observation: any) => {
-            const message = observation?.result?.rpmMessage
-                ?? observation?.result?.rapiscanMessage
-                ?? observation?.result?.aspectMessage;
-            if (!message) return [];
-            return [{
-                id: idVal.current++,
-                name: currentLane,
-                message,
-                timestamp: observation?.resultTime ?? "",
-            }];
-        });
-        setDailyFileMessages(messages);
+            const messages: DailyFileType[] = latestObservationArray.flatMap((observation: any) => {
+                const message = observation?.result?.rpmMessage
+                    ?? observation?.result?.rapiscanMessage
+                    ?? observation?.result?.aspectMessage;
+                if (!message) return [];
+                return [{
+                    id: idVal.current++,
+                    name: currentLane,
+                    message,
+                    timestamp: observation?.resultTime ?? "",
+                }];
+            });
+            if (messages.length === 0) return;
+
+            // Merge best-effort backfill behind any live MQTT messages that already arrived so
+            // live-only (non-persisted) dailyFile deployments never clobber incoming realtime lines.
+            setDailyFileMessages((previous) => {
+                if (previous.length === 0) return messages.slice(0, 15);
+                const seen = new Set(previous.map((item) => `${item.timestamp}\u0000${item.message}`));
+                const appended = messages.filter((item) => !seen.has(`${item.timestamp}\u0000${item.message}`));
+                return [...previous, ...appended].slice(0, 15);
+            });
+        } catch {
+            // Optional best-effort backfill: dailyFile runs live-only on OSCAR 4.0+ while
+            // DailyFileSliceHandler serves published completed-day CSVs; live MQTT streams populate
+            // this accordion cleanly without warnings when no persisted rows exist.
+        }
     }, [currentLane, props.dataSourcesByLane]);
 
     useEffect(() => {
         let active = true;
         if (props.dataSourcesByLane) {
-            void fetchLatestMessage(() => active).catch((error) => {
-                if (active)
-                    console.warn("Unable to fetch latest daily file message", error);
-            });
+            void fetchLatestMessage(() => active);
         }
 
         const removeSubscriptions = addSubscriptionCallbacks();

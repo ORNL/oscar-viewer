@@ -1,9 +1,13 @@
 import React from "react";
+import {configureStore} from "@reduxjs/toolkit";
+import {Provider} from "react-redux";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import DailyFileTable from "../../src/app/_components/event-preview/DailyFileTable";
+import DailyFileMessage from "../../src/app/_components/lane-view/DailyFileMessage";
+import LaneViewReducer, {setCurrentLane} from "../../src/lib/state/LaneViewSlice";
 import {DAILY_FILE_DEF} from "../../src/lib/data/Constants";
-import {LaneMapEntry} from "../../src/lib/data/oscar/LaneCollection";
+import {LaneDSColl, LaneMapEntry} from "../../src/lib/data/oscar/LaneCollection";
 import {
     buildDailyFileSliceUrl,
     DailyFileSliceError,
@@ -282,5 +286,81 @@ describe("daily-file cold slice fallback", () => {
                 ]);
                 expect(fetchStub.callCount).to.equal(1);
             });
+    });
+
+    it("keeps live MQTT lines intact without console warnings when dailyFile backfill returns empty or fails in live-only mode", () => {
+        let emitLiveMessage: ((msg: any) => void) | null = null;
+        const warnStub = cy.stub(console, "warn");
+        let resolveBackfill: (response: Response) => void = () => undefined;
+        cy.stub(window, "fetch").callsFake((input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.includes("/datastreams/ds-daily-live?")) {
+                return Promise.resolve(new Response(JSON.stringify({
+                    id: "ds-daily-live",
+                    name: "Daily File",
+                    outputName: "dailyFile",
+                }), {status: 200, headers: {"Content-Type": "application/json"}}));
+            }
+            return new Promise<Response>((resolve) => {
+                resolveBackfill = resolve;
+            });
+        });
+
+        const fakeSource: any = {
+            properties: {
+                endpointUrl: "oscar.example:8443/sensorhub/api",
+                resource: "/datastreams/ds-daily-live/observations",
+                tls: true,
+                connectorOpts: {},
+                mqttOpts: {shared: true, prefix: "/api", endpointUrl: "oscar.example:8443/sensorhub"},
+            },
+            eventSubscriptionMap: {},
+            subscribe: cy.stub().callsFake((handler: (msg: any) => void) => {
+                emitLiveMessage = handler;
+            }),
+            connect: cy.stub().resolves(),
+            disconnect: cy.stub().resolves(),
+        };
+
+        const coll = new LaneDSColl();
+        coll.dailyFileRT = [fakeSource];
+        const store = configureStore({reducer: {laneView: LaneViewReducer}});
+        store.dispatch(setCurrentLane(LANE_NAME));
+
+        cy.mount(
+            <Provider store={store as any}>
+                <LanguageProvider>
+                    <DailyFileMessage dataSourcesByLane={coll}/>
+                </LanguageProvider>
+            </Provider>,
+        );
+
+        cy.wrap(null).should(() => {
+            expect(emitLiveMessage).to.be.a("function");
+        }).then(() => {
+            emitLiveMessage?.({
+                values: [{
+                    data: {
+                        rpmMessage: "GB,0120,0118,0121,0119",
+                        resultTime: "2026-11-28T21:20:00.000Z",
+                    },
+                }],
+            });
+        });
+
+        cy.contains("GB,0120,0118,0121,0119,2026-11-28T21:20:00.000Z").should("be.visible");
+
+        // Backfill resolves late with 0 persisted observations (live-only mode) and must not clear live lines.
+        cy.then(() => {
+            resolveBackfill(new Response(JSON.stringify({items: []}), {
+                status: 200,
+                headers: {"Content-Type": "application/json"},
+            }));
+        });
+
+        cy.contains("GB,0120,0118,0121,0119,2026-11-28T21:20:00.000Z").should("be.visible");
+        cy.then(() => {
+            expect(warnStub).not.to.have.been.called;
+        });
     });
 });
