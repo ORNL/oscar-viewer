@@ -22,6 +22,8 @@ import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 
+const DAILY_FILE_LOOKBACK_MS = 60 * 60_000;
+
 interface MessageProps {
     dataSourcesByLane: LaneDSColl;
 }
@@ -98,7 +100,14 @@ export default function DailyFileMessage(props: MessageProps) {
         }));
 
         const ds = await dsAPI.getDataStreamById(dsId);
-        const latestObservationQuery = await ds.searchObservations(new ObservationFilter({order: 'desc'}), 15);
+        const windowStartIso = new Date(Math.max(0, Date.now() - DAILY_FILE_LOOKBACK_MS)).toISOString();
+        const latestObservationQuery = await ds.searchObservations(
+            new ObservationFilter({
+                phenomenonTime: `${windowStartIso}/now`,
+                order: 'desc',
+            }),
+            15,
+        );
         const latestObservationArray = await latestObservationQuery.nextPage();
         if (!isActive() || !Array.isArray(latestObservationArray)) return;
 
