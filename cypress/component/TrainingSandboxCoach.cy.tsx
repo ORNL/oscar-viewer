@@ -32,8 +32,8 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 34-guide entries", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(34);
+    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 35-guide entries", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(35);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
         expect(getVideoGuideBySlug("32-custom-widget-dashboards")?.badge).to.equal("32");
