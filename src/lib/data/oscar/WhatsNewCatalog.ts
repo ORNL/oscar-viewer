@@ -264,6 +264,31 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 },
                 videoGuideSlug: '30-zero-login-github-system-update',
             },
+            {
+                id: 'headscale-caddy-authentik-ztna',
+                audience: 'admin',
+                titles: {
+                    en: 'Self-Hosted Zero-Trust Remote Access: Headscale + Caddy + Authentik (/users)',
+                    es: 'Acceso remoto Zero-Trust autohospedado: Headscale + Caddy + Authentik (/users)',
+                    fr: 'Accès distant Zero-Trust auto-hébergé : Headscale + Caddy + Authentik (/users)',
+                    el: 'Αυτοφιλοξενούμενη πρόσβαση Zero-Trust: Headscale + Caddy + Authentik (/users)',
+                },
+                summaries: {
+                    en: 'Upgraded remote access to a self-hosted Docker Compose Headscale + Caddy + Authentik stack with automatic HTTPS, direct Authentik forward-auth SSO (X-Authentik-Username / X-Authentik-Groups), instant access revocation at Caddy, and preserved local offline Passkeys when WAN is down.',
+                    es: 'Acceso remoto actualizado a una pila autohospedada en Docker Compose de Headscale + Caddy + Authentik con HTTPS automático, SSO directo forward-auth de Authentik (X-Authentik-Username / X-Authentik-Groups), revocación instantánea en Caddy y Passkeys locales sin conexión preservadas.',
+                    fr: 'Accès distant migré vers une pile Docker Compose auto-hébergée Headscale + Caddy + Authentik avec HTTPS automatique, SSO forward-auth Authentik direct (X-Authentik-Username / X-Authentik-Groups), révocation instantanée sur Caddy et conservation des Passkeys locales hors ligne.',
+                    el: 'Αναβαθμισμένη απομακρυσμένη πρόσβαση με αυτοφιλοξενούμενη στοίβα Docker Compose Headscale + Caddy + Authentik, αυτόματο HTTPS, άμεσο forward-auth SSO Authentik (X-Authentik-Username / X-Authentik-Groups), άμεση ανάκληση στον Caddy και διατήρηση των τοπικών Passkeys εκτός σύνδεσης.',
+                },
+                helpTab: 0,
+                route: '/users',
+                routeLabels: {
+                    en: 'Open Users & Access',
+                    es: 'Abrir Usuarios y acceso',
+                    fr: 'Ouvrir Utilisateurs et accès',
+                    el: 'Άνοιγμα Χρηστών & πρόσβασης',
+                },
+                videoGuideSlug: '21-federated-sso-passkey-onboarding-and-revocation',
+            },
         ],
     },
     {

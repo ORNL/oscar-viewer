@@ -528,7 +528,7 @@ export default function CargoUffViewerDialog({
                 setMetadata(meta);
                 setLoadingMeta(false);
 
-                // Stage 0: Instant ~40 KB preview.jpg (< 80 ms over WAN/Octelium!)
+                // Stage 0: Instant ~40 KB preview.jpg (< 80 ms over WAN / Headscale + Caddy Zero-Trust!)
                 if (meta.previewEntryPath) {
                     readBlobUrl(meta.previewEntryPath, meta.uffUuid, 'image/jpeg')
                         .then((url) => {
