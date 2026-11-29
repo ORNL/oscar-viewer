@@ -1,6 +1,19 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.1 (Beignet)
+
+### Added
+
+- Added 1-click **Federation Hub Control Center** deep-links from **Users & Access -> Users & Roles** (`#users`) and **System Update** (`#updates`, `#sites`, `#users`) across all 4 locales (`en`, `es`, `fr`, `el`) when an external Hub URL is configured (`ORNL/oscar-viewer#62`), keeping shortcuts completely hidden on offline air-gapped deployments.
+- Registered **Video Guide #35** (*Deploy, Connect & Manage the Zero-Trust Federation Hub*) across all 4 locales in `VideoGuidesCatalog.ts` and `WhatsNewCatalog.ts` (`ORNL/oscar-viewer#61`).
+- Added Android 11–17 Passkey CA certificate import UX, Training Sandbox Extend `+2h`, and **What's New** release highlights modal (`ORNL/oscar-viewer#59`).
+
+### Changed
+
+- Migrated Zero-Trust Tunnel SSO self-heal and UI copy from Octelium to the self-hosted **Headscale + Tailscale WireGuard + Caddy + Authentik** stack (`X-Authentik-Username`, `X-Authentik-Groups`) (`ORNL/oscar-viewer#60`).
+- Synchronized **OSCAR 4.0.1 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, and `WhatsNewCatalog.ts`.
+
 ## 4.0.0 (Beignet)
 
 ### Added
