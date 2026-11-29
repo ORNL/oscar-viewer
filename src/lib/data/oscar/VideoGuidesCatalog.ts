@@ -736,6 +736,25 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
             el: 'Διαμορφώστε Σύστημα κινητού ανιχνευτή (σακίδιο RS-350 ή φορητό Kromek D5) στο SensorHub Admin, παρακολουθήστε ζωντανά ίχνη GPS και συναγερμούς στον Χάρτη (/map) και επιθεωρήστε φάσματα γάμμα 1.024 καναλιών και την κατάσταση εσωτερικού χώρου στην Προβολή λωρίδας (/lane-view).',
         },
     ),
+    makeGuide(
+        '34',
+        '34-start-training-sandbox-and-academy',
+        'C',
+        '46s',
+        '3991.9 KiB',
+        {
+            en: 'Launch the Training Sandbox & Start Your First Guided Academy Lab',
+            es: 'Iniciar el Entorno de Práctica y comenzar el primer laboratorio guiado',
+            fr: 'Lancer le Bac à sable de formation et démarrer votre premier atelier guidé',
+            el: 'Εκκίνηση Περιβάλλοντος Εκπαίδευσης & έναρξη του πρώτου καθοδηγούμενου εργαστηρίου',
+        },
+        {
+            en: 'First-time quick start: open Help (?) → Manual & Video Guides, launch the isolated Hands-On Training Sandbox (:8444 or remote tunnel subdomain) with zero impact on live data, open Training Coach to review the 3 role tracks (22 labs) and Role Permissions, and practice safely in Lab 1.2 (Health & Faults).',
+            es: 'Inicio rápido: abra Ayuda (?) → Manual y videoguías, inicie el Entorno práctico de formación (:8444 o subdominio de túnel remoto) sin impacto en datos reales, abra Guía de Práctica para revisar los 3 itinerarios (22 laboratorios) y Permisos por rol, y practique con seguridad en el Lab 1.2 (Salud y fallos).',
+            fr: 'Démarrage rapide : ouvrez Aide (?) → Manuel et guides vidéo, lancez le Bac à sable de formation isolé (:8444 ou sous-domaine de tunnel distant) sans impact réel, ouvrez Coach Formation pour voir les 3 parcours (22 ateliers) et Droits par rôle, puis pratiquez en sécurité dans l’atelier 1.2 (Santé et défauts).',
+            el: 'Γρήγορη εκκίνηση: ανοίξτε Βοήθεια (?) → Εγχειρίδιο & βιντεοοδηγοί, εκκινήστε το απομονωμένο Περιβάλλον Εκπαίδευσης (:8444 ή απομακρυσμένη σήραγγα) χωρίς επίδραση σε πραγματικά δεδομένα, ανοίξτε τον Οδηγό Εκπαίδευσης (3 διαδρομές, 22 εργαστήρια) και εξασκηθείτε με ασφάλεια στο Εργ. 1.2 (Υγεία & σφάλματα).',
+        },
+    ),
 ];
 
 const GUIDE_BY_SLUG = new Map<string, VideoGuideEntry>(
@@ -756,7 +775,7 @@ export function resolveVideoGuidesBySlugs(slugs: readonly string[]): VideoGuideE
 }
 
 const ROUTE_VIDEO_GUIDE_SLUGS: Record<string, readonly string[]> = {
-    '/': ['09-dashboard-monitoring-and-quick-adjudication', '10-operational-views-scoping'],
+    '/': ['09-dashboard-monitoring-and-quick-adjudication', '34-start-training-sandbox-and-academy', '10-operational-views-scoping'],
     '/quick-view': ['09-dashboard-monitoring-and-quick-adjudication', '10-operational-views-scoping'],
     '/dashboards': ['32-custom-widget-dashboards', '09-dashboard-monitoring-and-quick-adjudication', '10-operational-views-scoping'],
     '/lane-view': ['11-live-lane-video-and-charts', '33-mobile-radiation-detectors', '29-lane-webrelay-lights-and-sound'],
@@ -768,7 +787,7 @@ const ROUTE_VIDEO_GUIDE_SLUGS: Record<string, readonly string[]> = {
     '/map': ['33-mobile-radiation-detectors', '25-pluggable-runtime-extensions-and-pmtiles', '15-status-of-health-and-site-map', '06-admin-manual-lane-and-site-diagram'],
     '/national-view': ['20-multi-node-federation-vehicle-search-and-report', '16-national-statistics-and-reports'],
     '/report': ['20-multi-node-federation-vehicle-search-and-report', '16-national-statistics-and-reports', '17-vehicle-ocr-and-adjudication'],
-    '/users': ['30-zero-login-github-system-update', '19-viewer-users-passkeys-and-access', '21-federated-sso-passkey-onboarding-and-revocation', '08-viewer-signin-language-and-nodes'],
+    '/users': ['30-zero-login-github-system-update', '19-viewer-users-passkeys-and-access', '34-start-training-sandbox-and-academy', '21-federated-sso-passkey-onboarding-and-revocation', '08-viewer-signin-language-and-nodes'],
     '/servers': ['20-multi-node-federation-vehicle-search-and-report', '08-viewer-signin-language-and-nodes', '19-viewer-users-passkeys-and-access'],
     '/usb-backups': ['24-continual-and-occasional-usb-backups', '03-archive-and-snapshot-backup'],
     '/extensions': ['25-pluggable-runtime-extensions-and-pmtiles', '27-cargo-uff-smb-and-xray-inspection', '07-admin-eml-plugin-setup'],
@@ -822,7 +841,7 @@ export const GLOSSARY_INDEX_GUIDE_SLUGS: Readonly<Record<number, readonly string
     15: ['25-pluggable-runtime-extensions-and-pmtiles', '27-cargo-uff-smb-and-xray-inspection', '07-admin-eml-plugin-setup'],
     16: ['24-continual-and-occasional-usb-backups', '03-archive-and-snapshot-backup'],
     17: ['27-cargo-uff-smb-and-xray-inspection'],
-    18: ['28-hands-on-training-sandbox'],
+    18: ['34-start-training-sandbox-and-academy', '28-hands-on-training-sandbox'],
     19: ['29-lane-webrelay-lights-and-sound'],
     21: ['32-custom-widget-dashboards'],
     22: ['33-mobile-radiation-detectors'],
@@ -837,15 +856,15 @@ export const VIDEO_GUIDE_UI_STRINGS: Record<Locale, VideoGuideUiStrings> = {
         closeVideoLabel: 'Close video',
         captionsNote: '1080p H.264 · synchronized closed captions (.vtt) in 4 languages (English, Español, Français, Ελληνικά) included; zero data loaded until played.',
         localCatalogCardTitle: 'Built-In How-To Video Guides (`/video-guides/index.html`)',
-        localCatalogCardDesc: '33 compressed 1080p workflow screen recordings (< 2 min each, ~40 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.',
+        localCatalogCardDesc: '34 compressed 1080p workflow screen recordings (< 2 min each, ~86 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.',
         openLocalCatalogButtonLabel: 'Open Local Video Guide Page',
         openGithubCatalogButtonLabel: 'ORNL/oscar-video-guides (GitHub)',
-        inAppCatalogHeading: 'Browse & Play All 33 Workflow Video Guides Inline',
+        inAppCatalogHeading: 'Browse & Play All 34 Workflow Video Guides Inline',
         inAppCatalogHint: 'Expand a track below and select any workflow to play it directly inside this dialog.',
         tracks: {
             A: 'Track A — CLI Deployment, Field Staging, Storage, Scaling & Regression (01–03, 22–23, 26, 31)',
             B: 'Track B — SensorHub Admin Configuration (04–07)',
-            C: 'Track C — OSCAR Viewer Console, Custom Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–33)',
+            C: 'Track C — OSCAR Viewer Console, Custom Dashboards, Mobile Detectors, USB Backups, Extensions, Cargo UFF, Sandbox & Federation (08–21, 24–25, 27–30, 32–34)',
         },
     },
     es: {
@@ -856,15 +875,15 @@ export const VIDEO_GUIDE_UI_STRINGS: Record<Locale, VideoGuideUiStrings> = {
         closeVideoLabel: 'Cerrar vídeo',
         captionsNote: '1080p H.264 · incluye subtítulos sincronizados (.vtt) en 4 idiomas (English, Español, Français, Ελληνικά); no descarga datos hasta reproducir.',
         localCatalogCardTitle: 'Videoguías prácticas integradas (`/video-guides/index.html`)',
-        localCatalogCardDesc: '33 grabaciones cortas en 1080p (< 2 min cada una, ~40 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.',
+        localCatalogCardDesc: '34 grabaciones cortas en 1080p (< 2 min cada una, ~86 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.',
         openLocalCatalogButtonLabel: 'Abrir catálogo local de videoguías',
         openGithubCatalogButtonLabel: 'ORNL/oscar-video-guides (GitHub)',
-        inAppCatalogHeading: 'Explorar y reproducir las 33 videoguías aquí mismo',
+        inAppCatalogHeading: 'Explorar y reproducir las 34 videoguías aquí mismo',
         inAppCatalogHint: 'Despliegue una sección y pulse cualquier guía para reproducirla directamente en este cuadro de diálogo.',
         tracks: {
             A: 'Bloque A — Despliegue CLI, preparación de campo, almacenamiento y regresión (01–03, 22–23, 26, 31)',
             B: 'Bloque B — Configuración en SensorHub Admin (04–07)',
-            C: 'Bloque C — Operaciones de consola, paneles personalizados, detectores móviles, copias USB, extensiones, UFF, práctica y federación (08–21, 24–25, 27–30, 32–33)',
+            C: 'Bloque C — Operaciones de consola, paneles personalizados, detectores móviles, copias USB, extensiones, UFF, práctica y federación (08–21, 24–25, 27–30, 32–34)',
         },
     },
     fr: {
@@ -875,15 +894,15 @@ export const VIDEO_GUIDE_UI_STRINGS: Record<Locale, VideoGuideUiStrings> = {
         closeVideoLabel: 'Fermer la vidéo',
         captionsNote: '1080p H.264 · sous-titres synchronisés (.vtt) inclus en 4 langues (English, Español, Français, Ελληνικά) ; aucune donnée chargée avant lecture.',
         localCatalogCardTitle: 'Guides vidéo pratiques intégrés (`/video-guides/index.html`)',
-        localCatalogCardDesc: '33 courtes captures 1080p (< 2 min chacune, ~40 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.',
+        localCatalogCardDesc: '34 courtes captures 1080p (< 2 min chacune, ~86 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.',
         openLocalCatalogButtonLabel: 'Ouvrir la page locale des guides vidéo',
         openGithubCatalogButtonLabel: 'ORNL/oscar-video-guides (GitHub)',
-        inAppCatalogHeading: 'Parcourir et lire les 33 guides vidéo intégrés',
+        inAppCatalogHeading: 'Parcourir et lire les 34 guides vidéo intégrés',
         inAppCatalogHint: 'Dépliez une catégorie ci-dessous et sélectionnez un guide pour le lire directement dans cette fenêtre.',
         tracks: {
             A: 'Volet A — Déploiement CLI, préparation terrain, stockage et régression (01–03, 22–23, 26, 31)',
             B: 'Volet B — Configuration dans SensorHub Admin (04–07)',
-            C: 'Volet C — Opérations de console, tableaux de bord personnalisés, détecteurs mobiles, sauvegardes USB, extensions, UFF, bac à sable et fédération (08–21, 24–25, 27–30, 32–33)',
+            C: 'Volet C — Opérations de console, tableaux de bord personnalisés, détecteurs mobiles, sauvegardes USB, extensions, UFF, bac à sable et fédération (08–21, 24–25, 27–30, 32–34)',
         },
     },
     el: {
@@ -894,15 +913,15 @@ export const VIDEO_GUIDE_UI_STRINGS: Record<Locale, VideoGuideUiStrings> = {
         closeVideoLabel: 'Κλείσιμο βίντεο',
         captionsNote: '1080p H.264 · περιλαμβάνει συγχρονισμένους υπότιτλους (.vtt) σε 4 γλώσσες (English, Español, Français, Ελληνικά)· μηδενική φόρτωση δεδομένων πριν την αναπαραγωγή.',
         localCatalogCardTitle: 'Ενσωματωμένοι βιντεοοδηγοί εργασιών (`/video-guides/index.html`)',
-        localCatalogCardDesc: '33 συμπιεσμένα βίντεο 1080p (< 2 λεπ. έκαστο, ~40 MiB συνολικά) ενσωματωμένα τοπικά στο OSCAR για σταθμούς εκτός δικτύου, με συγχρονισμένους υπότιτλους.',
+        localCatalogCardDesc: '34 συμπιεσμένα βίντεο 1080p (< 2 λεπ. έκαστο, ~86 MiB συνολικά) ενσωματωμένα τοπικά στο OSCAR για σταθμούς εκτός δικτύου, με συγχρονισμένους υπότιτλους.',
         openLocalCatalogButtonLabel: 'Άνοιγμα τοπικής σελίδας βιντεοοδηγών',
         openGithubCatalogButtonLabel: 'ORNL/oscar-video-guides (GitHub)',
-        inAppCatalogHeading: 'Περιήγηση & αναπαραγωγή και των 33 βιντεοοδηγών εντός παραθύρου',
+        inAppCatalogHeading: 'Περιήγηση & αναπαραγωγή και των 34 βιντεοοδηγών εντός παραθύρου',
         inAppCatalogHint: 'Αναπτύξτε μια ενότητα παρακάτω και επιλέξτε οποιονδήποτε οδηγό για άμεση αναπαραγωγή.',
         tracks: {
             A: 'Ενότητα A — Εγκατάσταση CLI, προετοιμασία πεδίου, αποθήκευση & παλινδρόμηση (01–03, 22–23, 26, 31)',
             B: 'Ενότητα B — Διαμόρφωση στο SensorHub Admin (04–07)',
-            C: 'Ενότητα C — Λειτουργίες κονσόλας, προσαρμοσμένοι πίνακες, κινητοί ανιχνευτές, αντίγραφα USB, επεκτάσεις, UFF, εκπαίδευση & ομοσπονδία (08–21, 24–25, 27–30, 32–33)',
+            C: 'Ενότητα C — Λειτουργίες κονσόλας, προσαρμοσμένοι πίνακες, κινητοί ανιχνευτές, αντίγραφα USB, επεκτάσεις, UFF, εκπαίδευση & ομοσπονδία (08–21, 24–25, 27–30, 32–34)',
         },
     },
 };

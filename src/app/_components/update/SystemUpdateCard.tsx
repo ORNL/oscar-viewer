@@ -26,7 +26,12 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import ScienceRoundedIcon from '@mui/icons-material/ScienceRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import {
+    OSCAR_OPEN_WHATS_NEW_EVENT,
+    WHATS_NEW_UI_STRINGS,
+} from '@/lib/data/oscar/WhatsNewCatalog';
 import {
     applyGitHubSystemUpdate,
     checkGitHubSystemUpdate,
@@ -712,6 +717,16 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                     label={copy.diskSpaceBadge(status.availableDiskGib)}
                                 />
                             )}
+                            <Button
+                                size="small"
+                                variant="text"
+                                startIcon={<NewReleasesRoundedIcon fontSize="small" />}
+                                onClick={() => window.dispatchEvent(new Event(OSCAR_OPEN_WHATS_NEW_EVENT))}
+                                data-testid="system-update-whats-new-btn"
+                                sx={{ textTransform: 'none', ml: 'auto' }}
+                            >
+                                {(WHATS_NEW_UI_STRINGS[language] ?? WHATS_NEW_UI_STRINGS.en).tabLabel}
+                            </Button>
                         </Stack>
 
                         {/* Release Channel Selector: Production (Stable — Latest) vs. Development (Pre-release — Opt-in) */}
@@ -1112,17 +1127,32 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                 </Box>
                             )}
 
-                            <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
+                            <Stack direction="row" spacing={1.5} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ pt: 1 }}>
                                 {status?.state === 'COMPLETED' && !reconnecting && (
-                                    <Button
-                                        variant="contained"
-                                        color="success"
-                                        startIcon={<RefreshRoundedIcon />}
-                                        onClick={() => window.location.reload()}
-                                        data-testid="system-update-reload-btn"
-                                    >
-                                        {copy.reloadConsoleBtn}
-                                    </Button>
+                                    <>
+                                        <Button
+                                            variant="contained"
+                                            color="success"
+                                            startIcon={<NewReleasesRoundedIcon />}
+                                            onClick={() => {
+                                                const url = new URL(window.location.href);
+                                                url.searchParams.set('whatsNew', '1');
+                                                window.location.assign(url.toString());
+                                            }}
+                                            data-testid="system-update-reload-whats-new-btn"
+                                        >
+                                            {(WHATS_NEW_UI_STRINGS[language] ?? WHATS_NEW_UI_STRINGS.en).viewWhatsNewAfterUpgradeBtn}
+                                        </Button>
+                                        <Button
+                                            variant="outlined"
+                                            color="success"
+                                            startIcon={<RefreshRoundedIcon />}
+                                            onClick={() => window.location.reload()}
+                                            data-testid="system-update-reload-btn"
+                                        >
+                                            {copy.reloadConsoleBtn}
+                                        </Button>
+                                    </>
                                 )}
                                 {!isActivelyUpgrading && (
                                     <Button
