@@ -62,6 +62,7 @@ import {
     VideoGuideTrackId,
 } from '@/lib/data/oscar/VideoGuidesCatalog';
 import TrainingSandboxLauncherCard from '@/app/_components/sandbox/TrainingSandboxLauncherCard';
+import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
 
 const SYSTEM_UPDATE_SHORTCUT_COPY: Record<Locale, { title: string; desc: string; button: string }> = {
     en: {
@@ -290,7 +291,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Parquet Cold Tier (`PARQUET_PRIMARY`)',
-                meaning: 'Default storage mode where completed 30-minute PostgreSQL staging partitions across all 26 operational and evidentiary outputs (including `vehicleOcr` and mobile detector streams) split directly at export into ZSTD-compressed Apache Parquet V2 profiles: write-once `RAW_TELEMETRY` (high-rate 1 Hz streams written once and never rewritten) and Bloom-indexed `RAW_EVENTS` (the 9 searchable event/summary streams, compacted into `DAILY_EVENTS` and `MONTHLY_EVENTS`).',
+                meaning: 'Default storage mode where completed 30-minute PostgreSQL staging partitions across all 25 persisted operational and evidentiary outputs (with live-only `dailyFile`) (including `vehicleOcr` and mobile detector streams) split directly at export into ZSTD-compressed Apache Parquet V2 profiles: write-once `RAW_TELEMETRY` (high-rate 1 Hz streams written once and never rewritten) and Bloom-indexed `RAW_EVENTS` (the 9 searchable event/summary streams, compacted into `DAILY_EVENTS` and `MONTHLY_EVENTS`).',
             },
             {
                 term: 'Container & License Plate OCR (`ocrConfig`)',
@@ -1754,6 +1755,11 @@ export default function HelpDialog({
                         <TrainingSandboxLauncherCard
                             locale={activeLocale}
                             onOpenGuidedWalkthrough={onOpenGuidedWalkthrough}
+                        />
+                        <TlsCertificateTrustCard
+                            locale={activeLocale}
+                            defaultExpanded
+                            testIdPrefix="help-tls-cert"
                         />
                         <Paper variant="outlined" sx={{ p: 2 }} data-testid="help-system-update-card">
                             <Stack spacing={1} alignItems="flex-start">

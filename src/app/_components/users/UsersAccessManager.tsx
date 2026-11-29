@@ -90,6 +90,7 @@ import {
     OnboardingPackDialog,
     useBulkStrings,
 } from '@/app/_components/users/OnboardingInviteDialogs';
+import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
 
 interface UsersUiCopy {
     pageTitle: string;
@@ -1384,6 +1385,12 @@ export default function UsersAccessManager() {
                                                 </Button>
                                             </Stack>
                                         )}
+
+                                        <TlsCertificateTrustCard
+                                            locale={locale}
+                                            compact
+                                            testIdPrefix="passkey-tls-cert"
+                                        />
 
                                         {(!passkeyData || passkeyData.passkeys.length === 0) ? (
                                             <Typography variant="body2" color="text.secondary">
