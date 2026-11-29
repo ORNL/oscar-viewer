@@ -502,8 +502,8 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
             el: 'Εγγραφή χρηστών SSO Passkey στο Authentik & πλήρης ανάκληση πρόσβασης',
         },
         {
-            en: 'Create centralized Authentik users, assign oscar-admins/operators/viewers groups, issue 1-tap SSO Passkey setup links, and permanently delete users across Authentik, Octelium, and OSCAR.',
-            es: 'Cree usuarios centralizados en Authentik, asigne grupos oscar-*, envíe enlaces de Passkey de un toque y elimine usuarios en Authentik, Octelium y OSCAR.',
+            en: 'Create centralized Authentik users, assign oscar-admins/operators/viewers groups, issue 1-tap SSO Passkey setup links, and instantly revoke access across Authentik, Caddy + Headscale Zero-Trust, and OSCAR.',
+            es: 'Cree usuarios centralizados en Authentik, asigne grupos oscar-*, envíe enlaces de Passkey de un toque y revoque al instante el acceso en Authentik, Caddy + Headscale Zero-Trust y OSCAR.',
             fr: 'Créez des comptes Authentik centralisés, attribuez les groupes oscar-*, générez des liens Passkey en un clic et révoquez totalement les accès.',
             el: 'Δημιουργήστε κεντρικούς χρήστες Authentik, αναθέστε ομάδες oscar-*, εκδώστε συνδέσμους Passkey ενός αγγίγματος και ανακαλέστε πλήρως την πρόσβαση.',
         },

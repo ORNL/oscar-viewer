@@ -187,7 +187,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Users & Access (`/users`)',
-                summary: 'Self-service account management for registering offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and changing local passwords (independent from Octelium Zero-Trust tunnel credentials), plus non-IT Administrator controls for Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste User Enrollment with ready-to-send startup messages and 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`) with 1-click launch into `/servers?auth=bearer`, Corporate or Self-Hosted (`ORNL/oscar-federation-hub`) OIDC / Trusted Tunnel SSO policy (`X-Octelium-Groups`, optional private-CA PEM trust, and 1-click Open Federated User Console), and the Backup & Hardware Replacement checklist.',
+                summary: 'Self-service account management for registering offline FIDO2 / WebAuthn Passkeys (Face ID, Touch ID, Windows Hello, YubiKey) and changing local passwords (independent from Headscale + Caddy + Authentik Zero-Trust remote-access credentials), plus non-IT Administrator controls for Users & Roles (`Administrator`, `Operator`, `Viewer`), Bulk CSV/Paste User Enrollment with ready-to-send startup messages and 1-tap Passkey/Password setup QR codes (`/login/enroll?token=oscar_inv_...`), Operational View user scoping, phone-free temporary passwords, Federation Service Tokens (`oscar_fed_...`) with 1-click launch into `/servers?auth=bearer`, Corporate or Self-Hosted (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik) OIDC / Trusted Tunnel SSO policy (`X-Authentik-Groups`, optional private-CA PEM trust, and 1-click Open Federated User Console), and the Backup & Hardware Replacement checklist.',
             },
             {
                 title: 'Servers (`/servers`)',
@@ -400,7 +400,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Usuarios y acceso (`/users`)',
-                summary: 'Gestión de cuenta personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del túnel Octelium Zero-Trust), además de controles administrativos para Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`) con acceso en 1 clic a `/servers?auth=bearer`, directiva SSO OIDC / túnel (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, CA PEM privada y acceso directo a la consola externa) y guía de copia de seguridad.',
+                summary: 'Gestión de cuenta personal para registrar llaves de acceso FIDO2 / WebAuthn sin internet (Face ID, Touch ID, Windows Hello, YubiKey) y cambiar contraseñas locales (independientes del acceso remoto Zero-Trust Headscale + Caddy + Authentik), además de controles administrativos para Usuarios y roles (`Administrador`, `Operador`, `Visor`), inscripción masiva CSV/pegado con códigos QR (`/login/enroll?token=oscar_inv_...`), alcance por Vista operativa, tokens de federación (`oscar_fed_...`) con acceso en 1 clic a `/servers?auth=bearer`, directiva SSO OIDC / túnel (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, CA PEM privada y acceso directo a la consola externa) y guía de copia de seguridad.',
             },
             {
                 title: 'Servidores (`/servers`)',
@@ -613,7 +613,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Utilisateurs et accès (`/users`)',
-                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant du tunnel Octelium Zero-Trust), ainsi que les contrôles administrateur pour Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`) avec lien direct vers `/servers?auth=bearer`, la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, CA PEM privée et raccourci vers la console externe) et le guide de sauvegarde.',
+                summary: 'Gestion du compte personnel pour enregistrer des clés d’accès FIDO2 / WebAuthn hors ligne (Face ID, Touch ID, Windows Hello, YubiKey) et modifier le mot de passe local (indépendant de l’accès distant Zero-Trust Headscale + Caddy + Authentik), ainsi que les contrôles administrateur pour Utilisateurs et rôles (`Administrateur`, `Opérateur`, `Lecteur`), l’inscription groupée CSV avec codes QR (`/login/enroll?token=oscar_inv_...`), le périmètre par Vue opérationnelle, les jetons de fédération (`oscar_fed_...`) avec lien direct vers `/servers?auth=bearer`, la politique SSO OIDC / tunnel (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, CA PEM privée et raccourci vers la console externe) et le guide de sauvegarde.',
             },
             {
                 title: 'Serveurs (`/servers`)',
@@ -826,7 +826,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Χρήστες & πρόσβαση (`/users`)',
-                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από τη σήραγγα Octelium Zero-Trust), καθώς και έλεγχοι διαχειριστή για Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`) με άνοιγμα 1 κλικ στο `/servers?auth=bearer`, πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, `X-Octelium-Groups`, ιδιωτική CA PEM και εξωτερική κονσόλα χρηστών) και οδηγό αντιγράφων ασφαλείας.',
+                summary: 'Αυτοδιαχείριση λογαριασμού για εγγραφή κλειδιών πρόσβασης FIDO2 / WebAuthn εκτός δικτύου (Face ID, Touch ID, Windows Hello, YubiKey) και αλλαγή τοπικού κωδικού (ανεξάρτητου από την απομακρυσμένη πρόσβαση Zero-Trust Headscale + Caddy + Authentik), καθώς και έλεγχοι διαχειριστή για Χρήστες & ρόλους (`Διαχειριστής`, `Χειριστής`, `Θεατής`), μαζική εγγραφή CSV με κωδικούς QR (`/login/enroll?token=oscar_inv_...`), ανάθεση Λειτουργικών προβολών, διακριτικά ομοσπονδίας (`oscar_fed_...`) με άνοιγμα 1 κλικ στο `/servers?auth=bearer`, πολιτική SSO OIDC / σήραγγας (`ORNL/oscar-federation-hub`, Headscale + Caddy + Authentik, `X-Authentik-Groups`, ιδιωτική CA PEM και εξωτερική κονσόλα χρηστών) και οδηγό αντιγράφων ασφαλείας.',
             },
             {
                 title: 'Διακομιστές (`/servers`)',
