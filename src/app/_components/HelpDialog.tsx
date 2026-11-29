@@ -30,6 +30,7 @@ import GpsFixedRoundedIcon from '@mui/icons-material/GpsFixedRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import PlayCircleOutlineRoundedIcon from '@mui/icons-material/PlayCircleOutlineRounded';
 import SystemUpdateAltRoundedIcon from '@mui/icons-material/SystemUpdateAltRounded';
+import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
 import Link from 'next/link';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
 import {
@@ -63,6 +64,12 @@ import {
 } from '@/lib/data/oscar/VideoGuidesCatalog';
 import TrainingSandboxLauncherCard from '@/app/_components/sandbox/TrainingSandboxLauncherCard';
 import { TlsCertificateTrustCard } from '@/app/_components/users/TlsCertificateTrustCard';
+import {
+    CURRENT_WHATS_NEW_RELEASE_ID,
+    markWhatsNewSeen,
+    WHATS_NEW_RELEASES,
+    WHATS_NEW_UI_STRINGS,
+} from '@/lib/data/oscar/WhatsNewCatalog';
 
 const SYSTEM_UPDATE_SHORTCUT_COPY: Record<Locale, { title: string; desc: string; button: string }> = {
     en: {
@@ -1039,6 +1046,9 @@ export default function HelpDialog({
     skipBrowserDownload,
     onBundleExported,
     onOpenGuidedWalkthrough,
+    initialTab,
+    whatsNewUnread,
+    onWhatsNewViewed,
 }: {
     open: boolean;
     onClose: () => void;
@@ -1049,14 +1059,18 @@ export default function HelpDialog({
     skipBrowserDownload?: boolean;
     onBundleExported?: (result: SupportBundleExportResult) => void;
     onOpenGuidedWalkthrough?: () => void;
+    initialTab?: number;
+    whatsNewUnread?: boolean;
+    onWhatsNewViewed?: () => void;
 }) {
     const { language } = useLanguage();
     const activeLocale: Locale = HELP_CONTENT[language] ? language : 'en';
     const content = HELP_CONTENT[activeLocale];
     const videoUi = VIDEO_GUIDE_UI_STRINGS[activeLocale];
+    const whatsNewUi = WHATS_NEW_UI_STRINGS[activeLocale];
     const tracksHeadingId = React.useId();
     const activeVideoHeadingId = React.useId();
-    const [tabIndex, setTabIndex] = React.useState(0);
+    const [tabIndex, setTabIndex] = React.useState(initialTab ?? 0);
     const [activeGuideSlug, setActiveGuideSlug] = React.useState<string | null>(null);
     const [focusPendingSlug, setFocusPendingSlug] = React.useState<string | null>(null);
     const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -1091,8 +1105,17 @@ export default function HelpDialog({
             setFocusPendingSlug(null);
             setExportOutcome(null);
             setExporting(false);
+        } else if (typeof initialTab === 'number') {
+            setTabIndex(initialTab);
         }
-    }, [open]);
+    }, [open, initialTab]);
+
+    React.useEffect(() => {
+        if (open && tabIndex === 4) {
+            markWhatsNewSeen(CURRENT_WHATS_NEW_RELEASE_ID);
+            onWhatsNewViewed?.();
+        }
+    }, [open, tabIndex, onWhatsNewViewed]);
 
     React.useEffect(() => {
         if (open && focusPendingSlug && activeGuide?.slug === focusPendingSlug) {
@@ -1244,6 +1267,23 @@ export default function HelpDialog({
                     <Tab label={content.tabs.reports} />
                     <Tab label={content.tabs.glossary} />
                     <Tab label={content.tabs.links} />
+                    <Tab
+                        data-testid="help-tab-whats-new"
+                        label={
+                            <Stack direction="row" spacing={0.75} alignItems="center">
+                                <NewReleasesRoundedIcon fontSize="small" color={whatsNewUnread ? 'info' : 'action'} />
+                                <span>{whatsNewUi.tabLabel}</span>
+                                {whatsNewUnread && (
+                                    <Chip
+                                        size="small"
+                                        color="info"
+                                        label={whatsNewUi.newBadge}
+                                        sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }}
+                                    />
+                                )}
+                            </Stack>
+                        }
+                    />
                 </Tabs>
             </Box>
             <DialogContent dividers sx={{ minHeight: 380 }}>
@@ -1808,6 +1848,129 @@ export default function HelpDialog({
                                 </Button>
                             </Stack>
                         </Paper>
+                    </Stack>
+                )}
+
+                {tabIndex === 4 && (
+                    <Stack spacing={2} data-testid="help-whats-new-panel">
+                        <Box>
+                            <Typography variant="subtitle1" fontWeight={700}>
+                                {whatsNewUi.heading}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {whatsNewUi.intro}
+                            </Typography>
+                        </Box>
+
+                        {WHATS_NEW_RELEASES.map((release) => (
+                            <Paper
+                                key={release.version}
+                                variant="outlined"
+                                sx={{ p: 2 }}
+                                data-testid={`whats-new-release-${release.version}`}
+                            >
+                                <Stack spacing={1.5}>
+                                    <Box>
+                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Chip
+                                                size="small"
+                                                color={release.version === CURRENT_WHATS_NEW_RELEASE_ID ? 'primary' : 'default'}
+                                                label={`v${release.version}${release.codename ? ` (${release.codename})` : ''}`}
+                                                sx={{ fontWeight: 700 }}
+                                            />
+                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                {release.titles[activeLocale]}
+                                            </Typography>
+                                        </Stack>
+                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                            {release.subtitles[activeLocale]}
+                                        </Typography>
+                                    </Box>
+
+                                    <Divider />
+
+                                    <Stack spacing={1.5}>
+                                        {release.items.map((item) => {
+                                            const guide = item.videoGuideSlug
+                                                ? getVideoGuideBySlug(item.videoGuideSlug)
+                                                : undefined;
+                                            return (
+                                                <Box
+                                                    key={item.id}
+                                                    data-testid={`whats-new-item-${item.id}`}
+                                                    sx={{
+                                                        p: 1.5,
+                                                        borderRadius: 1.5,
+                                                        bgcolor: 'action.hover',
+                                                        border: 1,
+                                                        borderColor: 'divider',
+                                                    }}
+                                                >
+                                                    <Stack spacing={0.75}>
+                                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                color={item.audience === 'admin' ? 'warning' : 'info'}
+                                                                label={whatsNewUi.audienceLabels[item.audience]}
+                                                                sx={{ height: 22, fontWeight: 600 }}
+                                                            />
+                                                            <Typography variant="subtitle2" fontWeight={700}>
+                                                                {item.titles[activeLocale]}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Typography variant="body2" color="text.secondary">
+                                                            {item.summaries[activeLocale]}
+                                                        </Typography>
+                                                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ pt: 0.25 }}>
+                                                            {guide && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="small"
+                                                                    variant={activeGuideSlug === guide.slug ? 'contained' : 'outlined'}
+                                                                    startIcon={<PlayCircleOutlineRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                                    onClick={(e) => handleToggleGuide(guide, e)}
+                                                                    data-testid={`whats-new-watch-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {videoUi.watchButtonLabel(guide.badge, guide.durationLabel)}
+                                                                </Button>
+                                                            )}
+                                                            {typeof item.helpTab === 'number' && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    onClick={() => setTabIndex(item.helpTab!)}
+                                                                    data-testid={`whats-new-help-tab-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {whatsNewUi.openHelpSectionBtn[item.helpTab]}
+                                                                </Button>
+                                                            )}
+                                                            {item.route && (
+                                                                <Button
+                                                                    component={Link}
+                                                                    href={item.route}
+                                                                    size="small"
+                                                                    variant="text"
+                                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                                    onClick={onClose}
+                                                                    data-testid={`whats-new-route-${item.id}`}
+                                                                    sx={{ ...touchSafeButtonSx, textTransform: 'none' }}
+                                                                >
+                                                                    {item.routeLabels?.[activeLocale] ?? item.route}
+                                                                </Button>
+                                                            )}
+                                                        </Stack>
+                                                    </Stack>
+                                                </Box>
+                                            );
+                                        })}
+                                    </Stack>
+                                </Stack>
+                            </Paper>
+                        ))}
                     </Stack>
                 )}
             </DialogContent>

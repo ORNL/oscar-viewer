@@ -18,6 +18,11 @@ import {
     VIDEO_GUIDE_CAPTION_LOCALES,
     VIDEO_GUIDES_CATALOG,
 } from "../../src/lib/data/oscar/VideoGuidesCatalog";
+import {
+    CURRENT_WHATS_NEW_RELEASE_ID,
+    OSCAR_LAST_SEEN_RELEASE_KEY,
+    shouldShowWhatsNewBadge,
+} from "../../src/lib/data/oscar/WhatsNewCatalog";
 
 describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
     beforeEach(() => {
@@ -668,5 +673,40 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.wait("@extendSandbox");
         cy.wait("@refreshActive");
         cy.get('[data-testid="coach-sandbox-session-banner"]').should("contain.text", "3h");
+    });
+
+    it("renders post-upgrade What's New tab in HelpDialog with direct help-section links, inline video #34, and seen persistence", () => {
+        expect(shouldShowWhatsNewBadge()).to.equal(true);
+        const onViewed = cy.stub().as("onWhatsNewViewed");
+
+        cy.mount(
+            <LanguageProvider>
+                <HelpDialog
+                    open
+                    onClose={() => {}}
+                    initialTab={4}
+                    whatsNewUnread
+                    onWhatsNewViewed={onViewed}
+                />
+            </LanguageProvider>,
+        );
+
+        cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.0.0"]').should("contain.text", "Beignet");
+        cy.get('[data-testid="whats-new-item-training-sandbox-extend-and-video-34"]')
+            .should("contain.text", "Extend +2h");
+        cy.get("@onWhatsNewViewed").should("have.been.called");
+        cy.wrap(null).then(() => {
+            expect(window.localStorage.getItem(OSCAR_LAST_SEEN_RELEASE_KEY)).to.equal(CURRENT_WHATS_NEW_RELEASE_ID);
+            expect(shouldShowWhatsNewBadge()).to.equal(false);
+        });
+
+        // Clicking Watch #34 opens the inline player directly inside HelpDialog
+        cy.get('[data-testid="whats-new-watch-training-sandbox-extend-and-video-34"]').click();
+        cy.get('[data-testid="help-inline-video-player"]').should("be.visible").and("contain.text", "#34");
+
+        // Clicking Open Training & Manual Tab switches directly to the updated Manual & Video Guides tab
+        cy.get('[data-testid="whats-new-help-tab-training-sandbox-extend-and-video-34"]').click();
+        cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
     });
 });
