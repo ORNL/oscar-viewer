@@ -205,6 +205,11 @@ interface UsersUiCopy {
     externalConsoleUrlHelper: string;
     externalConsoleUrlError: string;
     openExternalSsoConsoleBtn: string;
+    hubUpdatesCardTitle: string;
+    hubUpdatesCardDesc: string;
+    hubUpdatesOpenBtn: string;
+    hubSitesOpenBtn: string;
+    hubUsersOpenBtn: string;
     tunnelSsoTitle: string;
     tunnelSsoDesc: string;
     enableTunnelSsoLabel: string;
@@ -349,10 +354,15 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'IdP Group -> Administrator',
         oidcOperatorGroupLabel: 'IdP Group -> Operator',
         oidcTrustedCaPathLabel: 'OIDC Custom CA Certificate Path (Optional PEM .crt/.pem file or folder)',
-        externalConsoleUrlLabel: 'External SSO User Console URL (Optional HTTPS)',
-        externalConsoleUrlHelper: 'Optional shortcut button on Users & Roles (e.g. https://auth.hub.example.org/if/admin/). Stores zero Hub admin credentials on this OSCAR server.',
+        externalConsoleUrlLabel: 'Federation Hub / External SSO Console URL (Optional HTTPS)',
+        externalConsoleUrlHelper: '1-click shortcut on Users & Roles and System Update (e.g. https://hub.example.org/ for the OSCAR Federation Hub Control Center, or https://auth.hub.example.org/if/admin/). Stores zero Hub admin credentials on this OSCAR server.',
         externalConsoleUrlError: 'Enter a valid https:// URL without embedded credentials (or leave blank).',
-        openExternalSsoConsoleBtn: 'Open Federated User Console',
+        openExternalSsoConsoleBtn: 'Open Federation Hub Console',
+        hubUpdatesCardTitle: 'Federation Hub Updates, Sites & Backups',
+        hubUpdatesCardDesc: 'Manage central Headscale WireGuard tunnels, invite testers with 2-step Passkey + Video #34 onboarding emails, verify breaking-change-safe Hub security releases, and download or restore atomic Hub backups in your browser.',
+        hubUpdatesOpenBtn: 'Hub Updates & Backups',
+        hubSitesOpenBtn: 'Sites & Tunnels',
+        hubUsersOpenBtn: 'Users & Passkey Invites',
         tunnelSsoTitle: 'Optional Zero-Trust Tunnel SSO (Authentik / Caddy)',
         tunnelSsoDesc: 'Automatically map verified Authentik / Caddy forward-auth users to local OSCAR sessions without double sign-in when authenticated with a shared secret.',
         enableTunnelSsoLabel: 'Enable Verified Tunnel Header SSO',
@@ -495,10 +505,15 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Grupo IdP -> Administrador',
         oidcOperatorGroupLabel: 'Grupo IdP -> Operador',
         oidcTrustedCaPathLabel: 'Ruta de certificado CA personalizado OIDC (archivo o carpeta .crt/.pem opcional)',
-        externalConsoleUrlLabel: 'URL de consola externa de usuarios SSO (HTTPS opcional)',
-        externalConsoleUrlHelper: 'Acceso directo opcional en Usuarios y roles (ej. https://auth.hub.example.org/if/admin/). No almacena claves de administración del Hub.',
+        externalConsoleUrlLabel: 'URL del Centro de Control del Hub / consola SSO externa (HTTPS opcional)',
+        externalConsoleUrlHelper: 'Acceso directo en Usuarios y roles y Actualización del sistema (ej. https://hub.example.org/ para el Centro de Control del Hub OSCAR). No almacena claves de administración del Hub.',
         externalConsoleUrlError: 'Introduzca una URL https:// válida sin credenciales incrustadas (o déjela en blanco).',
-        openExternalSsoConsoleBtn: 'Abrir consola de usuarios SSO',
+        openExternalSsoConsoleBtn: 'Abrir consola del Hub de Federación',
+        hubUpdatesCardTitle: 'Actualizaciones, sitios y copias del Hub de Federación',
+        hubUpdatesCardDesc: 'Administre túneles WireGuard Headscale, invite usuarios con Passkey y el vídeo #34, compruebe parches probados con protección contra cambios incompatibles y gestione copias atómicas del Hub desde el navegador.',
+        hubUpdatesOpenBtn: 'Actualizaciones y copias del Hub',
+        hubSitesOpenBtn: 'Sitios y túneles',
+        hubUsersOpenBtn: 'Usuarios e invitaciones Passkey',
         tunnelSsoTitle: 'SSO opcional por túnel Zero-Trust (Authentik / Caddy)',
         tunnelSsoDesc: 'Asocia automáticamente usuarios verificados por forward-auth de Authentik / Caddy a sesiones OSCAR sin doble inicio de sesión.',
         enableTunnelSsoLabel: 'Habilitar SSO por cabecera verificada del túnel',
@@ -641,10 +656,15 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Groupe IdP -> Administrateur',
         oidcOperatorGroupLabel: 'Groupe IdP -> Opérateur',
         oidcTrustedCaPathLabel: 'Chemin de certificat CA personnalisé OIDC (fichier ou dossier .crt/.pem facultatif)',
-        externalConsoleUrlLabel: 'URL de console externe des utilisateurs SSO (HTTPS facultatif)',
-        externalConsoleUrlHelper: 'Raccourci facultatif dans Utilisateurs et rôles (ex. https://auth.hub.example.org/if/admin/). Aucun jeton d’administration Hub stocké.',
+        externalConsoleUrlLabel: 'URL du Centre de contrôle du Hub / console SSO externe (HTTPS facultatif)',
+        externalConsoleUrlHelper: 'Raccourci direct dans Utilisateurs et rôles et Mise à jour système (ex. https://hub.example.org/ pour le Centre de contrôle du Hub OSCAR). Aucun jeton d’administration Hub stocké.',
         externalConsoleUrlError: 'Saisissez une URL https:// valide sans identifiants intégrés (ou laissez vide).',
-        openExternalSsoConsoleBtn: 'Ouvrir la console utilisateurs SSO',
+        openExternalSsoConsoleBtn: 'Ouvrir la console du Hub de fédération',
+        hubUpdatesCardTitle: 'Mises à jour, sites et sauvegardes du Hub de fédération',
+        hubUpdatesCardDesc: 'Gérez les tunnels WireGuard Headscale, invitez des utilisateurs avec Passkey et la vidéo n° 34, appliquez des mises à jour testées avec garde-fou anti-rupture et gérez les sauvegardes atomiques du Hub dans le navigateur.',
+        hubUpdatesOpenBtn: 'Mises à jour et sauvegardes du Hub',
+        hubSitesOpenBtn: 'Sites et tunnels',
+        hubUsersOpenBtn: 'Utilisateurs et invitations Passkey',
         tunnelSsoTitle: 'SSO facultatif par tunnel Zero-Trust (Authentik / Caddy)',
         tunnelSsoDesc: 'Associe automatiquement les utilisateurs vérifiés par forward-auth Authentik / Caddy à une session OSCAR.',
         enableTunnelSsoLabel: 'Activer le SSO par en-tête de tunnel vérifié',
@@ -787,10 +807,15 @@ const COPY: Record<Locale, UsersUiCopy> = {
         oidcAdminGroupLabel: 'Ομάδα IdP -> Διαχειριστής',
         oidcOperatorGroupLabel: 'Ομάδα IdP -> Χειριστής',
         oidcTrustedCaPathLabel: 'Διαδρομή προσαρμοσμένου πιστοποιητικού CA OIDC (προαιρετικό αρχείο/φάκελος .crt/.pem)',
-        externalConsoleUrlLabel: 'URL εξωτερικής κονσόλας χρηστών SSO (προαιρετικό HTTPS)',
-        externalConsoleUrlHelper: 'Προαιρετική συντόμευση στους Χρήστες & ρόλους (π.χ. https://auth.hub.example.org/if/admin/). Χωρίς αποθήκευση κλειδιών διαχείρισης Hub.',
+        externalConsoleUrlLabel: 'URL Κέντρου Ελέγχου Hub / εξωτερικής κονσόλας SSO (προαιρετικό HTTPS)',
+        externalConsoleUrlHelper: 'Συντόμευση στους Χρήστες & ρόλους και στην Ενημέρωση συστήματος (π.χ. https://hub.example.org/ για το Κέντρο Ελέγχου Hub OSCAR). Χωρίς αποθήκευση κλειδιών διαχείρισης Hub.',
         externalConsoleUrlError: 'Εισαγάγετε έγκυρο URL https:// χωρίς ενσωματωμένα διαπιστευτήρια (ή αφήστε κενό).',
-        openExternalSsoConsoleBtn: 'Άνοιγμα κονσόλας χρηστών SSO',
+        openExternalSsoConsoleBtn: 'Άνοιγμα κονσόλας Hub Ομοσπονδίας',
+        hubUpdatesCardTitle: 'Ενημερώσεις, ιστότοποι & αντίγραφα Hub Ομοσπονδίας',
+        hubUpdatesCardDesc: 'Διαχειριστείτε σήραγγες WireGuard Headscale, προσκαλέστε χρήστες με Passkey & βίντεο #34, εφαρμόστε δοκιμασμένες ενημερώσεις με προστασία ασυμβατότητας και διαχειριστείτε ατομικά αντίγραφα του Hub από τον περιηγητή.',
+        hubUpdatesOpenBtn: 'Ενημερώσεις & αντίγραφα Hub',
+        hubSitesOpenBtn: 'Ιστότοποι & σήραγγες',
+        hubUsersOpenBtn: 'Χρήστες & προσκλήσεις Passkey',
         tunnelSsoTitle: 'Προαιρετικό SSO σήραγγας Zero-Trust (Authentik / Caddy)',
         tunnelSsoDesc: 'Αντιστοιχίζει αυτόματα επαληθευμένους χρήστες forward-auth (Authentik / Caddy) σε συνεδρίες OSCAR.',
         enableTunnelSsoLabel: 'Ενεργοποίηση SSO επαληθευμένης κεφαλίδας σήραγγας',
@@ -1270,6 +1295,17 @@ export default function UsersAccessManager() {
     const validExternalConsoleUrl = normalizeTrustedHttpsConsoleUrl(
         policyDraft?.externalIdentityConsoleUrl ?? overview?.policy?.externalIdentityConsoleUrl,
     );
+    const buildHubSectionUrl = (baseUrl: string, sectionHash: '#sites' | '#users' | '#updates'): string => {
+        try {
+            const parsed = new URL(baseUrl);
+            if ((parsed.pathname === '/' || parsed.pathname === '') && !parsed.hash) {
+                return `${parsed.origin}/${sectionHash}`;
+            }
+        } catch {
+            // Fall back to configured URL
+        }
+        return baseUrl;
+    };
 
     return (
         <Stack spacing={2.5} sx={{ maxWidth: 1360, mx: 'auto', width: '100%' }}>
@@ -1564,7 +1600,7 @@ export default function UsersAccessManager() {
                                     {validExternalConsoleUrl && (
                                         <Button
                                             component="a"
-                                            href={validExternalConsoleUrl}
+                                            href={buildHubSectionUrl(validExternalConsoleUrl, '#users')}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             variant="outlined"
@@ -2397,7 +2433,58 @@ export default function UsersAccessManager() {
                     {/* TAB 5: ZERO-LOGIN GITHUB & OFFLINE SYSTEM UPDATE          */}
                     {/* ========================================================= */}
                     {isAdmin && activeTab === 5 && (
-                        <SystemUpdateCard isAdmin={isAdmin} />
+                        <Stack spacing={2.5}>
+                            <SystemUpdateCard isAdmin={isAdmin} />
+                            {validExternalConsoleUrl && (
+                                <Card variant="outlined" data-testid="federation-hub-updates-card">
+                                    <CardContent>
+                                        <Stack spacing={1.5}>
+                                            <Box>
+                                                <Typography variant="h6" fontWeight={700}>
+                                                    {copy.hubUpdatesCardTitle}
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {copy.hubUpdatesCardDesc}
+                                                </Typography>
+                                            </Box>
+                                            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#updates')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="contained"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    data-testid="open-hub-updates-btn"
+                                                >
+                                                    {copy.hubUpdatesOpenBtn}
+                                                </Button>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#sites')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="outlined"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                >
+                                                    {copy.hubSitesOpenBtn}
+                                                </Button>
+                                                <Button
+                                                    component="a"
+                                                    href={buildHubSectionUrl(validExternalConsoleUrl, '#users')}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    variant="outlined"
+                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                >
+                                                    {copy.hubUsersOpenBtn}
+                                                </Button>
+                                            </Stack>
+                                        </Stack>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </Stack>
                     )}
                 </Box>
             </Paper>
