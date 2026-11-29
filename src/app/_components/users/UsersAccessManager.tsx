@@ -116,6 +116,7 @@ interface UsersUiCopy {
     passkeyIpWarning: string;
     passkeyAlreadyExists: string;
     passkeyAddedSuccess: string;
+    passkeyBlockedGuidance: string;
     noPasskeysYet: string;
     colName: string;
     colType: string;
@@ -262,6 +263,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Passkeys require opening OSCAR via a domain name (such as https://oscar.local or your tunnel domain) rather than a raw IP address. Password sign-in works on both.',
         passkeyAlreadyExists: 'This device or security key already has a passkey registered for your account.',
         passkeyAddedSuccess: 'Passkey registered. You can now use it to sign in with one tap.',
+        passkeyBlockedGuidance:
+            'Your browser blocked Passkey creation immediately. Check the address bar for a warning icon (⚠️ / "Not secure"): browsers reject Passkeys whenever an HTTPS certificate warning was bypassed. On Android after installing OSCAR’s Root CA certificate below, open Settings → Apps → Chrome → Force stop, reopen OSCAR in a new tab until the warning icon disappears, and tap Add a Passkey again.',
         noPasskeysYet: 'No passkeys registered yet. You can continue signing in with your password or add a passkey above.',
         colName: 'Name',
         colType: 'Authenticator',
@@ -406,6 +409,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Las llaves Passkey requieren abrir OSCAR mediante un nombre de dominio (como https://oscar.local) en lugar de una dirección IP. Las contraseñas funcionan en ambos.',
         passkeyAlreadyExists: 'Este dispositivo o llave de seguridad ya tiene una Passkey registrada para su cuenta.',
         passkeyAddedSuccess: 'Llave de acceso registrada correctamente.',
+        passkeyBlockedGuidance:
+            'El navegador bloqueó la creación de la Passkey de inmediato. Revise la barra de direcciones por un icono de advertencia (⚠️ / "No es seguro"): los navegadores rechazan Passkeys si se omitió una advertencia HTTPS. En Android, tras instalar la CA Raíz de OSCAR abajo, abra Ajustes → Aplicaciones → Chrome → Forzar detención, vuelva a abrir OSCAR en una pestaña nueva hasta que desaparezca el icono ⚠️ e inténtelo de nuevo.',
         noPasskeysYet: 'Aún no hay llaves registradas. Puede iniciar sesión con contraseña o añadir una llave arriba.',
         colName: 'Nombre',
         colType: 'Autenticador',
@@ -550,6 +555,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Les clés Passkey exigent d’ouvrir OSCAR via un nom de domaine (comme https://oscar.local) plutôt qu’une adresse IP brute.',
         passkeyAlreadyExists: 'Cet appareil ou cette clé matérielle possède déjà une Passkey enregistrée pour votre compte.',
         passkeyAddedSuccess: 'Clé Passkey enregistrée avec succès.',
+        passkeyBlockedGuidance:
+            'Votre navigateur a immédiatement bloqué la création de la clé Passkey. Vérifiez la barre d’adresse (icône ⚠️ / « Non sécurisé ») : les navigateurs bloquent les Passkeys lorsqu’un avertissement HTTPS a été ignoré. Sur Android, après avoir installé la CA Racine OSCAR ci-dessous, ouvrez Paramètres → Applications → Chrome → Forcer l’arrêt, rouvrez OSCAR dans un nouvel onglet jusqu’à disparition du symbole ⚠️, puis réessayez.',
         noPasskeysYet: 'Aucune clé Passkey enregistrée. Vous pouvez utiliser votre mot de passe ou ajouter une clé ci-dessus.',
         colName: 'Nom',
         colType: 'Authentificateur',
@@ -694,6 +701,8 @@ const COPY: Record<Locale, UsersUiCopy> = {
         passkeyIpWarning: 'Τα Passkeys απαιτούν άνοιγμα του OSCAR μέσω ονόματος τομέα (π.χ. https://oscar.local) αντί διεύθυνσης IP.',
         passkeyAlreadyExists: 'Αυτή η συσκευή ή το κλειδί ασφαλείας έχει ήδη καταχωρημένο Passkey για τον λογαριασμό σας.',
         passkeyAddedSuccess: 'Το κλειδί πρόσβασης καταχωρήθηκε επιτυχώς.',
+        passkeyBlockedGuidance:
+            'Το πρόγραμμα περιήγησης απέκλεισε αμέσως τη δημιουργία Passkey. Ελέγξτε τη γραμμή διευθύνσεων για εικονίδιο προειδοποίησης (⚠️ / «Μη ασφαλές»): οι browsers απορρίπτουν τα Passkeys όταν έχει παρακαμφθεί προειδοποίηση HTTPS. Σε Android, μετά την εγκατάσταση του Root CA του OSCAR παρακάτω, ανοίξτε Ρυθμίσεις → Εφαρμογές → Chrome → Αναγκαστική διακοπή, ανοίξτε ξανά το OSCAR σε νέα καρτέλα μέχρι να εξαφανιστεί το ⚠️ και δοκιμάστε ξανά.',
         noPasskeysYet: 'Δεν υπάρχουν ακόμη καταχωρημένα Passkeys. Μπορείτε να συνδέεστε με κωδικό ή να προσθέσετε κλειδί παραπάνω.',
         colName: 'Όνομα',
         colType: 'Μέσο επαλήθευσης',
@@ -832,6 +841,10 @@ export default function UsersAccessManager() {
     const [passkeyData, setPasskeyData] = React.useState<PasskeyListResponse | null>(null);
     const [newPasskeyName, setNewPasskeyName] = React.useState('');
     const [registeringPasskey, setRegisteringPasskey] = React.useState(false);
+    const [passkeyNotice, setPasskeyNotice] = React.useState<{
+        severity: 'success' | 'error' | 'info' | 'warning';
+        text: string;
+    } | null>(null);
     const [renameTarget, setRenameTarget] = React.useState<{ id: string; name: string } | null>(null);
     const [deletePasskeyTarget, setDeletePasskeyTarget] = React.useState<PasskeyItem | null>(null);
 
@@ -920,19 +933,25 @@ export default function UsersAccessManager() {
 
     const handleRegisterPasskey = async () => {
         setBanner(null);
+        setPasskeyNotice(null);
         setRegisteringPasskey(true);
         try {
             const result = await registerNewPasskey(newPasskeyName);
             if (result.status === 'already_exists') {
-                setBanner({ severity: 'info', text: copy.passkeyAlreadyExists });
+                setPasskeyNotice({ severity: 'info', text: copy.passkeyAlreadyExists });
+            } else if (result.status === 'blocked') {
+                setPasskeyNotice({ severity: 'warning', text: copy.passkeyBlockedGuidance });
             } else if (result.status === 'registered' && result.list) {
                 setPasskeyData(result.list);
                 setNewPasskeyName('');
+                setPasskeyNotice({ severity: 'success', text: copy.passkeyAddedSuccess });
                 setBanner({ severity: 'success', text: copy.passkeyAddedSuccess });
                 await dataSourceCtx?.refreshSession();
             }
         } catch (err: any) {
-            setBanner({ severity: 'error', text: err?.message || 'Passkey registration failed.' });
+            const msg = err?.message || 'Passkey registration failed.';
+            setPasskeyNotice({ severity: 'error', text: msg });
+            setBanner({ severity: 'error', text: msg });
         } finally {
             setRegisteringPasskey(false);
         }
@@ -1380,10 +1399,21 @@ export default function UsersAccessManager() {
                                                     startIcon={<KeyRoundedIcon />}
                                                     disabled={registeringPasskey}
                                                     onClick={handleRegisterPasskey}
+                                                    data-testid="add-passkey-btn"
                                                 >
                                                     {copy.addPasskeyBtn}
                                                 </Button>
                                             </Stack>
+                                        )}
+
+                                        {passkeyNotice && (
+                                            <Alert
+                                                severity={passkeyNotice.severity}
+                                                onClose={() => setPasskeyNotice(null)}
+                                                data-testid="passkey-inline-alert"
+                                            >
+                                                {passkeyNotice.text}
+                                            </Alert>
                                         )}
 
                                         <TlsCertificateTrustCard

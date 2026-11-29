@@ -27,12 +27,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 33-guide entries", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(33);
+    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 34-guide entries", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(34);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
         expect(getVideoGuideBySlug("32-custom-widget-dashboards")?.badge).to.equal("32");
         expect(getVideoGuideBySlug("33-mobile-radiation-detectors")?.badge).to.equal("33");
+        expect(getVideoGuideBySlug("34-start-training-sandbox-and-academy")?.badge).to.equal("34");
         const guide28 = getVideoGuideBySlug("28-hands-on-training-sandbox");
         expect(guide28).to.not.equal(undefined);
         expect(guide28?.badge).to.equal("28");
@@ -598,5 +599,74 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-coach-dock"]')
             .should("contain.text", "Ενημερώσεις χωρίς σύνδεση GitHub")
             .and("contain.text", "PARQUET_PRIMARY");
+    });
+
+    it("allows extending the active sandbox timer by +2h from inside TrainingCoachDock and refreshes countdown", () => {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const initialStatus: SandboxActiveStatus = {
+            sandboxMode: true,
+            activeTrack: "operator",
+            startedEpochSeconds: nowSec - 3600,
+            expiresEpochSeconds: nowSec + 3600,
+            remainingSeconds: 3600,
+            ttlMinutes: 120,
+            canExtend: true,
+        };
+        const extendedStatus: SandboxActiveStatus = {
+            ...initialStatus,
+            expiresEpochSeconds: nowSec + 10800,
+            remainingSeconds: 10800,
+            ttlMinutes: 240,
+        };
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/host", (req) => {
+            expect(req.body.action).to.equal("extend");
+            expect(req.body.extendMinutes).to.equal(120);
+            req.reply({
+                statusCode: 200,
+                body: {
+                    agentActive: true,
+                    sandboxRunning: true,
+                    httpsPort: 8444,
+                    ttlMinutes: 240,
+                    expiresEpochSeconds: extendedStatus.expiresEpochSeconds,
+                    activeJob: {
+                        requestId: "ext-1",
+                        action: "extend",
+                        state: "COMPLETED",
+                        message: "Extended Training Sandbox session by +120 min (3h 0m remaining).",
+                    },
+                },
+            });
+        }).as("extendSandbox");
+
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: extendedStatus,
+        }).as("refreshActive");
+
+        const Harness = () => {
+            const [st, setSt] = React.useState<SandboxActiveStatus>(initialStatus);
+            return (
+                <LanguageProvider>
+                    <TrainingCoachDock
+                        status={st}
+                        onStatusUpdated={setSt}
+                        onRefreshRequested={() => {}}
+                        onNavigateRoute={() => {}}
+                        splitAdminOpen={false}
+                        onToggleSplitAdmin={() => {}}
+                        onMinimize={() => {}}
+                    />
+                </LanguageProvider>
+            );
+        };
+
+        cy.mount(<Harness />);
+        cy.get('[data-testid="coach-sandbox-session-banner"]').should("contain.text", "1h");
+        cy.get('[data-testid="training-sandbox-extend-btn"]').should("be.visible").click();
+        cy.wait("@extendSandbox");
+        cy.wait("@refreshActive");
+        cy.get('[data-testid="coach-sandbox-session-banner"]').should("contain.text", "3h");
     });
 });
