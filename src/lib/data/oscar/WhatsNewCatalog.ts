@@ -287,7 +287,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                     fr: 'Ouvrir Utilisateurs et accès',
                     el: 'Άνοιγμα Χρηστών & πρόσβασης',
                 },
-                videoGuideSlug: '21-federated-sso-passkey-onboarding-and-revocation',
+                videoGuideSlug: '35-federation-hub-setup-site-connect-and-patching',
             },
         ],
     },
