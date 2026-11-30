@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useCallback, useContext, useEffect, useState} from "react";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import dynamic from "next/dynamic";
 import AdjudicationData from "@/lib/data/oscar/adjudication/Adjudication";
 import {isCargoUffAttachmentPath} from "@/lib/data/oscar/CargoUffApi";
@@ -295,12 +296,14 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
             const authHeaders = typeof restNode.getBasicAuthHeader === "function"
                 ? (restNode.getBasicAuthHeader() ?? {})
                 : {};
+            const obsUrl = `${endpoint}/observations/${encodeURIComponent(occupancyObsId)}`;
+            const obsHeaders = {Accept: "application/om+json", ...authHeaders};
             const obsResponse = await fetchFn(
-                `${endpoint}/observations/${encodeURIComponent(occupancyObsId)}`,
+                obsUrl,
                 {
                     method: "GET",
-                    credentials: "include",
-                    headers: {Accept: "application/om+json", ...authHeaders},
+                    credentials: resolveFetchCredentials(obsUrl, obsHeaders),
+                    headers: obsHeaders,
                     signal: options.signal,
                 },
             );
@@ -337,7 +340,7 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
                                     `?statusCode=COMPLETED&format=application/json&offset=0&limit=100`;
                                 const statusResponse = await fetchFn(statusUrl, {
                                     method: "GET",
-                                    credentials: "include",
+                                    credentials: resolveFetchCredentials(statusUrl, authHeaders),
                                     headers: authHeaders,
                                     signal: options.signal,
                                 });
@@ -388,10 +391,12 @@ export async function fetchOccupancyAdjudicationStatuses(options: {
         const pageSize = Number(commandStatuses.pageSize) || 100;
         while (!isStopped()) {
             const queryString = `${commandStatuses.filter.toQueryString()}&offset=${pageOffset}&limit=${pageSize}`;
-            const response = await fetchFn(`${commandStatuses.url}?${queryString}`, {
+            const pageUrl = `${commandStatuses.url}?${queryString}`;
+            const pageHeaders = commandStatuses.headers ?? {};
+            const response = await fetchFn(pageUrl, {
                 method: "GET",
-                credentials: "include",
-                headers: commandStatuses.headers ?? {},
+                credentials: resolveFetchCredentials(pageUrl, pageHeaders),
+                headers: pageHeaders,
                 signal: options.signal,
             });
             if (isStopped()) return [];

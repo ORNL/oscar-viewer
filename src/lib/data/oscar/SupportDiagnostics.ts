@@ -1,4 +1,5 @@
 import {strFromU8, strToU8, unzipSync, zipSync, Zippable} from "fflate";
+import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 import {INode} from "@/lib/data/osh/Node";
 
 export const SUPPORT_DIAGNOSTICS_SCHEMA_VERSION = 1;
@@ -646,7 +647,7 @@ export async function exportSupportBundle(
     try {
         const response = await effectiveFetch(backendUrl, {
             method: "GET",
-            credentials: "include",
+            credentials: resolveFetchCredentials(backendUrl, headers),
             cache: "no-store",
             headers,
             signal: controller.signal,
