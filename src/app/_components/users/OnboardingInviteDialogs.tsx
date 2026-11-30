@@ -536,11 +536,14 @@ export function BulkEnrollDialog(props: {
     );
 }
 
-function escapeCsvCell(val: string): string {
-    if (/[",\r\n]/.test(val)) {
-        return `"${val.replace(/"/g, '""')}"`;
+export function escapeCsvCell(val: string): string {
+    const str = String(val ?? '');
+    // Defend against spreadsheet formula injection (including leading whitespace before =,+,-,@)
+    const formulaSafe = /^[\t\r ]*[=+\-@]/.test(str) ? `'${str}` : str;
+    if (/[",\r\n]/.test(formulaSafe)) {
+        return `"${formulaSafe.replace(/"/g, '""')}"`;
     }
-    return val;
+    return formulaSafe;
 }
 
 export function OnboardingPackDialog(props: {

@@ -1,6 +1,19 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.2 (Beignet)
+
+### Security & Hardening
+
+- Hardened password-change CSRF and SSO isolation, hiding local password-change controls for OIDC/Zero-Trust tunnel users (`H-1`).
+- Eliminated DOM `innerHTML` sinks and escaped Leaflet offline map labels/attributions (`H-7`).
+- Bounded client-side Cargo UFF decompression (`L-3`), enforced `Secure` cookie flags, added `M-1` client diagnostic redaction, and tightened URL/CSV/storage hygiene.
+- Added [`resolveFetchCredentials`](src/lib/data/osh/FetchCredentials.ts) and pinned `ORNL/osh-js` (`3a1521b6`) so cross-origin Mode 2 `Authorization: Bearer`/`Basic` requests use `credentials: 'same-origin'` for full compatibility with hardened wildcard CORS (`H-8`).
+
+### Changed
+
+- Synchronized **OSCAR 4.0.2 (Beignet)** fallback version labels in `HelpDialog.tsx`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `WhatsNewCatalog.ts`, and `TrainingSandboxCoach.cy.tsx`.
+
 ## 4.0.1 (Beignet)
 
 ### Added

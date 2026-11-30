@@ -141,11 +141,21 @@ export function resolveSandboxLaunchTarget(
     ) {
         try {
             const parsed = new URL(remoteUrl);
-            return {
-                url: parsed.origin,
-                isRemoteTunnel: true,
-                badgeLabel: parsed.host,
-            };
+            const parsedHostLower = parsed.hostname.toLowerCase();
+            const isWithinRemoteDomain =
+                parsedHostLower === remoteDomain || parsedHostLower.endsWith(`.${remoteDomain}`);
+            if (
+                parsed.protocol === "https:" &&
+                parsed.username === "" &&
+                parsed.password === "" &&
+                isWithinRemoteDomain
+            ) {
+                return {
+                    url: parsed.origin,
+                    isRemoteTunnel: true,
+                    badgeLabel: parsed.host,
+                };
+            }
         } catch {
             // Fall through to direct port target if remoteSandboxUrl is malformed
         }
