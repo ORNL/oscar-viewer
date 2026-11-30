@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.2-dev.2 (Beignet — Dev Pre-release)
+
+### Changed
+
+- Synchronized OSCAR Viewer pre-release metadata and changelog with **OSCAR 4.0.2-dev.2 (Beignet)** (`ORNL/osh-oakridge-modules#76` + `ORNL/oscar#113` clean-room `v3-WP` Vehicle OCR ONNX weights, `180°`/vertical stencil recovery, OSD clock/date suppression, and chassis weight-stencil filtering, cumulative with `v4.0.2-dev.1` RS-350 hardware hardening).
+
 ## 4.0.2-dev.1 (Beignet — Dev Pre-release)
 
 ### Changed
