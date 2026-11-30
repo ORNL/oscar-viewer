@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.0.2-dev.1 (Beignet — Dev Pre-release)
+
+### Changed
+
+- Synchronized OSCAR Viewer pre-release metadata and changelog with **OSCAR 4.0.2-dev.1 (Beignet)** (`ORNL/osh-oakridge-modules#75` RS-350 real-hardware RTC clock-skew, UTF-16 framing, and continuous `Auto`/`Search` backpack occupancy hardening).
+
 ## 4.0.1 (Beignet)
 
 ### Added
