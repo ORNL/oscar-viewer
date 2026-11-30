@@ -371,7 +371,11 @@ export default function Navbar({children}: { children: React.ReactNode }) {
 
     const handleLogout = async () => {
         try {
-            await fetch('/logout', {method: 'POST', credentials: 'include'});
+            await fetch('/logout', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
         } finally {
             window.location.assign('/login');
         }

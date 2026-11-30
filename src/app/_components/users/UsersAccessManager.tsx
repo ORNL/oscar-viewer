@@ -74,6 +74,7 @@ import {
     fetchAdminOverview,
     fetchCurrentSession,
     fetchMyPasskeys,
+    isExternalSsoAuthSource,
     isPasskeyRegistrationSupported,
     normalizeTrustedHttpsConsoleUrl,
     OscarRoleId,
@@ -137,6 +138,10 @@ interface UsersUiCopy {
     updatePasswordBtn: string;
     passwordUpdatedSuccess: string;
     passwordMismatchError: string;
+    currentPasswordRequiredError: string;
+    ssoAccountBadge: string;
+    ssoManagedPasswordTitle: string;
+    ssoManagedPasswordDesc: string;
     usersHeader: string;
     usersSubheader: string;
     addUserBtn: string;
@@ -290,6 +295,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Update Password',
         passwordUpdatedSuccess: 'Your password has been updated.',
         passwordMismatchError: 'New password and confirmation do not match.',
+        currentPasswordRequiredError: 'Enter your current password to set a new password.',
+        ssoAccountBadge: 'External SSO Account',
+        ssoManagedPasswordTitle: 'Password Managed by External SSO',
+        ssoManagedPasswordDesc: 'Your account signs in through your organization’s Identity Provider (OIDC or Zero-Trust Tunnel SSO). Local OSCAR passwords are disabled for external SSO accounts so access revocation stays centralized; manage your password in your SSO provider instead.',
         usersHeader: 'Facility User Accounts',
         usersSubheader: 'Create individual accounts for administrators, operators, and read-only auditors without needing IT command-line access.',
         addUserBtn: 'Add User',
@@ -441,6 +450,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Actualizar contraseña',
         passwordUpdatedSuccess: 'Contraseña actualizada correctamente.',
         passwordMismatchError: 'La nueva contraseña y la confirmación no coinciden.',
+        currentPasswordRequiredError: 'Introduzca su contraseña actual para establecer una nueva contraseña.',
+        ssoAccountBadge: 'Cuenta SSO externa',
+        ssoManagedPasswordTitle: 'Contraseña gestionada por SSO externo',
+        ssoManagedPasswordDesc: 'Su cuenta inicia sesión a través del proveedor de identidad de su organización (OIDC o SSO de túnel Zero-Trust). Las contraseñas locales de OSCAR están deshabilitadas para cuentas SSO externas para mantener la revocación centralizada; cambie su contraseña en su proveedor SSO.',
         usersHeader: 'Cuentas de usuarios de la instalación',
         usersSubheader: 'Cree cuentas individuales para administradores, operadores y auditores sin usar línea de comandos.',
         addUserBtn: 'Añadir usuario',
@@ -592,6 +605,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Mettre à jour le mot de passe',
         passwordUpdatedSuccess: 'Votre mot de passe a été mis à jour.',
         passwordMismatchError: 'Le nouveau mot de passe et la confirmation ne correspondent pas.',
+        currentPasswordRequiredError: 'Saisissez votre mot de passe actuel pour définir un nouveau mot de passe.',
+        ssoAccountBadge: 'Compte SSO externe',
+        ssoManagedPasswordTitle: 'Mot de passe géré par le SSO externe',
+        ssoManagedPasswordDesc: 'Votre compte se connecte via le fournisseur d’identité de votre organisation (OIDC ou SSO par tunnel Zero-Trust). Les mots de passe locaux OSCAR sont désactivés pour les comptes SSO externes afin de conserver une révocation centralisée ; modifiez votre mot de passe dans votre fournisseur SSO.',
         usersHeader: 'Comptes utilisateurs du site',
         usersSubheader: 'Créez des comptes individuels pour administrateurs, opérateurs et auditeurs sans ligne de commande.',
         addUserBtn: 'Ajouter un utilisateur',
@@ -743,6 +760,10 @@ const COPY: Record<Locale, UsersUiCopy> = {
         updatePasswordBtn: 'Ενημέρωση κωδικού',
         passwordUpdatedSuccess: 'Ο κωδικός σας ενημερώθηκε.',
         passwordMismatchError: 'Ο νέος κωδικός και η επιβεβαίωση δεν ταιριάζουν.',
+        currentPasswordRequiredError: 'Εισαγάγετε τον τρέχοντα κωδικό σας για να ορίσετε νέο κωδικό.',
+        ssoAccountBadge: 'Εξωτερικός λογαριασμός SSO',
+        ssoManagedPasswordTitle: 'Κωδικός υπό διαχείριση εξωτερικού SSO',
+        ssoManagedPasswordDesc: 'Ο λογαριασμός σας συνδέεται μέσω του παρόχου ταυτότητας του οργανισμού σας (OIDC ή SSO σήραγγας Zero-Trust). Οι τοπικοί κωδικοί OSCAR είναι απενεργοποιημένοι για εξωτερικούς λογαριασμούς SSO ώστε η ανάκληση πρόσβασης να παραμένει κεντρική· διαχειριστείτε τον κωδικό σας στον πάροχο SSO.',
         usersHeader: 'Λογαριασμοί χρηστών εγκατάστασης',
         usersSubheader: 'Δημιουργήστε λογαριασμούς για διαχειριστές, χειριστές και ελεγκτές χωρίς γραμμή εντολών.',
         addUserBtn: 'Προσθήκη χρήστη',
@@ -1008,6 +1029,14 @@ export default function UsersAccessManager() {
     const handlePasswordSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setBanner(null);
+        if (isExternalSsoAuthSource(session?.authSource)) {
+            setBanner({ severity: 'info', text: copy.ssoManagedPasswordDesc });
+            return;
+        }
+        if (!currentPassword) {
+            setBanner({ severity: 'error', text: copy.currentPasswordRequiredError });
+            return;
+        }
         if (newPassword !== confirmPassword) {
             setBanner({ severity: 'error', text: copy.passwordMismatchError });
             return;
@@ -1277,6 +1306,7 @@ export default function UsersAccessManager() {
     };
 
     const isAdmin = Boolean(session?.isAdmin);
+    const isExternalSsoAccount = isExternalSsoAuthSource(session?.authSource);
 
     React.useEffect(() => {
         if (!isAdmin || appliedInitialTabQueryRef.current || typeof window === 'undefined') {
@@ -1398,6 +1428,14 @@ export default function UsersAccessManager() {
                                                         : `${copy.scopedGatesLabel}: ${session.allowedViews.join(', ')}`
                                                 }
                                             />
+                                            {isExternalSsoAccount && (
+                                                <Chip
+                                                    color="info"
+                                                    variant="outlined"
+                                                    label={copy.ssoAccountBadge}
+                                                    data-testid="account-sso-source-badge"
+                                                />
+                                            )}
                                         </Stack>
                                     </CardContent>
                                 </Card>
@@ -1524,61 +1562,108 @@ export default function UsersAccessManager() {
                                 </CardContent>
                             </Card>
 
-                            {/* Self-Service Password Change */}
-                            <Card variant="outlined">
-                                <CardContent>
-                                    <Box component="form" onSubmit={handlePasswordSubmit}>
-                                        <Stack spacing={2} sx={{ maxWidth: 540 }}>
-                                            <Box>
-                                                <Typography variant="h6">{copy.changePasswordTitle}</Typography>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {copy.changePasswordDesc}
-                                                </Typography>
-                                            </Box>
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.currentPasswordLabel}
-                                                value={currentPassword}
-                                                onChange={(e) => setCurrentPassword(e.target.value)}
-                                                autoComplete="current-password"
-                                                inputProps={{ spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.newPasswordLabel}
-                                                value={newPassword}
-                                                onChange={(e) => setNewPassword(e.target.value)}
-                                                autoComplete="new-password"
-                                                inputProps={{ minLength: 14, maxLength: 512, spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <TextField
-                                                required
-                                                type={showPasswords ? 'text' : 'password'}
-                                                label={copy.confirmPasswordLabel}
-                                                value={confirmPassword}
-                                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                                autoComplete="new-password"
-                                                inputProps={{ minLength: 14, maxLength: 512, spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none' }}
-                                            />
-                                            <Stack direction="row" spacing={1.5}>
-                                                <Button type="submit" variant="contained">
-                                                    {copy.updatePasswordBtn}
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outlined"
-                                                    aria-pressed={showPasswords}
-                                                    onClick={() => setShowPasswords((prev) => !prev)}
-                                                >
-                                                    {showPasswords ? copy.hideLabel : copy.showLabel}
-                                                </Button>
-                                            </Stack>
+                            {/* Self-Service Password Change (Local accounts only; disabled for OIDC/Tunnel SSO) */}
+                            {isExternalSsoAccount ? (
+                                <Card variant="outlined" data-testid="sso-managed-password-notice">
+                                    <CardContent>
+                                        <Stack spacing={1.5} sx={{ maxWidth: 680 }}>
+                                            <Typography variant="h6">{copy.ssoManagedPasswordTitle}</Typography>
+                                            <Alert severity="info">
+                                                {copy.ssoManagedPasswordDesc}
+                                            </Alert>
+                                            {validExternalConsoleUrl && (
+                                                <Box>
+                                                    <Button
+                                                        component="a"
+                                                        href={validExternalConsoleUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        variant="outlined"
+                                                        size="small"
+                                                        endIcon={<OpenInNewRoundedIcon fontSize="small" aria-hidden="true" />}
+                                                    >
+                                                        {copy.openExternalSsoConsoleBtn}
+                                                    </Button>
+                                                </Box>
+                                            )}
                                         </Stack>
-                                    </Box>
-                                </CardContent>
-                            </Card>
+                                    </CardContent>
+                                </Card>
+                            ) : (
+                                <Card variant="outlined" data-testid="local-password-change-card">
+                                    <CardContent>
+                                        <Box component="form" onSubmit={handlePasswordSubmit}>
+                                            <Stack spacing={2} sx={{ maxWidth: 540 }}>
+                                                <Box>
+                                                    <Typography variant="h6">{copy.changePasswordTitle}</Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {copy.changePasswordDesc}
+                                                    </Typography>
+                                                </Box>
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.currentPasswordLabel}
+                                                    value={currentPassword}
+                                                    onChange={(e) => setCurrentPassword(e.target.value)}
+                                                    autoComplete="current-password"
+                                                    inputProps={{
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'current-password-input',
+                                                    }}
+                                                />
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.newPasswordLabel}
+                                                    value={newPassword}
+                                                    onChange={(e) => setNewPassword(e.target.value)}
+                                                    autoComplete="new-password"
+                                                    inputProps={{
+                                                        minLength: 14,
+                                                        maxLength: 512,
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'new-password-input',
+                                                    }}
+                                                />
+                                                <TextField
+                                                    required
+                                                    type={showPasswords ? 'text' : 'password'}
+                                                    label={copy.confirmPasswordLabel}
+                                                    value={confirmPassword}
+                                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                                    autoComplete="new-password"
+                                                    inputProps={{
+                                                        minLength: 14,
+                                                        maxLength: 512,
+                                                        spellCheck: false,
+                                                        autoCorrect: 'off',
+                                                        autoCapitalize: 'none',
+                                                        'data-testid': 'confirm-password-input',
+                                                    }}
+                                                />
+                                                <Stack direction="row" spacing={1.5}>
+                                                    <Button type="submit" variant="contained" data-testid="update-password-btn">
+                                                        {copy.updatePasswordBtn}
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outlined"
+                                                        aria-pressed={showPasswords}
+                                                        onClick={() => setShowPasswords((prev) => !prev)}
+                                                    >
+                                                        {showPasswords ? copy.hideLabel : copy.showLabel}
+                                                    </Button>
+                                                </Stack>
+                                            </Stack>
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            )}
                         </Stack>
                     )}
 
@@ -1686,7 +1771,9 @@ export default function UsersAccessManager() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {overview.users.map((u) => (
+                                        {overview.users.map((u) => {
+                                            const uIsExternalSso = isExternalSsoAuthSource(u.authSource);
+                                            return (
                                             <TableRow key={u.username} hover>
                                                 <TableCell>
                                                     <Typography variant="body2" fontWeight={600}>
@@ -1731,7 +1818,10 @@ export default function UsersAccessManager() {
                                                             variant="outlined"
                                                             label={u.enabled ? copy.statusActive : copy.statusDisabled}
                                                         />
-                                                        {u.mustChangePassword && (
+                                                        {uIsExternalSso && (
+                                                            <Chip size="small" color="info" variant="outlined" label="SSO" />
+                                                        )}
+                                                        {u.mustChangePassword && !uIsExternalSso && (
                                                             <Chip size="small" color="warning" label={copy.statusMustChangePw} />
                                                         )}
                                                     </Stack>
@@ -1744,7 +1834,7 @@ export default function UsersAccessManager() {
                                                 <TableCell>{formatDateTime(u.lastLoginAt, locale)}</TableCell>
                                                 <TableCell align="right">
                                                     <Stack direction="row" spacing={0.75} justifyContent="flex-end">
-                                                        {u.enabled && (
+                                                        {u.enabled && !uIsExternalSso && (
                                                             <Button
                                                                 size="small"
                                                                 startIcon={<QrCode2RoundedIcon fontSize="small" />}
@@ -1761,13 +1851,16 @@ export default function UsersAccessManager() {
                                                         >
                                                             {copy.editUserBtn}
                                                         </Button>
-                                                        <Button
-                                                            size="small"
-                                                            startIcon={<LockResetRoundedIcon fontSize="small" />}
-                                                            onClick={() => handleResetPassword(u)}
-                                                        >
-                                                            {copy.resetPwBtn}
-                                                        </Button>
+                                                        {!uIsExternalSso && (
+                                                            <Button
+                                                                size="small"
+                                                                startIcon={<LockResetRoundedIcon fontSize="small" />}
+                                                                onClick={() => handleResetPassword(u)}
+                                                                data-testid={`reset-pw-${u.username}`}
+                                                            >
+                                                                {copy.resetPwBtn}
+                                                            </Button>
+                                                        )}
                                                         {u.activeSessions > 0 && (
                                                             <Button
                                                                 size="small"
@@ -1790,7 +1883,8 @@ export default function UsersAccessManager() {
                                                     </Stack>
                                                 </TableCell>
                                             </TableRow>
-                                        ))}
+                                            );
+                                        })}
                                     </TableBody>
                                 </Table>
                             </Box>

@@ -142,7 +142,12 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
         ...(init?.headers as Record<string, string> | undefined),
     };
     if (init?.method && init.method !== 'GET' && init.method !== 'HEAD') {
-        headers['Content-Type'] = 'application/json';
+        if (!headers['Content-Type']) {
+            headers['Content-Type'] = 'application/json';
+        }
+        if (!headers['X-Requested-With']) {
+            headers['X-Requested-With'] = 'XMLHttpRequest';
+        }
     }
     const response = await fetch(`${SESSION_API_BASE}${path}`, {
         credentials: 'include',
@@ -225,10 +230,33 @@ export async function fetchCurrentSession(signal?: AbortSignal): Promise<OscarSe
     }
 }
 
+/**
+ * Returns true when an account is provisioned/managed by an external SSO Identity Provider
+ * (OpenID Connect or Trusted Tunnel forward-auth) rather than local OSCAR credentials.
+ */
+export function isExternalSsoAuthSource(authSource?: string | null): boolean {
+    const normalized = (authSource ?? '').trim().toLowerCase();
+    return normalized === 'oidc' || normalized === 'tunnel';
+}
+
+export function buildChangeOwnPasswordPayload(
+    currentPassword: string,
+    newPassword: string,
+): { currentPassword: string; newPassword: string } {
+    if (!currentPassword) {
+        throw new Error('Current password is required.');
+    }
+    if (!newPassword) {
+        throw new Error('New password is required.');
+    }
+    return { currentPassword, newPassword };
+}
+
 export async function changeOwnPassword(currentPassword: string, newPassword: string): Promise<void> {
+    const payload = buildChangeOwnPasswordPayload(currentPassword, newPassword);
     await apiJson('/account/password', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify(payload),
     });
 }
 
