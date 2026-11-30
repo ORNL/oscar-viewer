@@ -99,6 +99,34 @@ export function formatAdjudicationAttachmentLabel(rawPath: string): string {
     return segments[segments.length - 1] ?? trimmed;
 }
 
+/**
+ * Resolves a safe bucket attachment URL anchored to `nodeEndpoint`, rejecting
+ * unsafe URL schemes (javascript:, data:) and relative path traversal segments.
+ */
+export function buildSafeAttachmentUrl(nodeEndpoint: string | null, rawPath: string): string | null {
+    if (!nodeEndpoint) return null;
+    const trimmed = String(rawPath ?? "").trim();
+    if (!trimmed || trimmed.includes("\0")) return null;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.startsWith("//")) {
+        return null;
+    }
+    const normalizedPath = trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+    const segments = normalizedPath.split(/[?#]/, 1)[0]?.split("/") ?? [];
+    if (segments.some((seg) => seg === "." || seg === "..")) {
+        return null;
+    }
+    try {
+        const base = nodeEndpoint.endsWith("/") ? nodeEndpoint : `${nodeEndpoint}/`;
+        const resolved = new URL(normalizedPath, base);
+        if (resolved.protocol !== "https:" && resolved.protocol !== "http:") {
+            return null;
+        }
+        return resolved.toString();
+    } catch {
+        return null;
+    }
+}
+
 export function formatAdjudicationAttachmentLabels(paths: readonly string[]): string[] {
     const baseLabels = paths.map((path) => formatAdjudicationAttachmentLabel(path));
     const hrefSetByBase = new Map<string, Set<string>>();
@@ -535,16 +563,19 @@ export default function AdjudicationLog(props: {
                                     >
                                         {labels[index]}
                                     </button>
-                                ) : nodeEndpoint ? (
-                                    <a
-                                        href={nodeEndpoint + path}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{ color: '#1976d2', textDecoration: 'underline' }}
-                                    >
-                                        {labels[index]}
-                                    </a>
-                                ) : labels[index]}
+                                ) : (() => {
+                                    const safeHref = buildSafeAttachmentUrl(nodeEndpoint, path);
+                                    return safeHref ? (
+                                        <a
+                                            href={safeHref}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{ color: '#1976d2', textDecoration: 'underline' }}
+                                        >
+                                            {labels[index]}
+                                        </a>
+                                    ) : labels[index];
+                                })()}
                             </React.Fragment>
                         )}
                     </span>

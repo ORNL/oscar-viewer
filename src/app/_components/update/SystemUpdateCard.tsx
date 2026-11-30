@@ -28,6 +28,7 @@ import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import NewReleasesRoundedIcon from '@mui/icons-material/NewReleasesRounded';
 import { Locale, useLanguage } from '@/app/contexts/LanguageContext';
+import { normalizeTrustedHttpsConsoleUrl } from '@/lib/data/oscar/AuthSessionApi';
 import {
     OSCAR_OPEN_WHATS_NEW_EVENT,
     WHATS_NEW_UI_STRINGS,
@@ -834,16 +835,18 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                                         </Grid>
                                         <Grid item xs={12} md={4}>
                                             <Stack spacing={1} alignItems={{ md: 'flex-end' }}>
-                                                <Button
-                                                    size="small"
-                                                    variant="outlined"
-                                                    endIcon={<OpenInNewRoundedIcon fontSize="small" />}
-                                                    href={rel.releasePageUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    {copy.viewOnGitHubBtn}
-                                                </Button>
+                                                {normalizeTrustedHttpsConsoleUrl(rel.releasePageUrl) && (
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        endIcon={<OpenInNewRoundedIcon fontSize="small" />}
+                                                        href={normalizeTrustedHttpsConsoleUrl(rel.releasePageUrl) ?? undefined}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        {copy.viewOnGitHubBtn}
+                                                    </Button>
+                                                )}
                                             </Stack>
                                         </Grid>
                                     </Grid>
