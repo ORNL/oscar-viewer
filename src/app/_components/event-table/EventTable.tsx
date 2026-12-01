@@ -118,7 +118,9 @@ import {
     EventFilterGroup,
     eventMatchesFilter,
     eventSelectionKey,
+    extractFilterPhenomenonTimeBounds,
     extractPrimaryVehicleIdRule,
+    formatPhenomenonTimeRange,
     hasVehicleIdFilterRule,
 } from "@/lib/data/oscar/EventFilter";
 import VehiclePassComparisonDialog from "@/app/_components/vehicle/VehiclePassComparisonDialog";
@@ -759,12 +761,37 @@ export default function EventTable({
         filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true", "adjudicatedIdsCount=0"),
     })), [queryPlans]);
 
+    const filterPhenomenonTimeBounds = useMemo(
+        () => extractFilterPhenomenonTimeBounds(filter),
+        [filter],
+    );
+
     const phenomenonTimeForCutoff = useCallback(
-        (cutoff: string, plan?: QueryPlan): string | undefined =>
-            tableMode === "alarmtable"
-                ? computeActiveAlarmPhenomenonTime(cutoff, activeAlarmWindowMs, plan?.minTimestampMs)
-                : undefined,
-        [activeAlarmWindowMs, tableMode],
+        (cutoff: string, plan?: QueryPlan): string | undefined => {
+            if (tableMode === "alarmtable") {
+                const alarmBase = computeActiveAlarmPhenomenonTime(cutoff, activeAlarmWindowMs, plan?.minTimestampMs);
+                if (!filterPhenomenonTimeBounds) {
+                    return alarmBase;
+                }
+                const alarmMinIso = alarmBase ? alarmBase.split("/")[0] : undefined;
+                const alarmMinMs = alarmMinIso && alarmMinIso !== ".." ? Date.parse(alarmMinIso) : undefined;
+                const minMs = alarmMinMs !== undefined && Number.isFinite(alarmMinMs)
+                    ? (filterPhenomenonTimeBounds.minMs !== undefined
+                        ? Math.max(alarmMinMs, filterPhenomenonTimeBounds.minMs)
+                        : alarmMinMs)
+                    : filterPhenomenonTimeBounds.minMs;
+                const maxMs = filterPhenomenonTimeBounds.maxMs;
+                if (minMs !== undefined && maxMs !== undefined && minMs > maxMs) {
+                    return alarmBase;
+                }
+                return formatPhenomenonTimeRange({
+                    ...(minMs !== undefined ? {minMs} : {}),
+                    ...(maxMs !== undefined ? {maxMs} : {}),
+                }) ?? alarmBase;
+            }
+            return formatPhenomenonTimeRange(filterPhenomenonTimeBounds);
+        },
+        [activeAlarmWindowMs, filterPhenomenonTimeBounds, tableMode],
     );
 
     const notificationServiceRef = useRef<NotificationService | null>(null);

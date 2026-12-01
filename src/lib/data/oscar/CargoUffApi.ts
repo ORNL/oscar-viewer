@@ -163,6 +163,10 @@ export interface CargoUffAdminStatus {
     lastRefreshAt: string;
     lastRefreshDurationMs: number;
     lastError: string;
+    indexing?: boolean;
+    truncated?: boolean;
+    maxIndexedFiles?: number;
+    discoveredTotal?: number;
 }
 
 export interface ActiveCargoUffInfo {

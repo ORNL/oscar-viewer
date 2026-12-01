@@ -263,4 +263,73 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
 
         cy.get('[data-testid="ext-admin-required-alert"]').should('be.visible');
     });
+
+    it('polls every 2s during async Cargo UFF indexing and displays truncation notice when capped', () => {
+        cy.clock();
+        cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
+            statusCode: 200,
+            body: {
+                username: 'admin',
+                displayName: 'Site Admin',
+                primaryRole: 'admin',
+                isAdmin: true,
+                roles: ['admin'],
+                canAdjudicate: true,
+                isReadOnly: false,
+                allowedViews: [],
+                mustChangePassword: false,
+            },
+        }).as('sessionMe');
+
+        let statusCalls = 0;
+        cy.intercept('GET', '**/oscar/extensions/status', (req) => {
+            statusCalls += 1;
+            const stillIndexing = statusCalls === 1;
+            req.reply({
+                statusCode: 200,
+                body: {
+                    ...MOCK_STATUS,
+                    uff: {
+                        ...MOCK_STATUS.uff,
+                        enabled: true,
+                        customActive: true,
+                        activeSource: 'custom',
+                        sourceType: 'local',
+                        localPath: '/mnt/nii-share',
+                        indexing: stillIndexing,
+                        indexedCount: stillIndexing ? 0 : 10000,
+                        uff2Count: stillIndexing ? 0 : 4200,
+                        uff3Count: stillIndexing ? 0 : 5800,
+                        truncated: !stillIndexing,
+                        maxIndexedFiles: 10000,
+                        discoveredTotal: 14500,
+                    },
+                },
+            });
+        }).as('extStatus');
+
+        cy.mount(
+            <LanguageProvider>
+                <RuntimeExtensionsManager />
+            </LanguageProvider>
+        );
+
+        cy.wait(['@sessionMe', '@extStatus']);
+        cy.get('[data-testid="ext-tab-uff"]').click();
+        cy.get('[data-testid="uff-ext-indexing-indicator"]')
+            .should('be.visible')
+            .and('contain.text', 'Indexing');
+        cy.get('[data-testid="uff-ext-indexed-count"]').should('not.exist');
+        cy.get('[data-testid="uff-ext-refresh-index-btn"]').should('be.disabled');
+
+        cy.tick(2000);
+        cy.wait('@extStatus');
+        cy.get('[data-testid="uff-ext-indexing-indicator"]').should('not.exist');
+        cy.get('[data-testid="uff-ext-indexed-count"]').should('contain.text', '10000');
+        cy.get('[data-testid="uff-ext-refresh-index-btn"]').should('not.be.disabled');
+        cy.get('[data-testid="uff-ext-truncated-notice"]')
+            .should('be.visible')
+            .and('contain.text', '10,000')
+            .and('contain.text', '14,500+');
+    });
 });
