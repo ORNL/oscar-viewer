@@ -56,7 +56,6 @@ describe("truncation indicators and bounded query windows", () => {
             address: "oscar.local",
             port: 443,
             oshPathRoot: "/sensorhub",
-            isSecure: true,
             getBasicAuthHeader: () => ({}),
         };
         const laneMap = new Map<string, any>([

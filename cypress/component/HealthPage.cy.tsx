@@ -929,7 +929,6 @@ describe("Status of Health page", () => {
                     name: "Wallboard Node",
                     address: "oscar.example.test",
                     port: 443,
-                    isSecure: true,
                 });
                 const obsCollection = await node.getObservationsApi().searchObservations();
                 const parsedObs = await obsCollection.parseResponse({
