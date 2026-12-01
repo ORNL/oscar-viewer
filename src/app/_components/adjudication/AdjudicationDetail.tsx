@@ -1113,7 +1113,6 @@ export default function AdjudicationDetail(props: {
         const resolvedPathsByItem = new Map<FileWithWebId, string>();
         let newFileNames: string[] = [];
 
-        const protocol = node.isSecure ? 'https://' : 'http://';
         const effectiveOccupancyObsId = occupancyObsIdOverride || adjData?.occupancyObsId || props.event.occupancyObsId || '';
 
         const webIdFiles = filePaths.filter(f => f.webIdEnabled);
@@ -1127,7 +1126,7 @@ export default function AdjudicationDetail(props: {
 
         if (hasPair && foregroundFile && backgroundFile) {
             const drf = foregroundFile.detectorResponseFunction || backgroundFile.detectorResponseFunction || 'auto';
-            const endpoint = `${protocol}${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/adjudication?occupancyObsId=${encodeURIComponent(effectiveOccupancyObsId)}&laneUid=${encodeURIComponent(laneUid ?? '')}&webIdEnabled=${foregroundFile.webIdEnabled}&drf=${encodeURIComponent(drf)}`;
+            const endpoint = `https://${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/adjudication?occupancyObsId=${encodeURIComponent(effectiveOccupancyObsId)}&laneUid=${encodeURIComponent(laneUid ?? '')}&webIdEnabled=${foregroundFile.webIdEnabled}&drf=${encodeURIComponent(drf)}`;
             const url = new URL(endpoint);
 
             const formData = new FormData();
@@ -1166,7 +1165,7 @@ export default function AdjudicationDetail(props: {
                 queryPath += `&drf=${encodeURIComponent(drf)}&synthesizeBackground=${Boolean(fileData.synthesizeBackground)}`;
             }
 
-            const endpoint = `${protocol}${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/${queryPath}`;
+            const endpoint = `https://${node.address}:${node.port}${node.oshPathRoot}${node.bucketsEndpoint}/${queryPath}`;
             const url = new URL(endpoint);
 
             const formData = new FormData();
