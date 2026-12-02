@@ -331,5 +331,38 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
             .should('be.visible')
             .and('contain.text', '10,000')
             .and('contain.text', '14,500+');
+
+        // Verify Test Connection result card also surfaces truncation metadata
+        cy.intercept('POST', '**/oscar/extensions/uff/action', (req) => {
+            if (req.body?.action === 'test-connection') {
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        ok: true,
+                        sourceType: 'local',
+                        target: '/mnt/nii-share',
+                        discoveredUffCount: 10000,
+                        truncated: true,
+                        discoveredTotal: 14500,
+                        maxIndexedFiles: 10000,
+                        latencyMs: 42,
+                        sampleUffUuid: '11223344-5566-7788-99aa-bbccddeeff00',
+                        sampleUffVersion: '3.0.0',
+                        sampleScannerId: 'EAGLE-P60',
+                    },
+                });
+            }
+        }).as('uffTestConn');
+
+        cy.get('[data-testid="uff-ext-test-btn"]').click();
+        cy.wait('@uffTestConn');
+        cy.get('[data-testid="uff-ext-test-result"]')
+            .should('be.visible')
+            .and('contain.text', '/mnt/nii-share')
+            .and('contain.text', '10,000');
+        cy.get('[data-testid="uff-ext-test-truncated-notice"]')
+            .should('be.visible')
+            .and('contain.text', '10,000')
+            .and('contain.text', '14,500+');
     });
 });

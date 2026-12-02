@@ -466,6 +466,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js')
                 .then((registration) => {
+                    if (!registration) return;
                     console.log('[PWA] Service Worker registered:', registration.scope);
                 })
                 .catch((error) => {

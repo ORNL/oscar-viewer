@@ -991,6 +991,9 @@ export async function hydrateVehiclePassProfiles(options: {
     return {passes: updated, usedFastPath: true};
 }
 
+export const MAX_FEDERATED_REPORT_PASSES = 500;
+export const VEHICLE_INCIDENT_REPORT_TIMEOUT_MS = 300_000;
+
 export function serializeFederatedRemotePasses(
     passes: readonly VehiclePassItem[],
     hostNodeId: string,
@@ -1082,8 +1085,13 @@ export async function submitVehicleIncidentReport(params: {
         throw new Error("Report control stream unavailable on selected node");
     }
 
-    const federatedPasses = params.remotePasses
-        ? serializeFederatedRemotePasses(params.remotePasses, hostNode.id)
+    const remoteOnlyPasses = params.remotePasses
+        ? params.remotePasses
+            .filter(pass => Boolean(pass.nodeId) && pass.nodeId !== hostNode.id)
+            .slice(-MAX_FEDERATED_REPORT_PASSES)
+        : [];
+    const federatedPasses = remoteOnlyPasses.length > 0
+        ? serializeFederatedRemotePasses(remoteOnlyPasses, hostNode.id)
         : [];
     const specJson = buildVehicleIncidentReportSpec({
         vehicleId: params.vehicleId,
@@ -1131,7 +1139,7 @@ export async function submitVehicleIncidentReport(params: {
     if (json.statusCode === "PENDING") {
         const commandId = json["command@id"];
         const controlStreamId = controlStream.properties.id;
-        const deadline = Date.now() + 45_000;
+        const deadline = Date.now() + VEHICLE_INCIDENT_REPORT_TIMEOUT_MS;
         while (Date.now() < deadline) {
             if (signal?.aborted) {
                 const abortErr = new Error("Aborted");

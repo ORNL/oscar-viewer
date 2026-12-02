@@ -1902,14 +1902,32 @@ export default function RuntimeExtensionsManager() {
                                                     </Stack>
 
                                                     {uffTestResult && (
-                                                        <Alert severity="success" role="status" data-testid="uff-ext-test-result">
-                                                            Connected to <strong>{uffTestResult.target}</strong> in{' '}
-                                                            {uffTestResult.latencyMs} ms — discovered{' '}
-                                                            <strong>{uffTestResult.discoveredUffCount}</strong> .uff packages
-                                                            {uffTestResult.sampleScannerId
-                                                                ? ` (sample: ${uffTestResult.sampleScannerId}, UFF ${uffTestResult.sampleUffVersion})`
-                                                                : ''}
-                                                            .
+                                                        <Alert
+                                                            severity={uffTestResult.truncated ? 'warning' : 'success'}
+                                                            role="status"
+                                                            data-testid="uff-ext-test-result"
+                                                        >
+                                                            <Box>
+                                                                Connected to <strong>{uffTestResult.target}</strong> in{' '}
+                                                                {uffTestResult.latencyMs} ms — discovered{' '}
+                                                                <strong>{uffTestResult.discoveredUffCount.toLocaleString(intlLocale)}</strong> .uff packages
+                                                                {uffTestResult.sampleScannerId
+                                                                    ? ` (sample: ${uffTestResult.sampleScannerId}, UFF ${uffTestResult.sampleUffVersion})`
+                                                                    : ''}
+                                                                .
+                                                            </Box>
+                                                            {uffTestResult.truncated && (
+                                                                <Box data-testid="uff-ext-test-truncated-notice" sx={{ mt: 0.5 }}>
+                                                                    {t('uffIndexTruncatedNotice', {
+                                                                        maxIndexed: (
+                                                                            uffTestResult.maxIndexedFiles ?? uffTestResult.discoveredUffCount
+                                                                        ).toLocaleString(intlLocale),
+                                                                        discovered: (
+                                                                            uffTestResult.discoveredTotal ?? uffTestResult.discoveredUffCount
+                                                                        ).toLocaleString(intlLocale),
+                                                                    })}
+                                                                </Box>
+                                                            )}
                                                         </Alert>
                                                     )}
 
