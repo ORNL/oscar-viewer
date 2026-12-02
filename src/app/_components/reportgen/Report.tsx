@@ -70,6 +70,66 @@ const EXTRACT_FORMAT_OPTIONS: ReadonlyArray<{ value: ReportOutputFormat; label: 
 const MAX_PREVIEW_ROWS = 100;
 const MAX_PREVIEW_COLUMNS = 9;
 const MAX_FEDERATED_REPORT_PASSES = 500;
+export const MAX_INLINE_PREVIEW_BYTES = 10 * 1024 * 1024;
+const MAX_INLINE_PREVIEW_MB = Math.round(MAX_INLINE_PREVIEW_BYTES / (1024 * 1024));
+
+export interface BoundedPreviewResult {
+    exceeded: boolean;
+    sizeBytes?: number;
+    text?: string;
+}
+
+export async function readBoundedPreviewText(
+    resp: Response,
+    maxBytes = MAX_INLINE_PREVIEW_BYTES,
+): Promise<BoundedPreviewResult> {
+    const rawContentLength = resp.headers?.get("Content-Length");
+    const parsedLength = rawContentLength !== null && rawContentLength !== undefined && rawContentLength.trim() !== ""
+        ? Number(rawContentLength)
+        : NaN;
+    if (Number.isFinite(parsedLength) && parsedLength > maxBytes) {
+        await resp.body?.cancel().catch(() => {});
+        return { exceeded: true, sizeBytes: parsedLength };
+    }
+
+    if (resp.body && typeof resp.body.getReader === "function") {
+        const reader = resp.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let receivedBytes = 0;
+        try {
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength > 0) {
+                    receivedBytes += value.byteLength;
+                    if (receivedBytes > maxBytes) {
+                        await reader.cancel().catch(() => {});
+                        return { exceeded: true, sizeBytes: receivedBytes };
+                    }
+                    chunks.push(value);
+                }
+            }
+        } finally {
+            reader.releaseLock();
+        }
+        const merged = new Uint8Array(receivedBytes);
+        let offset = 0;
+        for (const chunk of chunks) {
+            merged.set(chunk, offset);
+            offset += chunk.byteLength;
+        }
+        return { exceeded: false, text: new TextDecoder("utf-8").decode(merged) };
+    }
+
+    const text = await resp.text();
+    const byteLength = typeof TextEncoder !== "undefined"
+        ? new TextEncoder().encode(text).byteLength
+        : text.length;
+    if (byteLength > maxBytes) {
+        return { exceeded: true, sizeBytes: byteLength };
+    }
+    return { exceeded: false, text };
+}
 
 interface ExtractPreviewTable {
     headers: string[];
@@ -492,6 +552,7 @@ export default function ReportGeneratorView() {
     const [commandStatus, setCommandStatus] = useState<string | null>(null);
     const [extractPreview, setExtractPreview] = useState<ExtractPreviewTable | null>(null);
     const [upSetPreview, setUpSetPreview] = useState<UpSetCoOccurrencePayload | null>(null);
+    const [previewTooLargeBytes, setPreviewTooLargeBytes] = useState<number | null>(null);
     const [federatedPassesTruncated, setFederatedPassesTruncated] = useState(false);
 
     const activeTrackerCleanupRef = useRef<(() => void) | null>(null);
@@ -546,10 +607,12 @@ export default function ReportGeneratorView() {
         if (!generatedURL || (fmt !== "CSV" && fmt !== "JSON")) {
             setExtractPreview(null);
             setUpSetPreview(null);
+            setPreviewTooLargeBytes(null);
             return;
         }
 
         const controller = new AbortController();
+        setPreviewTooLargeBytes(null);
         const reportHeaders = selectedNode ? { ...selectedNode.getBasicAuthHeader() } : {};
         fetch(generatedURL, {
             method: "GET",
@@ -559,22 +622,39 @@ export default function ReportGeneratorView() {
             cache: "no-store",
             signal: controller.signal,
         })
-            .then(async (resp) => {
+            .then(async (resp): Promise<{
+                tooLarge: boolean;
+                sizeBytes: number | null;
+                table: ExtractPreviewTable | null;
+                upSet: UpSetCoOccurrencePayload | null;
+            } | null> => {
                 if (!resp.ok) return null;
-                const text = await resp.text();
+                const bounded = await readBoundedPreviewText(resp, MAX_INLINE_PREVIEW_BYTES);
+                if (bounded.exceeded || bounded.text === undefined) {
+                    return {
+                        tooLarge: true,
+                        sizeBytes: bounded.sizeBytes ?? MAX_INLINE_PREVIEW_BYTES,
+                        table: null,
+                        upSet: null,
+                    };
+                }
                 return {
-                    table: fmt === "JSON" ? parseJsonPreview(text) : parseCsvPreview(text),
-                    upSet: fmt === "JSON" ? parseJsonUpSetCoOccurrence(text) : null,
+                    tooLarge: false,
+                    sizeBytes: null,
+                    table: fmt === "JSON" ? parseJsonPreview(bounded.text) : parseCsvPreview(bounded.text),
+                    upSet: fmt === "JSON" ? parseJsonUpSetCoOccurrence(bounded.text) : null,
                 };
             })
             .then((result) => {
                 if (!controller.signal.aborted) {
+                    setPreviewTooLargeBytes(result?.tooLarge ? result.sizeBytes : null);
                     setExtractPreview(result?.table ?? null);
                     setUpSetPreview(result?.upSet ?? null);
                 }
             })
             .catch(() => {
                 if (!controller.signal.aborted) {
+                    setPreviewTooLargeBytes(null);
                     setExtractPreview(null);
                     setUpSetPreview(null);
                 }
@@ -640,6 +720,7 @@ export default function ReportGeneratorView() {
             setGeneratedURL("");
             setExtractPreview(null);
             setUpSetPreview(null);
+            setPreviewTooLargeBytes(null);
             setFederatedPassesTruncated(false);
             setIsGenerating(true);
 
@@ -893,6 +974,7 @@ export default function ReportGeneratorView() {
         setGeneratedURL("");
         setExtractPreview(null);
         setUpSetPreview(null);
+        setPreviewTooLargeBytes(null);
         setFederatedPassesTruncated(false);
         setSelectedEvent(null);
         setSelectedReportType("");
@@ -1323,179 +1405,231 @@ export default function ReportGeneratorView() {
                                             })}
                                         </Alert>
                                     )}
-                                    {upSetPreview && upSetPreview.totalOccupancies > 0 && (
-                                        <UpSetPlot data={upSetPreview} testId="report-json-upset-plot" />
-                                    )}
-                                    {extractPreview && (
-                                        (extractPreview.totalRows > extractPreview.rows.length)
-                                        || (typeof extractPreview.totalCols === "number" && extractPreview.totalCols > extractPreview.headers.length)
-                                    ) && (
-                                        <Alert
-                                            severity="info"
-                                            role="status"
-                                            data-testid="report-preview-truncated-notice"
-                                            sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
-                                        >
-                                            {(extractPreview.totalRows > extractPreview.rows.length)
-                                                && typeof extractPreview.totalCols === "number"
-                                                && extractPreview.totalCols > extractPreview.headers.length
-                                                ? t("reportPreviewRowsAndColsTruncatedNotice", {
-                                                    shown: extractPreview.rows.length,
-                                                    total: extractPreview.totalRows,
-                                                    shownCols: extractPreview.headers.length,
-                                                    totalCols: extractPreview.totalCols,
-                                                })
-                                                : (extractPreview.totalRows > extractPreview.rows.length)
-                                                    ? t("reportPreviewRowsTruncatedNotice", {
-                                                        shown: extractPreview.rows.length,
-                                                        total: extractPreview.totalRows,
-                                                    })
-                                                    : t("reportPreviewColsTruncatedNotice", {
-                                                        shownCols: extractPreview.headers.length,
-                                                        totalCols: extractPreview.totalCols ?? extractPreview.headers.length,
-                                                        total: extractPreview.totalRows,
-                                                    })}
-                                        </Alert>
-                                    )}
-                                    <Box
-                                        tabIndex={0}
-                                        role="region"
-                                        aria-labelledby={extractCaptionId}
-                                    sx={{
-                                        overflow: "auto",
-                                        maxInlineSize: "100%",
-                                        maxBlockSize: "min(620px, 72dvh)",
-                                        containerType: "inline-size",
-                                        border: "1px solid",
-                                        borderColor: "divider",
-                                        borderRadius: 2,
-                                        "& table": {
-                                            inlineSize: "100%",
-                                            borderCollapse: "separate",
-                                            borderSpacing: 0,
-                                            fontSize: "0.875rem",
-                                        },
-                                        "& caption": {
-                                            textAlign: "start",
-                                            fontWeight: 600,
-                                            p: 1.25,
-                                            borderBlockEnd: "1px solid",
-                                            borderColor: "divider",
-                                        },
-                                        "& thead": {
-                                            position: "sticky",
-                                            insetBlockStart: 0,
-                                            zIndex: 2,
-                                            bgcolor: "background.paper",
-                                        },
-                                        "& th, & td": {
-                                            p: 1,
-                                            textAlign: "start",
-                                            verticalAlign: "top",
-                                            borderBlockEnd: "1px solid",
-                                            borderColor: "divider",
-                                        },
-                                        "& thead th": {
-                                            fontWeight: 700,
-                                            bgcolor: "action.hover",
-                                            whiteSpace: "nowrap",
-                                        },
-                                        "& tbody th": {
-                                            position: "sticky",
-                                            insetInlineStart: 0,
-                                            zIndex: 1,
-                                            fontWeight: 600,
-                                            bgcolor: "background.paper",
-                                            whiteSpace: "nowrap",
-                                        },
-                                        "@container (width < 600px)": {
-                                            "& table, & thead, & tbody, & tr, & th, & td": {
-                                                display: "block",
-                                            },
-                                            "& thead": {
-                                                display: "none",
-                                            },
-                                            "& tr": {
-                                                marginBlockEnd: "1rem",
+                                    {previewTooLargeBytes !== null ? (
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                gap: 2,
+                                                py: 5,
+                                                px: 3,
+                                                textAlign: "center",
                                                 border: "1px solid",
                                                 borderColor: "divider",
-                                                borderRadius: 1,
-                                            },
-                                            "& tbody th": {
-                                                position: "sticky",
-                                                insetBlockStart: 0,
-                                                zIndex: 2,
-                                                bgcolor: "action.hover",
-                                                whiteSpace: "normal",
-                                            },
-                                            "& td:nth-of-type(1)::before": {
-                                                content: 'var(--label-2) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(2)::before": {
-                                                content: 'var(--label-3) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(3)::before": {
-                                                content: 'var(--label-4) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(4)::before": {
-                                                content: 'var(--label-5) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(5)::before": {
-                                                content: 'var(--label-6) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(6)::before": {
-                                                content: 'var(--label-7) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(7)::before": {
-                                                content: 'var(--label-8) ": "',
-                                                fontWeight: 600,
-                                            },
-                                            "& td:nth-of-type(8)::before": {
-                                                content: 'var(--label-9) ": "',
-                                                fontWeight: 600,
-                                            },
-                                        },
-                                    }}
-                                >
-                                    <table style={extractLabelCssVars as React.CSSProperties}>
-                                        <caption id={extractCaptionId}>
-                                            {t("extractPreviewCaption", { count: extractPreview?.rows.length ?? 0 })}
-                                        </caption>
-                                        {extractPreview && extractPreview.headers.length > 0 && (
-                                            <thead>
-                                                <tr>
-                                                    {extractPreview.headers.map((header) => (
-                                                        <th key={header} scope="col">{header}</th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                        )}
-                                        <tbody>
-                                            {extractPreview && extractPreview.rows.length > 0 ? (
-                                                extractPreview.rows.map((row, rowIdx) => (
-                                                    <tr key={`${row[0] ?? "row"}-${rowIdx}`}>
-                                                        <th scope="row">{row[0] ?? ""}</th>
-                                                        {row.slice(1).map((cell, cellIdx) => (
-                                                            <td key={cellIdx}>{cell}</td>
-                                                        ))}
-                                                    </tr>
-                                                ))
-                                            ) : (
-                                                <tr>
-                                                    <td colSpan={Math.max(extractPreview?.headers.length ?? 1, 1)}>
-                                                        {t("extractPreviewEmpty")}
-                                                    </td>
-                                                </tr>
+                                                borderRadius: 2,
+                                            }}
+                                            data-testid="report-preview-too-large-panel"
+                                        >
+                                            <Alert
+                                                severity="info"
+                                                role="status"
+                                                data-testid="report-preview-too-large-notice"
+                                                sx={{
+                                                    maxWidth: 560,
+                                                    textAlign: "start",
+                                                    "& .MuiAlert-message": { textWrap: "pretty" },
+                                                }}
+                                            >
+                                                {t("reportPreviewTooLargeNotice", {
+                                                    maxMb: MAX_INLINE_PREVIEW_MB,
+                                                    format: generatedFormat,
+                                                })}
+                                            </Alert>
+                                            <Button
+                                                component="a"
+                                                href={downloadURL}
+                                                download
+                                                variant="contained"
+                                                size="small"
+                                                startIcon={<Download aria-hidden="true" />}
+                                                data-testid="report-preview-too-large-download"
+                                                sx={{
+                                                    minBlockSize: "40px",
+                                                    "@media (pointer: coarse)": { minBlockSize: "48px" },
+                                                }}
+                                            >
+                                                {`${t("downloadReport")} (${generatedFormat})`}
+                                            </Button>
+                                        </Box>
+                                    ) : (
+                                        <>
+                                            {upSetPreview && upSetPreview.totalOccupancies > 0 && (
+                                                <UpSetPlot data={upSetPreview} testId="report-json-upset-plot" />
                                             )}
-                                        </tbody>
-                                    </table>
-                                </Box>
+                                            {extractPreview && (
+                                                (extractPreview.totalRows > extractPreview.rows.length)
+                                                || (typeof extractPreview.totalCols === "number" && extractPreview.totalCols > extractPreview.headers.length)
+                                            ) && (
+                                                <Alert
+                                                    severity="info"
+                                                    role="status"
+                                                    data-testid="report-preview-truncated-notice"
+                                                    sx={{ "& .MuiAlert-message": { textWrap: "pretty" } }}
+                                                >
+                                                    {(extractPreview.totalRows > extractPreview.rows.length)
+                                                        && typeof extractPreview.totalCols === "number"
+                                                        && extractPreview.totalCols > extractPreview.headers.length
+                                                        ? t("reportPreviewRowsAndColsTruncatedNotice", {
+                                                            shown: extractPreview.rows.length,
+                                                            total: extractPreview.totalRows,
+                                                            shownCols: extractPreview.headers.length,
+                                                            totalCols: extractPreview.totalCols,
+                                                        })
+                                                        : (extractPreview.totalRows > extractPreview.rows.length)
+                                                            ? t("reportPreviewRowsTruncatedNotice", {
+                                                                shown: extractPreview.rows.length,
+                                                                total: extractPreview.totalRows,
+                                                            })
+                                                            : t("reportPreviewColsTruncatedNotice", {
+                                                                shownCols: extractPreview.headers.length,
+                                                                totalCols: extractPreview.totalCols ?? extractPreview.headers.length,
+                                                                total: extractPreview.totalRows,
+                                                            })}
+                                                </Alert>
+                                            )}
+                                            <Box
+                                                tabIndex={0}
+                                                role="region"
+                                                aria-labelledby={extractCaptionId}
+                                                sx={{
+                                                    overflow: "auto",
+                                                    maxInlineSize: "100%",
+                                                    maxBlockSize: "min(620px, 72dvh)",
+                                                    containerType: "inline-size",
+                                                    border: "1px solid",
+                                                    borderColor: "divider",
+                                                    borderRadius: 2,
+                                                    "& table": {
+                                                        inlineSize: "100%",
+                                                        borderCollapse: "separate",
+                                                        borderSpacing: 0,
+                                                        fontSize: "0.875rem",
+                                                    },
+                                                    "& caption": {
+                                                        textAlign: "start",
+                                                        fontWeight: 600,
+                                                        p: 1.25,
+                                                        borderBlockEnd: "1px solid",
+                                                        borderColor: "divider",
+                                                    },
+                                                    "& thead": {
+                                                        position: "sticky",
+                                                        insetBlockStart: 0,
+                                                        zIndex: 2,
+                                                        bgcolor: "background.paper",
+                                                    },
+                                                    "& th, & td": {
+                                                        p: 1,
+                                                        textAlign: "start",
+                                                        verticalAlign: "top",
+                                                        borderBlockEnd: "1px solid",
+                                                        borderColor: "divider",
+                                                    },
+                                                    "& thead th": {
+                                                        fontWeight: 700,
+                                                        bgcolor: "action.hover",
+                                                        whiteSpace: "nowrap",
+                                                    },
+                                                    "& tbody th": {
+                                                        position: "sticky",
+                                                        insetInlineStart: 0,
+                                                        zIndex: 1,
+                                                        fontWeight: 600,
+                                                        bgcolor: "background.paper",
+                                                        whiteSpace: "nowrap",
+                                                    },
+                                                    "@container (width < 600px)": {
+                                                        "& table, & thead, & tbody, & tr, & th, & td": {
+                                                            display: "block",
+                                                        },
+                                                        "& thead": {
+                                                            display: "none",
+                                                        },
+                                                        "& tr": {
+                                                            marginBlockEnd: "1rem",
+                                                            border: "1px solid",
+                                                            borderColor: "divider",
+                                                            borderRadius: 1,
+                                                        },
+                                                        "& tbody th": {
+                                                            position: "sticky",
+                                                            insetBlockStart: 0,
+                                                            zIndex: 2,
+                                                            bgcolor: "action.hover",
+                                                            whiteSpace: "normal",
+                                                        },
+                                                        "& td:nth-of-type(1)::before": {
+                                                            content: 'var(--label-2) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(2)::before": {
+                                                            content: 'var(--label-3) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(3)::before": {
+                                                            content: 'var(--label-4) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(4)::before": {
+                                                            content: 'var(--label-5) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(5)::before": {
+                                                            content: 'var(--label-6) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(6)::before": {
+                                                            content: 'var(--label-7) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(7)::before": {
+                                                            content: 'var(--label-8) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                        "& td:nth-of-type(8)::before": {
+                                                            content: 'var(--label-9) ": "',
+                                                            fontWeight: 600,
+                                                        },
+                                                    },
+                                                }}
+                                            >
+                                                <table style={extractLabelCssVars as React.CSSProperties}>
+                                                    <caption id={extractCaptionId}>
+                                                        {t("extractPreviewCaption", { count: extractPreview?.rows.length ?? 0 })}
+                                                    </caption>
+                                                    {extractPreview && extractPreview.headers.length > 0 && (
+                                                        <thead>
+                                                            <tr>
+                                                                {extractPreview.headers.map((header) => (
+                                                                    <th key={header} scope="col">{header}</th>
+                                                                ))}
+                                                            </tr>
+                                                        </thead>
+                                                    )}
+                                                    <tbody>
+                                                        {extractPreview && extractPreview.rows.length > 0 ? (
+                                                            extractPreview.rows.map((row, rowIdx) => (
+                                                                <tr key={`${row[0] ?? "row"}-${rowIdx}`}>
+                                                                    <th scope="row">{row[0] ?? ""}</th>
+                                                                    {row.slice(1).map((cell, cellIdx) => (
+                                                                        <td key={cellIdx}>{cell}</td>
+                                                                    ))}
+                                                                </tr>
+                                                            ))
+                                                        ) : (
+                                                            <tr>
+                                                                <td colSpan={Math.max(extractPreview?.headers.length ?? 1, 1)}>
+                                                                    {t("extractPreviewEmpty")}
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                    </tbody>
+                                                </table>
+                                            </Box>
+                                        </>
+                                    )}
                                 </Stack>
                             )
                         ) : (

@@ -7,6 +7,7 @@ import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
 import {buildBoundedResultTimeRange} from "../../src/lib/data/oscar/adjudication/fetchVehicleOcrWindow";
 import {createEventFilterGroup} from "../../src/lib/data/oscar/EventFilter";
 import {MAX_SAVED_EVENT_QUERIES, SavedEventQueryBookmark} from "../../src/lib/data/oscar/SavedEventQueries";
+import {MAX_INLINE_PREVIEW_BYTES, readBoundedPreviewText} from "../../src/app/_components/reportgen/Report";
 
 function MockDataSourceWrapper({
     laneMap,
@@ -200,5 +201,59 @@ describe("truncation indicators and bounded query windows", () => {
         cy.get('[data-testid="event-chart-sample-cap-notice"]')
             .should("be.visible")
             .and("contain.text", "1,500");
+    });
+
+    it("caps inline report preview reads at 10 MiB via Content-Length and streaming byte guard", () => {
+        expect(MAX_INLINE_PREVIEW_BYTES).to.equal(10 * 1024 * 1024);
+
+        cy.then(async () => {
+            const smallResp = new Response("a,b\n1,2\n", {
+                status: 200,
+                headers: {"Content-Type": "text/csv", "Content-Length": "8"},
+            });
+            const smallResult = await readBoundedPreviewText(smallResp, 64);
+            expect(smallResult.exceeded).to.equal(false);
+            if (!smallResult.exceeded) {
+                expect(smallResult.text).to.equal("a,b\n1,2\n");
+            }
+
+            let cancelledHeaderStream = false;
+            const oversizedHeaderResp = new Response(
+                new ReadableStream({
+                    pull(controller) {
+                        controller.enqueue(new Uint8Array(1024));
+                    },
+                    cancel() {
+                        cancelledHeaderStream = true;
+                    },
+                }),
+                {
+                    status: 200,
+                    headers: {"Content-Length": String(MAX_INLINE_PREVIEW_BYTES + 1)},
+                },
+            );
+            const headerResult = await readBoundedPreviewText(oversizedHeaderResp, MAX_INLINE_PREVIEW_BYTES);
+            expect(headerResult.exceeded).to.equal(true);
+            expect(cancelledHeaderStream).to.equal(true);
+
+            let cancelledChunkedStream = false;
+            let pulledChunks = 0;
+            const oversizedChunkedResp = new Response(
+                new ReadableStream({
+                    pull(controller) {
+                        pulledChunks += 1;
+                        controller.enqueue(new Uint8Array(40));
+                    },
+                    cancel() {
+                        cancelledChunkedStream = true;
+                    },
+                }),
+                {status: 200},
+            );
+            const chunkedResult = await readBoundedPreviewText(oversizedChunkedResp, 64);
+            expect(chunkedResult.exceeded).to.equal(true);
+            expect(cancelledChunkedStream).to.equal(true);
+            expect(pulledChunks).to.equal(2);
+        });
     });
 });
