@@ -260,18 +260,17 @@ function resolveUffServletBase(node?: INode | null): string {
     if (!node || !node.address) {
         return '/sensorhub/oscar/extensions/uff';
     }
-    const protocol = node.isSecure ? 'https://' : 'http://';
     const portSuffix = node.port ? `:${node.port}` : '';
     const root = (node.oshPathRoot || '/sensorhub').replace(/\/+$/, '');
     if (typeof window !== 'undefined') {
         const sameHost = window.location.hostname === node.address;
         const winPort = window.location.port || (window.location.protocol === 'https:' ? '443' : '80');
-        const nodePort = String(node.port || (node.isSecure ? 443 : 80));
+        const nodePort = String(node.port || 443);
         if (sameHost && winPort === nodePort) {
             return `${root}/oscar/extensions/uff`;
         }
     }
-    return `${protocol}${node.address}${portSuffix}${root}/oscar/extensions/uff`;
+    return `https://${node.address}${portSuffix}${root}/oscar/extensions/uff`;
 }
 
 function buildAuthHeaders(node?: INode | null, extra?: Record<string, string>): HeadersInit {

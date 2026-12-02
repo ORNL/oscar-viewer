@@ -68,7 +68,7 @@ const initialState: IOSHSlice = {
 
 function rehydrateNode(obj: any): Node {
     if (!obj.port) {
-        obj.port = obj.isSecure ? 443 : 80;
+        obj.port = 443;
     }
     return new Node({
         ...obj,
@@ -86,7 +86,6 @@ function serializeNode(node: INode) {
         oshPathRoot: node.oshPathRoot,
         csAPIEndpoint: node.csAPIEndpoint,
         bucketsEndpoint: node.bucketsEndpoint,
-        isSecure: node.isSecure,
         authenticationMode: node.authenticationMode,
         isDefaultNode: node.isDefaultNode,
         customNameSet: Boolean(node.customNameSet),
