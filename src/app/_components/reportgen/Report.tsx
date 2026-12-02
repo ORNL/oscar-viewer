@@ -878,7 +878,7 @@ export default function ReportGeneratorView() {
 
                     const networkProperties = {
                         endpointUrl: `${nodeSnapshot.address}:${nodeSnapshot.port}${nodeSnapshot.oshPathRoot}${nodeSnapshot.csAPIEndpoint}`,
-                        tls: nodeSnapshot.isSecure,
+                        tls: true,
                         streamProtocol: "ws",
                         connectorOpts: nodeSnapshot.authenticationMode === "basic" ? {
                             username: nodeSnapshot.auth.username,
