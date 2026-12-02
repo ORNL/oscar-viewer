@@ -41,9 +41,17 @@ export function normalizeNodeAddressInput(
         try {
             const parsed = new URL(trimmed);
             if (parsed.hostname) {
-                const explicitPort = parsed.port ? Number.parseInt(parsed.port, 10) : 0;
+                const isHttpScheme = parsed.protocol.toLowerCase() === "http:";
+                const authority = trimmed.replace(/^https?:\/\//i, "").split(/[/?#]/)[0] || "";
+                const hostAndPort = authority.includes("@")
+                    ? authority.slice(authority.lastIndexOf("@") + 1)
+                    : authority;
+                const rawPortMatch = hostAndPort.match(/(?:^\[[^\]]+\]|^[^:]+):(\d+)$/);
+                const explicitPort = parsed.port
+                    ? Number.parseInt(parsed.port, 10)
+                    : (rawPortMatch ? Number.parseInt(rawPortMatch[1], 10) : 0);
                 const nextPort = explicitPort > 0
-                    ? explicitPort
+                    ? (isHttpScheme && explicitPort === 80 ? 443 : explicitPort)
                     : (currentPort === 8282 || currentPort === 80 ? 443 : currentPort);
                 return {
                     address: parsed.hostname,
@@ -511,6 +519,9 @@ export default function NodeForm({isEditNode, modeChangeCallback, editNode}: {
                         </>
                     )}
 
+                    <Typography variant="body2" color="text.secondary" data-testid="https-enforcement-notice">
+                        {t('httpsEnforcementNotice')}
+                    </Typography>
                     <Typography variant="body2" color="text.secondary">
                         {t('passwordStorageNotice')}
                     </Typography>

@@ -66,12 +66,14 @@ const initialState: IOSHSlice = {
     configNode: loadConfigNodeFromStorage()
 }
 
-function rehydrateNode(obj: any): Node {
-    if (!obj.port) {
-        obj.port = 443;
-    }
+export function rehydrateNode(obj: any): Node {
+    const parsedPort = Number(obj?.port);
+    const normalizedPort = !Number.isFinite(parsedPort) || parsedPort <= 0 || parsedPort === 80
+        ? 443
+        : parsedPort;
     return new Node({
         ...obj,
+        port: normalizedPort,
         // Authentication secrets are intentionally never restored from browser storage.
         auth: {username: "", password: "", token: ""}
     });
