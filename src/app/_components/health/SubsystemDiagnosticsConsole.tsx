@@ -19,6 +19,7 @@ import {
     Divider,
     FormControl,
     FormControlLabel,
+    FormHelperText,
     InputLabel,
     MenuItem,
     Paper,
@@ -90,14 +91,19 @@ export interface SubsystemDiagnosticsConsoleProps {
 const POLL_INTERVAL_MS = 60_000;
 const BACKFILL_POLL_INTERVAL_MS = 7_000;
 
-const ACK_ACTIONS: ReadonlyArray<{value: DiagnosticAckAction; labelKey: string}> = [
-    {value: "SNOOZE_24H", labelKey: "diagAckSnooze24h"},
-    {value: "SNOOZE_7D", labelKey: "diagAckSnooze7d"},
-    {value: "SNOOZE_30D", labelKey: "diagAckSnooze30d"},
-    {value: "DISMISS_AT_BASELINE", labelKey: "diagAckDismissAtBaseline"},
-    {value: "RESOLVE", labelKey: "diagAckResolve"},
-    {value: "REOPEN", labelKey: "diagAckReopen"},
+const ACK_ACTIONS: ReadonlyArray<{value: DiagnosticAckAction; labelKey: string; helperKey: string}> = [
+    {value: "SNOOZE_24H", labelKey: "diagAckSnooze24h", helperKey: "diagAckHelperSnooze"},
+    {value: "SNOOZE_7D", labelKey: "diagAckSnooze7d", helperKey: "diagAckHelperSnooze"},
+    {value: "SNOOZE_30D", labelKey: "diagAckSnooze30d", helperKey: "diagAckHelperSnooze"},
+    {value: "DEFER_FOR_MAINTENANCE", labelKey: "diagAckDeferMaintenance", helperKey: "diagAckHelperDeferMaintenance"},
+    {value: "DISMISS_AT_BASELINE", labelKey: "diagAckDismissAtBaseline", helperKey: "diagAckHelperDismissAtBaseline"},
+    {value: "RESOLVE", labelKey: "diagAckResolve", helperKey: "diagAckHelperResolve"},
+    {value: "REOPEN", labelKey: "diagAckReopen", helperKey: "diagAckHelperReopen"},
 ];
+
+function isIndicatorOpenOnHealth(state: DiagnosticIndicator["state"]): boolean {
+    return state === "ACTIVE" || state === "DEFERRED_MAINTENANCE";
+}
 
 const SERVICE_CATEGORIES: ReadonlyArray<{value: ServiceAnnotationCategory; labelKey: string}> = [
     {value: "CALIBRATION", labelKey: "diagServiceCatCalibration"},
@@ -458,7 +464,7 @@ export default function SubsystemDiagnosticsConsole({
 
     const visibleIndicators = useMemo(() => {
         return allIndicators.filter((ind) => {
-            if (!includeDismissed && ind.state !== "ACTIVE") {
+            if (!includeDismissed && !isIndicatorOpenOnHealth(ind.state)) {
                 return false;
             }
             if (domain !== "ALL" && String(ind.domain).toUpperCase() !== domain) {
@@ -469,12 +475,12 @@ export default function SubsystemDiagnosticsConsole({
     }, [allIndicators, domain, includeDismissed]);
 
     const domainCounts = useMemo(() => {
-        const activeList = allIndicators.filter((ind) => includeDismissed || ind.state === "ACTIVE");
+        const openList = allIndicators.filter((ind) => includeDismissed || isIndicatorOpenOnHealth(ind.state));
         return {
-            ALL: activeList.length,
-            SENSORS: activeList.filter((i) => String(i.domain).toUpperCase() === "SENSORS").length,
-            NETWORK: activeList.filter((i) => String(i.domain).toUpperCase() === "NETWORK").length,
-            HOST: activeList.filter((i) => String(i.domain).toUpperCase() === "HOST").length,
+            ALL: openList.length,
+            SENSORS: openList.filter((i) => String(i.domain).toUpperCase() === "SENSORS").length,
+            NETWORK: openList.filter((i) => String(i.domain).toUpperCase() === "NETWORK").length,
+            HOST: openList.filter((i) => String(i.domain).toUpperCase() === "HOST").length,
         };
     }, [allIndicators, includeDismissed]);
 
@@ -486,7 +492,13 @@ export default function SubsystemDiagnosticsConsole({
 
     const openAckDialog = (indicator: DiagnosticIndicator) => {
         setAckTarget(indicator);
-        setAckAction(indicator.state === "ACTIVE" ? "SNOOZE_7D" : "REOPEN");
+        setAckAction(
+            indicator.state === "ACTIVE"
+                ? "SNOOZE_7D"
+                : indicator.state === "DEFERRED_MAINTENANCE"
+                    ? "RESOLVE"
+                    : "REOPEN",
+        );
         setAckNote(indicator.ack?.note ?? "");
         setAckCreateAnnotation(false);
         setAckServiceCategory("CALIBRATION");
@@ -558,11 +570,14 @@ export default function SubsystemDiagnosticsConsole({
         }
     };
 
-    const stateLabel = (st: DiagnosticIndicator["state"]) => {
+    const stateLabel = (st: DiagnosticIndicator["state"] | string) => {
         switch (st) {
+            case "DEFERRED_MAINTENANCE":
+                return t("diagIndicatorStateDeferred");
             case "SNOOZED":
                 return t("diagIndicatorStateSnoozed");
             case "DISMISSED":
+            case "DISMISSED_AT_BASELINE":
                 return t("diagIndicatorStateDismissed");
             case "RESOLVED":
                 return t("diagIndicatorStateResolved");
@@ -570,6 +585,9 @@ export default function SubsystemDiagnosticsConsole({
                 return t("diagIndicatorStateActive");
         }
     };
+
+    const selectedAckHelperKey = ACK_ACTIONS.find((opt) => opt.value === ackAction)?.helperKey ?? "diagAckHelperSnooze";
+    const ackActionHelperId = `${ackActionSelectId}-helper`;
 
     const buildDrilldownHref = (rawPath: string | null | undefined, fallbackLabel?: string) => {
         if (rawPath && rawPath.startsWith("/")) {
@@ -784,6 +802,9 @@ export default function SubsystemDiagnosticsConsole({
                                     ? (trimmedRuleVersion ? `${trimmedRuleId}@${trimmedRuleVersion}` : trimmedRuleId)
                                     : null;
 
+                                const isActive = ind.state === "ACTIVE";
+                                const isDeferred = ind.state === "DEFERRED_MAINTENANCE";
+
                                 return (
                                     <Paper
                                         key={ind.indicatorId}
@@ -792,9 +813,18 @@ export default function SubsystemDiagnosticsConsole({
                                         data-testid={`dtc-card-${ind.dtcCode}-${targetSlug}`}
                                         sx={{
                                             p: 1.75,
-                                            borderColor: ind.state === "ACTIVE" ? sev.border : "divider",
+                                            borderColor: isActive ? sev.border : "divider",
                                             borderInlineStartWidth: 4,
-                                            opacity: ind.state === "ACTIVE" ? 1 : 0.82,
+                                            ...(isDeferred
+                                                ? {
+                                                    borderInlineStartColor: "info.main",
+                                                    bgcolor: (theme) =>
+                                                        theme.palette.mode === "dark"
+                                                            ? "rgba(41, 182, 246, 0.06)"
+                                                            : "rgba(2, 136, 209, 0.03)",
+                                                }
+                                                : {}),
+                                            opacity: isActive ? 1 : isDeferred ? 0.94 : 0.82,
                                         }}
                                     >
                                         <Stack spacing={1.25}>
@@ -810,7 +840,7 @@ export default function SubsystemDiagnosticsConsole({
                                                         <Chip
                                                             size="small"
                                                             color={sev.color}
-                                                            variant="filled"
+                                                            variant={isActive ? "filled" : "outlined"}
                                                             icon={sev.icon}
                                                             label={sev.label}
                                                             sx={{fontWeight: 700}}
@@ -841,12 +871,15 @@ export default function SubsystemDiagnosticsConsole({
                                                                 data-testid={`dtc-advisor-${ind.advisorId}`}
                                                             />
                                                         )}
-                                                        {ind.state !== "ACTIVE" && (
+                                                        {!isActive && (
                                                             <Chip
                                                                 size="small"
-                                                                color="default"
-                                                                variant="filled"
+                                                                color={isDeferred ? "info" : "default"}
+                                                                variant={isDeferred ? "outlined" : "filled"}
+                                                                icon={isDeferred ? <BuildCircleRounded fontSize="small" aria-hidden="true"/> : undefined}
                                                                 label={stateLabel(ind.state)}
+                                                                data-testid={isDeferred ? "dtc-state-deferred-maintenance" : undefined}
+                                                                sx={isDeferred ? {fontWeight: 600} : undefined}
                                                             />
                                                         )}
                                                     </Stack>
@@ -1124,14 +1157,22 @@ export default function SubsystemDiagnosticsConsole({
                                 label={t("diagAckActionLabel")}
                                 value={ackAction}
                                 onChange={(e) => setAckAction(e.target.value as DiagnosticAckAction)}
+                                SelectDisplayProps={{"aria-describedby": ackActionHelperId}}
                                 data-testid="dtc-ack-action-select"
                             >
                                 {ACK_ACTIONS.map((opt) => (
-                                    <MenuItem key={opt.value} value={opt.value}>
+                                    <MenuItem key={opt.value} value={opt.value} data-testid={`dtc-ack-option-${opt.value}`}>
                                         {t(opt.labelKey)}
                                     </MenuItem>
                                 ))}
                             </Select>
+                            <FormHelperText
+                                id={ackActionHelperId}
+                                data-testid="dtc-ack-action-helper"
+                                sx={{mx: 0, mt: 0.75}}
+                            >
+                                {t(selectedAckHelperKey)}
+                            </FormHelperText>
                         </FormControl>
 
                         <TextField
