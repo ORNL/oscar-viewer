@@ -147,7 +147,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 4.0.4 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.1.0 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -159,7 +159,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Dashboard (`/`)',
-                summary: 'Real-time lane status grid, site map, live alarm feed, layout customization, and quick adjudication preview drawer. Unread alarms appear in bold with a dot and sync per lane across workstations; focus the queue with the Unread only toggle or quick time windows (`15m`, `1h`, `24h`, `15d`), and mark items read by clicking a row, Acknowledge Selected, or Acknowledge All (scoped to your active Operational View and filters). Optional Unread alarm banner (`100+` cap) and Latching alarm audio can be toggled in Settings.',
+                summary: 'Real-time site map, live alarm feed, layout customization, and quick adjudication preview drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Active Alarm Table sits above the fold on 50-lane portals, showing only non-zero issue pills or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View.',
             },
             {
                 title: 'Events (`/event-log`)',
@@ -167,7 +167,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Status of Health (`/health`)',
-                summary: 'Live connection state (Online, Offline, Waiting) for every RPM and camera, plus Gamma High/Low, Neutron High, Tamper, and Extended Occupancy (`Fault - Extended Occupancy` + `Code 9998`) indicators, and live host UPS battery backup and shutdown-policy status when configured.',
+                summary: 'Live connection state (Online, Offline, Waiting) and real-time faults (Gamma High/Low, Neutron High, Tamper, Extended Occupancy), plus Long-Term Status of Health (Predictive Subsystem Health): 19 built-in maintenance indicators with Smart Re-Arming, 14/30-day 50-Lane Fleet Health Matrix, correlated outages, Mobile & Host Hardware panels, Historical Rollup Backfill progress, Assessment Rules & Advisors, Fleet Reliability Export, and configured UPS battery status.',
             },
             {
                 title: 'Map (`/map`)',
@@ -175,7 +175,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'National (`/national-view`)',
-                summary: 'Multi-node summary grid comparing occupancies, gamma/neutron alarms, and faults across local and federated OSCAR nodes.',
+                summary: 'Multi-node summary grid comparing occupancies, gamma/neutron alarms, faults, Active Maintenance indicator counts, and Offline Subsystems across local and federated OSCAR nodes.',
             },
             {
                 title: 'Report Generator (`/report`)',
@@ -227,6 +227,10 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             {
                 title: 'Vehicle Incident Report (`VEHICLE_INCIDENT`)',
                 summary: 'Consolidated multi-pass incident package correlating confirmation re-scans and spectroscopic (RS350 / WebID) secondary passes for a Vehicle or ISO 6346 Container ID across local and federated nodes, including Enhanced Machine Learning (EML) classifications, radiation profile charts, OCR evidence, and disposition audit trail.',
+            },
+            {
+                title: 'Subsystem Health & Maintenance History Report (`SUBSYSTEM_HEALTH`)',
+                summary: 'Streaming maintenance work-order package bundling active and resolved diagnostic indicators, advisor recommended checks, per-lane uptime, flapping, and diurnal summaries, mobile unit and host/UPS health snapshots, and technician service annotations in PDF, CSV, JSON, or Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Supported Export Formats',
@@ -348,6 +352,30 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'UPS (Uninterruptible Power Supply) & Controlled Graceful Shutdown',
                 meaning: 'Optional battery-backup monitor (`oscar.sh ups configure` on Linux via NUT, `apcupsd`, or USB HID `sysfs`; `oscar.bat ups configure` on Windows via `Win32_Battery`, NUT, or APC) that keeps OSCAR running during brief outages and protects stored records during extended power loss. When configured, `/health` displays live read-only battery charge, estimated runtime, load, and shutdown thresholds, while active power-loss or fault states raise a compact alert banner across every Viewer page (zero UI clutter when unconfigured). At the configured threshold, the host agent stops OSCAR gracefully, runs PostgreSQL `CHECKPOINT;`, stops the database, and syncs disks before optional host power-off.',
             },
+            {
+                term: 'Long-Term Status of Health (Predictive Subsystem Health)',
+                meaning: 'Continuous maintenance workspace across `/health`, `/lane-view`, `/national-view`, and the `Subsystem Maintenance` dashboard widget. Displays a 14/30-day 50-Lane Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units and read-only Host Hardware cards, and a per-lane 7/30/90-day trend drawer (Site Peer Envelope, UTC Diurnal Clock Heatmap, Event Burst Barcode, and Log Maintenance Action markers).',
+            },
+            {
+                term: 'Collapsed Dashboard Exception Strip (/)',
+                meaning: 'Default-collapsed Lane Status bar on Dashboard (`/`) that puts the Active Alarm Table immediately above the fold on 50-lane portals. Shows only non-zero issue pills (`Cameras down`, `RPMs offline`, `Tampers active`, `Maintenance`) with quick-jump popovers — or a compact `All subsystems nominal` badge — and restores the full Lane Status grid in one click.',
+            },
+            {
+                term: 'Maintenance Indicators (19 Built-In) & Smart Re-Arming',
+                meaning: 'Nineteen built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards separate Observed Telemetry, Possible Causes, Recommended Checks, and Reachback Notes; operators can Snooze (`24h`/`7d`/`30d`), Resolve, Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens the alert automatically if the rate worsens or severity escalates).',
+            },
+            {
+                term: 'Assessment Rules & Advisors (/health)',
+                meaning: 'Collapsible read-only inspection table on `/health` listing every active built-in and `ServiceLoader` plugin Layer 1 `SubsystemAssessmentRule` (rule version, source, priority, target code, and effective thresholds) alongside registered Layer 2 `EquipmentDiagnosticAdvisor` packs that tailor possible causes and recommended field checks by hardware family.',
+            },
+            {
+                term: 'Historical Rollup Backfill (/health)',
+                meaning: 'Bounded background worker that scans multi-year Parquet archives newest-first into compact monthly diagnostic shards so recent 90-day baselines appear first without affecting live lane monitoring. Progress appears in a banner on `/health` with administrator Pause, Resume, Retry, and Rebuild Historical Rollups controls.',
+            },
+            {
+                term: 'Fleet Reliability Export (/health, Administrators)',
+                meaning: 'Voluntary, air-gap-safe, allowlist-only JSON export of normalized subsystem reliability metrics (operating hours, indicator rates, drift distributions, SMART wear, and UPS trends) with ephemeral or longitudinal pseudonym modes. Administrators review an explicit privacy checklist and inspect the exact read-only JSON before downloading; site names, IPs, usernames, vehicle/container IDs, media, and operator free text are strictly excluded.',
+            },
         ],
         linksIntro: 'Open the full administrator manual in SensorHub Admin or watch the bite-sized how-to video guides:',
         adminLinkLabel: 'Open SensorHub Admin & In-UI Operator Manual (`/sensorhub/admin`)',
@@ -364,7 +392,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.0.4',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.1.0',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -376,7 +404,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Panel (`/`)',
-                summary: 'Cuadrícula en tiempo real del estado de carriles, mapa del sitio, flujo de alarmas, personalización de tarjetas y adjudicación rápida. Las alarmas no leídas aparecen en negrita con un punto indicador y se sincronizan por carril entre estaciones; filtre la cola con Solo no leídas o las ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y márquelas como leídas pulsando una fila, Reconocer seleccionadas o Reconocer todas. El aviso visual (`100+`) y el audio continuo se activan en Configuración.',
+                summary: 'Mapa del sitio en vivo, flujo de alarmas, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas activas en primer plano en portales de 50 carriles, mostrando solo etiquetas con incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa.',
             },
             {
                 title: 'Eventos (`/event-log`)',
@@ -384,7 +412,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Estado de salud (`/health`)',
-                summary: 'Estado de conexión en vivo (En línea, Sin conexión, Esperando) de cada RPM y cámara, indicadores de Gamma alto/bajo, Neutrones altos, Manipulación y Ocupación prolongada (`Fault - Extended Occupancy` + `Código 9998`), y estado en vivo de la batería UPS y su política de apagado cuando está configurado.',
+                summary: 'Estado de conexión en vivo (En línea, Sin conexión, Esperando) y fallos actuales (Gamma alto/bajo, Neutrones altos, Manipulación, Ocupación prolongada), además de Salud a largo plazo (Salud predictiva de subsistemas): 19 indicadores integrados con reactivación inteligente, Matriz de salud de la flota de 14/30 días en 50 carriles, cortes correlacionados, paneles de unidades móviles y hardware del servidor, progreso de indexación histórica, Reglas de evaluación y asesores, Exportación de fiabilidad de flota y estado UPS configurado.',
             },
             {
                 title: 'Mapa (`/map`)',
@@ -392,7 +420,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Nacional (`/national-view`)',
-                summary: 'Resumen multinodo de ocupaciones, alarmas gamma/neutrones y fallos en nodos locales y federados.',
+                summary: 'Resumen multinodo de ocupaciones, alarmas gamma/neutrones, fallos, recuentos de Mantenimiento activo y Subsistemas sin conexión en nodos locales y federados.',
             },
             {
                 title: 'Generador de informes (`/report`)',
@@ -444,6 +472,10 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             {
                 title: 'Informe de incidente de vehículo (`VEHICLE_INCIDENT`)',
                 summary: 'Paquete consolidado multipasada que correlaciona reescaneos de confirmación y pasadas secundarias espectroscópicas (RS350 / WebID) para un ID de vehículo o contenedor ISO 6346 en nodos locales y federados, con clasificaciones de Aprendizaje Automático Mejorado (EML), trazas de radiación, evidencia OCR e historial de adjudicación.',
+            },
+            {
+                title: 'Informe de estado de subsistemas e historial de mantenimiento (`SUBSYSTEM_HEALTH`)',
+                summary: 'Paquete de mantenimiento en flujo continuo con indicadores de diagnóstico activos y resueltos, comprobaciones recomendadas por asesores, resúmenes de disponibilidad, oscilación y deriva diurna por carril, estado de unidades móviles y servidor/UPS y anotaciones técnicas en PDF, CSV, JSON o Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Formatos de exportación compatibles',
@@ -565,6 +597,30 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'UPS (Sistema de Alimentación Ininterrumpida / SAI) y apagado controlado',
                 meaning: 'Monitor opcional de batería de respaldo (`oscar.sh ups configure` en Linux mediante NUT, `apcupsd` o USB HID `sysfs`; `oscar.bat ups configure` en Windows mediante `Win32_Battery`, NUT o APC) que mantiene OSCAR activo en cortes breves y protege los datos almacenados ante cortes prolongados. Cuando está configurado, `/health` muestra en vivo (solo lectura) carga de batería, autonomía estimada, consumo y umbrales de apagado, y cualquier corte o fallo activo muestra un aviso compacto en todas las páginas del visor (oculto cuando no está configurado). Al alcanzar el umbral, el agente detiene OSCAR ordenadamente, ejecuta `CHECKPOINT;` en PostgreSQL, detiene la base de datos y sincroniza discos antes del apagado opcional del equipo.',
             },
+            {
+                term: 'Estado de salud a largo plazo (Salud predictiva de subsistemas)',
+                meaning: 'Espacio continuo de mantenimiento en `/health`, `/lane-view`, `/national-view` y el widget `Mantenimiento de subsistemas`. Incluye la Matriz de salud de la flota de 14/30 días en 50 carriles, cortes correlacionados entre carriles, tarjetas de Unidades espectroscópicas móviles y Hardware del servidor en solo lectura, y el panel de tendencias por carril de 7/30/90 días (envolvente de pares del sitio, mapa de calor diurno UTC, ráfagas de fallos y marcadores de mantenimiento).',
+            },
+            {
+                term: 'Franja contraída de excepciones en el Panel (/)',
+                meaning: 'Barra contraída de forma predeterminada en el Panel (`/`) que coloca la tabla de alarmas activas arriba del todo en portales de 50 carriles. Muestra solo etiquetas con incidencias activas (cámaras caídas, RPM sin conexión, manipulaciones, mantenimiento) con acceso rápido — o una insignia `Todos los subsistemas normales` — y expande la cuadrícula completa en un clic.',
+            },
+            {
+                term: 'Indicadores de mantenimiento (19 integrados) y reactivación inteligente',
+                meaning: 'Diecinueve reglas integradas basadas en evidencia para detectores de radiación (incluido el contexto de lluvia que evita falsas alertas de deriva sin relajar la inspección secundaria), movimiento de carriles, cámaras/OCR, detectores móviles, salud del servidor/UPS y estabilidad operativa. Cada tarjeta separa telemetría observada, posibles causas, comprobaciones recomendadas y notas de soporte; permite posponer (`24h`/`7d`/`30d`), resolver, reabrir o descartar en la línea base actual (la reactivación inteligente reabre la alerta automáticamente si la tasa empeora o sube la gravedad).',
+            },
+            {
+                term: 'Reglas de evaluación y asesores (/health)',
+                meaning: 'Tabla plegable de solo lectura en `/health` que muestra cada regla activa integrada o de complemento `ServiceLoader` de Capa 1 (`SubsystemAssessmentRule`: versión, origen, prioridad, código objetivo y umbrales efectivos) junto con los paquetes de asesores de Capa 2 (`EquipmentDiagnosticAdvisor`) que adaptan causas posibles y comprobaciones por familia de equipo.',
+            },
+            {
+                term: 'Indexación histórica de resúmenes (/health)',
+                meaning: 'Proceso acotado en segundo plano que recorre los archivos Parquet multianuales del mes más reciente al más antiguo para generar fragmentos mensuales compactos, mostrando primero los últimos 90 días sin afectar el monitoreo en vivo. El progreso aparece en `/health` con controles de administrador para Pausar, Reanudar, Reintentar y Reconstruir resúmenes históricos.',
+            },
+            {
+                term: 'Exportación de fiabilidad de flota (/health, Administradores)',
+                meaning: 'Exportación JSON voluntaria, apta para entornos aislados y basada exclusivamente en lista permitida, con métricas normalizadas de fiabilidad de equipos (horas operativas, tasas de indicadores, derivas, desgaste SMART y eventos UPS) y seudónimos efímeros o longitudinales. El administrador revisa la lista de privacidad e inspecciona el JSON exacto en solo lectura antes de descargar; excluye nombres de sitio, IP, usuarios, IDs de vehículos/contenedores, medios y texto libre.',
+            },
         ],
         linksIntro: 'Abra el manual completo de administración o consulte las videoguías prácticas:',
         adminLinkLabel: 'Abrir administración de SensorHub y manual integrado (`/sensorhub/admin`)',
@@ -581,7 +637,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.0.4',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.1.0',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -593,7 +649,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Tableau de bord (`/`)',
-                summary: 'Grille d’état des voies en temps réel, carte du site, flux d’alarmes, personnalisation des cartes et tiroir d’adjudication rapide. Les alarmes non lues s’affichent en gras avec un point indicateur et sont synchronisées par voie entre les postes ; filtrez avec Non lues uniquement ou les fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et marquez-les comme lues en cliquant sur une ligne, Acquitter la sélection ou Tout acquitter. Le bandeau (`100+`) et l’audio continu s’activent dans Paramètres.',
+                summary: 'Carte du site en temps réel, flux d’alarmes, personnalisation des cartes et tiroir d’adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau des alarmes actives d’emblée sur 50 voies, avec uniquement les indicateurs d’anomalies actifs ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle.',
             },
             {
                 title: 'Événements (`/event-log`)',
@@ -601,7 +657,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'État de santé (`/health`)',
-                summary: 'État de connexion en direct (En ligne, Hors ligne, En attente) des RPM et caméras, indicateurs Gamma haut/bas, Neutrons hauts, Sabotage et Occupation prolongée (`Fault - Extended Occupancy` + `Code 9998`), ainsi que l’état en direct de l’onduleur (UPS) et de sa politique d’arrêt lorsqu’il est configuré.',
+                summary: 'État de connexion en direct (En ligne, Hors ligne, En attente) et défauts temps réel (Gamma haut/bas, Neutrons hauts, Sabotage, Occupation prolongée), ainsi que l’État de santé à long terme (Santé prédictive des sous-systèmes) : 19 indicateurs intégrés avec réarmement intelligent, Matrice de santé de la flotte 14/30 jours sur 50 voies, pannes corrélées, panneaux unités mobiles et matériel hôte, progression d’indexation historique, Règles d’évaluation et conseillers, Export fiabilité de flotte et état onduleur (UPS).',
             },
             {
                 title: 'Carte (`/map`)',
@@ -609,7 +665,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'National (`/national-view`)',
-                summary: 'Synthèse multi-nœuds comparant occupations, alarmes gamma/neutrons et défauts.',
+                summary: 'Synthèse multi-nœuds comparant occupations, alarmes gamma/neutrons, défauts, compteurs de Maintenance active et Sous-systèmes hors ligne sur les nœuds locaux et fédérés.',
             },
             {
                 title: 'Générateur de rapports (`/report`)',
@@ -661,6 +717,10 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             {
                 title: 'Rapport d’incident de véhicule (`VEHICLE_INCIDENT`)',
                 summary: 'Dossier consolidé multipassage corrélant les contrôles de confirmation et les passages secondaires spectroscopiques (RS350 / WebID) pour un ID de véhicule ou conteneur ISO 6346 sur les nœuds locaux et fédérés, avec classifications d’Apprentissage Automatique Amélioré (EML), traces radiologiques, preuves OCR et historique d’adjudication.',
+            },
+            {
+                title: 'Rapport de santé des sous-systèmes et maintenance (`SUBSYSTEM_HEALTH`)',
+                summary: 'Dossier de maintenance diffusé en continu regroupant indicateurs actifs et résolus, vérifications recommandées par les conseillers, disponibilité, battements et dérives diurnes par voie, bilans unités mobiles et hôte/UPS ainsi que les annotations techniques en PDF, CSV, JSON ou Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Formats d’exportation pris en charge',
@@ -782,6 +842,30 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
                 term: 'Onduleur (UPS) et arrêt contrôlé en douceur',
                 meaning: 'Surveillance facultative de batterie de secours (`oscar.sh ups configure` sous Linux via NUT, `apcupsd` ou USB HID `sysfs` ; `oscar.bat ups configure` sous Windows via `Win32_Battery`, NUT ou APC) qui maintient OSCAR actif lors des microcoupures et protège les données enregistrées en cas de panne prolongée. Une fois configuré, `/health` affiche en lecture seule la charge batterie, l’autonomie estimée, la charge et les seuils d’arrêt, tandis qu’une coupure ou anomalie active affiche un bandeau d’alerte compact sur chaque page (zéro encombrement s’il n’est pas configuré). Au seuil défini, l’agent hôte arrête proprement OSCAR, exécute `CHECKPOINT;` sur PostgreSQL, arrête la base et synchronise les disques avant l’extinction facultative de l’hôte.',
             },
+            {
+                term: 'État de santé à long terme (Santé prédictive des sous-systèmes)',
+                meaning: 'Espace de maintenance continue réparti sur `/health`, `/lane-view`, `/national-view` et le widget `Maintenance des sous-systèmes`. Propose la Matrice de santé de la flotte 14/30 jours sur 50 voies, le regroupement des pannes multi-voies, les cartes Unités spectroscopiques mobiles et Matériel hôte en lecture seule, ainsi que le tiroir de tendances 7/30/90 jours par voie (enveloppe des pairs du site, carte thermique diurne UTC, frise d’anomalies et marqueurs de maintenance).',
+            },
+            {
+                term: 'Bandeau d’exceptions réduit sur le Tableau de bord (/)',
+                meaning: 'Barre d’état des voies réduite par défaut sur le Tableau de bord (`/`) afin d’afficher immédiatement le tableau des alarmes actives sur 50 voies. N’affiche que les anomalies non nulles (caméras hors ligne, RPM déconnectés, sabotages, maintenance) avec accès rapide — ou un badge `Tous les sous-systèmes nominaux` — et déplie la grille complète en un clic.',
+            },
+            {
+                term: 'Indicateurs de maintenance (19 intégrés) et réarmement intelligent',
+                meaning: 'Dix-neuf règles intégrées fondées sur les preuves couvrant les détecteurs radiologiques (avec contexte de pluie évitant les fausses alertes de dérive sans lever l’inspection secondaire), le mouvement de voie, les caméras/OCR, les détecteurs mobiles, la santé hôte/UPS et la stabilité opérationnelle. Les cartes distinguent télémétrie observée, causes possibles, vérifications recommandées et notes d’escalade ; elles permettent de reporter (`24h`/`7j`/`30j`), résoudre, rouvrir ou ignorer au niveau actuel (le réarmement intelligent rouvre automatiquement l’alerte si le taux augmente ou la gravité s’aggrave).',
+            },
+            {
+                term: 'Règles d’évaluation et conseillers (/health)',
+                meaning: 'Tableau pliable en lecture seule sur `/health` recensant chaque règle active intégrée ou greffon `ServiceLoader` de couche 1 (`SubsystemAssessmentRule` : version, source, priorité, code cible et seuils effectifs) ainsi que les packs conseillers de couche 2 (`EquipmentDiagnosticAdvisor`) adaptant causes possibles et contrôles terrain par famille d’équipement.',
+            },
+            {
+                term: 'Indexation historique des agrégations (/health)',
+                meaning: 'Tâche bornée en arrière-plan qui parcourt les archives Parquet pluriannuelles du mois le plus récent au plus ancien vers des fragments mensuels compacts, rendant les tendances des 90 derniers jours disponibles en premier sans impact sur la surveillance en direct. Le bandeau `/health` affiche l’avancement avec commandes administrateur Pause, Reprendre, Réessayer et Reconstruire.',
+            },
+            {
+                term: 'Export fiabilité de flotte (/health, Administrateurs)',
+                meaning: 'Export JSON volontaire, compatible hors ligne et strictement basé sur liste blanche, contenant des métriques normalisées de fiabilité (heures de fonctionnement, taux d’indicateurs, dérives, usure SMART et tendances UPS) avec pseudonymisation éphémère ou longitudinale. L’administrateur vérifie la liste de confidentialité et inspecte le JSON exact en lecture seule avant téléchargement ; noms de site, adresses IP, utilisateurs, identifiants véhicule/conteneur, médias et texte libre sont strictement exclus.',
+            },
         ],
         linksIntro: 'Ouvrez le manuel complet d’administration ou consultez les guides vidéo pratiques :',
         adminLinkLabel: 'Ouvrir l’administration SensorHub et le manuel intégré (`/sensorhub/admin`)',
@@ -798,7 +882,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.0.4',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.0',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -810,7 +894,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Πίνακας ελέγχου (`/`)',
-                summary: 'Πλέγμα κατάστασης λωρίδων σε πραγματικό χρόνο, χάρτης εγκατάστασης, ροή συναγερμών, προσαρμογή καρτών και γρήγορη αξιολόγηση. Οι μη αναγνωσμένοι συναγερμοί εμφανίζονται με έντονη γραφή και κουκκίδα ένδειξης και συγχρονίζονται ανά λωρίδα μεταξύ σταθμών· φιλτράρετε με το Μόνο μη αναγνωσμένοι ή τα γρήγορα χρονικά παράθυρα (`15λ`, `1ώ`, `24ώ`, `15η`) και σημειώστε τους ως αναγνωσμένους επιλέγοντας γραμμή, Επιβεβαίωση επιλεγμένων ή Επιβεβαίωση όλων. Η ειδοποίηση (`100+`) και ο συνεχής ήχος ενεργοποιούνται στις Ρυθμίσεις.',
+                summary: 'Ζωντανός χάρτης εγκατάστασης, ροή συναγερμών, προσαρμογή καρτών και γρήγορη αξιολόγηση. Η Κατάσταση λωρίδων ξεκινά συνεπτυγμένη ως λωρίδα εξαιρέσεων ώστε ο πίνακας ενεργών συναγερμών να εμφανίζεται σε πρώτο πλάνο σε 50 λωρίδες, δείχνοντας μόνο ενεργές εξαιρέσεις ή ένδειξη φυσιολογικής λειτουργίας με ανάπτυξη σε 1 κλικ. Οι μη αναγνωσμένοι συναγερμοί εμφανίζονται με έντονη γραφή και συγχρονίζονται μεταξύ σταθμών· φιλτράρετε με Μόνο μη αναγνωσμένοι ή γρήγορα χρονικά παράθυρα (`15λ`, `1ώ`, `24ώ`, `15η`) και επιβεβαιώστε μεμονωμένα, μαζικά ή σε όλη τη Λειτουργική προβολή.',
             },
             {
                 title: 'Συμβάντα (`/event-log`)',
@@ -818,7 +902,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Κατάσταση υγείας (`/health`)',
-                summary: 'Ζωντανή κατάσταση σύνδεσης (Σε σύνδεση, Εκτός σύνδεσης, Αναμονή) για κάθε RPM και κάμερα, ενδείξεις Γάμμα υψηλού/χαμηλού, Νετρονίων υψηλών, Παραβίασης και Παρατεταμένης διέλευσης (`Fault - Extended Occupancy` + `Κωδικός 9998`), καθώς και ζωντανή κατάσταση μπαταρίας UPS και πολιτικής τερματισμού όταν έχει διαμορφωθεί.',
+                summary: 'Ζωντανή κατάσταση σύνδεσης (Σε σύνδεση, Εκτός σύνδεσης, Αναμονή) και βλάβες πραγματικού χρόνου (Γάμμα υψηλό/χαμηλό, Νετρόνια υψηλά, Παραβίαση, Παρατεταμένη διέλευση), καθώς και Μακροχρόνια κατάσταση υγείας (Προγνωστική υγεία υποσυστημάτων): 19 ενσωματωμένοι δείκτες συντήρησης με έξυπνη επανενεργοποίηση, Πίνακας υγείας στόλου 14/30 ημερών για 50 λωρίδες, συσχετισμένες διακοπές, κάρτες κινητών μονάδων και υλικού διακομιστή, πρόοδος ιστορικής ευρετηρίασης, Κανόνες αξιολόγησης & σύμβουλοι, Εξαγωγή αξιοπιστίας στόλου και κατάσταση UPS.',
             },
             {
                 title: 'Χάρτης (`/map`)',
@@ -826,7 +910,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Εθνική προβολή (`/national-view`)',
-                summary: 'Συγκεντρωτικός πίνακας πολλαπλών κόμβων για διελεύσεις, συναγερμούς γάμμα/νετρονίων και βλάβες.',
+                summary: 'Συγκεντρωτικός πίνακας πολλαπλών κόμβων που συγκρίνει διελεύσεις, συναγερμούς γάμμα/νετρονίων, βλάβες, μετρητές Ενεργής συντήρησης και Υποσυστήματα εκτός σύνδεσης σε τοπικούς και ομόσπονδους κόμβους.',
             },
             {
                 title: 'Δημιουργία αναφορών (`/report`)',
@@ -878,6 +962,10 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             {
                 title: 'Αναφορά συμβάντος οχήματος (`VEHICLE_INCIDENT`)',
                 summary: 'Ενοποιημένο πακέτο πολλαπλών διελεύσεων που συσχετίζει επαναληπτικούς ελέγχους επιβεβαίωσης και φασματοσκοπικές δευτερεύουσες διελεύσεις (RS350 / WebID) για αναγνωριστικό οχήματος ή εμπορευματοκιβωτίου ISO 6346 σε τοπικούς και ομόσπονδους κόμβους, με ταξινομήσεις Ενισχυμένης Μηχανικής Μάθησης (EML), καμπύλες ακτινοβολίας, τεκμήρια OCR και ιστορικό αξιολόγησης.',
+            },
+            {
+                title: 'Αναφορά υγείας υποσυστημάτων & ιστορικού συντήρησης (`SUBSYSTEM_HEALTH`)',
+                summary: 'Πακέτο συντήρησης συνεχούς ροής με ενεργούς και επιλυμένους διαγνωστικούς δείκτες, προτεινόμενους ελέγχους συμβούλων, συνόψεις διαθεσιμότητας, αστάθειας και ημερήσιας απόκλισης ανά λωρίδα, εικόνα κινητών μονάδων και διακομιστή/UPS και σημειώσεις τεχνικών σε PDF, CSV, JSON ή Excel (`.xlsx`).',
             },
         ],
         formatsTitle: 'Υποστηριζόμενες μορφές εξαγωγής',
@@ -998,6 +1086,30 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             {
                 term: 'UPS (Αδιάλειπτη Παροχή Ισχύος) & ελεγχόμενος ομαλός τερματισμός',
                 meaning: 'Προαιρετική παρακολούθηση εφεδρικής μπαταρίας (`oscar.sh ups configure` σε Linux μέσω NUT, `apcupsd` ή USB HID `sysfs`· `oscar.bat ups configure` σε Windows μέσω `Win32_Battery`, NUT ή APC) που διατηρεί το OSCAR σε λειτουργία σε σύντομες διακοπές ρεύματος και προστατεύει τα δεδομένα σε παρατεταμένες διακοπές. Όταν έχει διαμορφωθεί, η σελίδα `/health` εμφανίζει ζωντανά (μόνο ανάγνωση) ποσοστό μπαταρίας, εκτιμώμενη αυτονομία, φορτίο και όρια τερματισμού, ενώ σε ενεργή διακοπή ή σφάλμα εμφανίζεται συμπαγής ειδοποίηση σε κάθε σελίδα (χωρίς επιβάρυνση όταν δεν έχει διαμορφωθεί). Στο όριο μπαταρίας/αυτονομίας, ο πράκτορας τερματίζει ομαλά το OSCAR, εκτελεί `CHECKPOINT;` στη PostgreSQL, σταματά τη βάση και συγχρονίζει τους δίσκους πριν από την προαιρετική απενεργοποίηση του συστήματος.',
+            },
+            {
+                term: 'Μακροχρόνια κατάσταση υγείας (Προγνωστική υγεία υποσυστημάτων)',
+                meaning: 'Συνεχής χώρος συντήρησης σε `/health`, `/lane-view`, `/national-view` και το widget `Συντήρηση υποσυστημάτων`. Περιλαμβάνει τον Πίνακα υγείας στόλου 14/30 ημερών για 50 λωρίδες, συσχετισμένες διακοπές πολλών λωρίδων, κάρτες Κινητών φασματοσκοπικών μονάδων και Υλικού διακομιστή μόνο ανάγνωσης, καθώς και την ενότητα τάσεων 7/30/90 ημερών ανά λωρίδα (ζώνη ομότιμων λωρίδων, ημερήσιος θερμικός χάρτης UTC, χρονολόγιο βλαβών και δείκτες συντήρησης).',
+            },
+            {
+                term: 'Συνεπτυγμένη λωρίδα εξαιρέσεων στον Πίνακα ελέγχου (/)',
+                meaning: 'Προεπιλεγμένα συνεπτυγμένη γραμμή κατάστασης λωρίδων στον Πίνακα ελέγχου (`/`) που φέρνει τον πίνακα ενεργών συναγερμών άμεσα ορατό σε 50 λωρίδες. Εμφανίζει μόνο ενεργές εξαιρέσεις (κάμερες εκτός, RPM εκτός, παραβιάσεις, συντήρηση) με άμεση μετάβαση — ή την ένδειξη `Όλα τα υποσυστήματα φυσιολογικά` — και αναπτύσσει το πλήρες πλέγμα με ένα κλικ.',
+            },
+            {
+                term: 'Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση',
+                meaning: 'Δεκαεννέα ενσωματωμένοι κανόνες τεκμηρίωσης για ανιχνευτές ακτινοβολίας (με πλαίσιο βροχόπτωσης που αποτρέπει ψευδείς ειδοποιήσεις απόκλισης διατηρώντας τον δευτερεύοντα έλεγχο), κίνηση λωρίδων, κάμερες/OCR, κινητούς ανιχνευτές, υλικό διακομιστή/UPS και λειτουργική σταθερότητα. Κάθε κάρτα διαχωρίζει παρατηρούμενη τηλεμετρία, πιθανές αιτίες, προτεινόμενους ελέγχους και σημειώσεις κλιμάκωσης· υποστηρίζει Αναβολή (`24ώ`/`7η`/`30η`), Επίλυση, Επανάνοιγμα ή Απόρριψη στο τρέχον επίπεδο (η έξυπνη επανενεργοποίηση ανοίγει αυτόματα ξανά την ειδοποίηση αν επιδεινωθεί ο ρυθμός ή η σοβαρότητα).',
+            },
+            {
+                term: 'Κανόνες αξιολόγησης και σύμβουλοι (/health)',
+                meaning: 'Αναδιπλούμενος πίνακας μόνο ανάγνωσης στην `/health` με όλους τους ενεργούς ενσωματωμένους κανόνες και πρόσθετα `ServiceLoader` Επιπέδου 1 (`SubsystemAssessmentRule`: έκδοση, προέλευση, προτεραιότητα, στόχος DTC και ενεργά όρια) μαζί με πακέτα συμβούλων Επιπέδου 2 (`EquipmentDiagnosticAdvisor`) που προσαρμόζουν πιθανές αιτίες και ελέγχους πεδίου ανά οικογένεια εξοπλισμού.',
+            },
+            {
+                term: 'Ιστορική ευρετηρίαση συνόψεων (/health)',
+                meaning: 'Περιορισμένη διεργασία παρασκηνίου που σαρώνει τα πολυετή αρχεία Parquet από τον πιο πρόσφατο μήνα προς τους παλαιότερους σε συμπαγή μηνιαία τμήματα, ώστε τα διαγνωστικά 90 ημερών να εμφανίζονται πρώτα χωρίς επιβάρυνση της ζωντανής παρακολούθησης. Η πρόοδος προβάλλεται στην `/health` με ενέργειες διαχειριστή Παύση, Συνέχιση, Επανάληψη και Ανακατασκευή.',
+            },
+            {
+                term: 'Εξαγωγή αξιοπιστίας στόλου (/health, Διαχειριστές)',
+                meaning: 'Εθελοντική, ασφαλής για απομονωμένα δίκτυα εξαγωγή JSON αυστηρά επιτρεπόμενων πεδίων με κανονικοποιημένους δείκτες αξιοπιστίας εξοπλισμού (ώρες λειτουργίας, ρυθμοί δεικτών, αποκλίσεις, φθορά SMART, τάσεις UPS) και προσωρινά ή διαχρονικά ψευδώνυμα. Οι διαχειριστές ελέγχουν τη λίστα απορρήτου και επιθεωρούν το ακριβές JSON μόνο ανάγνωσης πριν τη λήψη· ονόματα εγκατάστασης, IP, χρήστες, ID οχημάτων/κοντέινερ, πολυμέσα και ελεύθερο κείμενο αποκλείονται αυστηρά.',
             },
         ],
         linksIntro: 'Ανοίξτε το πλήρες εγχειρίδιο διαχειριστή ή παρακολουθήστε τους σύντομους βιντεοοδηγούς:',

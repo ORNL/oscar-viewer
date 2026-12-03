@@ -1305,7 +1305,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         steps: [
             "Open USB Backups {{icon:usb-backups}} (`/usb-backups`) and compare the two modes: **Continual Background Sync** (syncs encrypted PostgreSQL + Parquet + `config.json` + media + extensions every 15 minutes with `0.0 s` portal downtime and automatic reconnect catch-up) vs. **Occasional / On-Demand Visit Sync** (plug in an NTFS USB 3.x NVMe SSD during site visits and click `Sync Now`).",
             "Always follow the 2 golden safety rules: (1) Click `Download oscar-backup-key.txt` and store that escrow key **off-site / separately from the USB drive** (without it, encrypted backups cannot be restored), and (2) ALWAYS click `Safely Eject USB Drive` and wait for `SAFE_TO_UNPLUG` before pulling the cable (or run `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` on a field laptop to mirror deltas onto a second drive).",
-            "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-4.0.0-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
+            "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-<version>-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
         ],
         keyTerms: [
             {
@@ -1340,7 +1340,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Open USB Backups {{icon:usb-backups}} (`/usb-backups`) and compare the two modes: **Continual Background Sync** (syncs encrypted PostgreSQL + Parquet + `config.json` + media + extensions every 15 minutes with `0.0 s` portal downtime and automatic reconnect catch-up) vs. **Occasional / On-Demand Visit Sync** (plug in an NTFS USB 3.x NVMe SSD during site visits and click `Sync Now`).",
                     "Always follow the 2 golden safety rules: (1) Click `Download oscar-backup-key.txt` and store that escrow key **off-site / separately from the USB drive** (without it, encrypted backups cannot be restored), and (2) ALWAYS click `Safely Eject USB Drive` and wait for `SAFE_TO_UNPLUG` before pulling the cable (or run `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` on a field laptop to mirror deltas onto a second drive).",
-                    "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-4.0.0-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
+                    "Know **Cold-Iron Hardware Replacement**: open Users & Access {{icon:users}} -> Backup & Hardware Replacement checklist, build an air-gapped Ubuntu 24.04/26.04 LTS install drive with `oscar-<version>-autoinstall-usb-creator.zip` (Video `#31`, which also prints a local **Technician Handover One-Sheet PDF** never stored on the USB), then run 1-command recovery: `sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1376,7 +1376,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
                     "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
-                    "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-4.0.0-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`.",
+                    "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1407,7 +1407,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Ouvrez Sauvegardes USB {{icon:usb-backups}} (`/usb-backups`) : comparez **Synchronisation continue** (toutes les 15 min avec `0,0 s` d’interruption et rattrapage automatique) et **Synchronisation occasionnelle** lors des visites.",
                     "Respectez les 2 règles d’or : (1) conservez `oscar-backup-key.txt` **séparément du disque USB**, et (2) cliquez TOUJOURS sur `Éjecter en toute sécurité` jusqu’à `SAFE_TO_UNPLUG` avant de débrancher.",
-                    "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-4.0.0-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`.",
+                    "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-<version>-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
@@ -1438,7 +1438,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 steps: [
                     "Ανοίξτε Αντίγραφα USB {{icon:usb-backups}} (`/usb-backups`) και συγκρίνετε **Συνεχή συγχρονισμό** (κάθε 15 λεπτά με `0,0 s` διακοπή και αυτόματη ενημέρωση επανασύνδεσης) με **Περιστασιακό συγχρονισμό** σε επισκέψεις.",
                     "Τηρείτε τους 2 χρυσούς κανόνες: (1) φυλάξτε το `oscar-backup-key.txt` **ξεχωριστά από τον δίσκο USB**, και (2) πατάτε ΠΑΝΤΑ `Ασφαλής εξαγωγή USB` έως την ένδειξη `SAFE_TO_UNPLUG` πριν αποσυνδέσετε.",
-                    "Για πλήρη αντικατάσταση διακομιστή, χρησιμοποιήστε το `oscar-4.0.0-autoinstall-usb-creator.zip` (Βίντεο `#31` + εκτυπώσιμο φύλλο παράδοσης PDF) και εκτελέστε `sudo bash oscar.sh usb-backup restore --source <διαδρομή-usb> --key-file oscar-backup-key.txt`.",
+                    "Για πλήρη αντικατάσταση διακομιστή, χρησιμοποιήστε το `oscar-<version>-autoinstall-usb-creator.zip` (Βίντεο `#31` + εκτυπώσιμο φύλλο παράδοσης PDF) και εκτελέστε `sudo bash oscar.sh usb-backup restore --source <διαδρομή-usb> --key-file oscar-backup-key.txt`.",
                 ],
                 keyTerms: [
                     {
