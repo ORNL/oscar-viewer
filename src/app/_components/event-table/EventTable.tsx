@@ -1839,7 +1839,7 @@ export default function EventTable({
         }
     };
 
-    const enumerateAllFiltered = useCallback(async (): Promise<EventTableData[]> => {
+    const enumerateAllFiltered = useCallback(async (signal?: AbortSignal): Promise<EventTableData[]> => {
         if (isVehicleSearchMode) {
             return vehicleFilteredRows
                 .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
@@ -1848,12 +1848,22 @@ export default function EventTable({
         }
         const cutoff = allFilteredCutoffRef.current ?? advanceSnapshotCutoff();
         const planRows = await runWithConcurrency(bulkQueryPlans, 4, async plan => {
-            const count = await fetchPlanCount(plan, cutoff, true);
+            if (signal?.aborted) {
+                throw new DOMException("Aborted", "AbortError");
+            }
+            const count = await fetchPlanCount(plan, cutoff, true, signal ? {signal} : undefined);
             const collected: EventTableData[] = [];
-            for (let offset = 0; offset < count; offset += BULK_FETCH_SIZE)
-                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, undefined, false));
+            for (let offset = 0; offset < count; offset += BULK_FETCH_SIZE) {
+                if (signal?.aborted) {
+                    throw new DOMException("Aborted", "AbortError");
+                }
+                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false));
+            }
             return collected;
-        });
+        }, undefined, signal ? {signal} : undefined);
+        if (signal?.aborted) {
+            throw new DOMException("Aborted", "AbortError");
+        }
         return deduplicateEvents(planRows.flat())
             .filter(event => !effectiveUnreadOnly || isRowUnread(event))
             .filter(event => !excludedKeys.has(eventSelectionKey(event)));
@@ -2088,12 +2098,14 @@ export default function EventTable({
         values: BulkAdjudicationValues,
         retryFailures: boolean,
         onProgress: (complete: number, total: number) => void,
+        signal?: AbortSignal,
     ): Promise<BulkAdjudicationSummary> => {
         let events: EventTableData[];
         if (retryFailures) {
             events = failedBulkRef.current;
         } else if (allFilteredSelected) {
-            events = await enumerateAllFiltered();
+            events = await enumerateAllFiltered(signal);
+            onProgress(0, events.length);
         } else {
             events = Array.from(selectedKeys).flatMap(key => {
                 const event = eventCacheRef.current.get(key);
@@ -2102,7 +2114,13 @@ export default function EventTable({
             if (events.length !== selectedKeys.size)
                 throw new Error("One or more selected events are no longer available");
         }
-        const outcomes: BulkAdjudicationOutcome[] = await adjudicateEvents(events, stableLaneMap, values, onProgress);
+        const outcomes: BulkAdjudicationOutcome[] = await adjudicateEvents(
+            events,
+            stableLaneMap,
+            values,
+            onProgress,
+            {signal},
+        );
         const successful = outcomes.filter(outcome => outcome.ok);
         const failed = outcomes.filter(outcome => !outcome.ok);
         failedBulkRef.current = failed.map(outcome => outcome.event);
