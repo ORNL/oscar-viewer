@@ -1,0 +1,1535 @@
+/*
+ * Copyright (c) 2026. Botts Innovative Research, Inc.
+ * All Rights Reserved
+ */
+
+import React, {useState} from "react";
+import {ThemeProvider} from "@mui/material";
+import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
+import {getTheme} from "../../src/app/style/theme";
+import {
+    DASHBOARD_WIDGETS_STORAGE_KEY,
+    DEFAULT_DASHBOARD_WIDGET_VISIBILITY,
+    getStoredDashboardWidgetVisibility,
+    setStoredDashboardWidgetVisibility,
+} from "../../src/app/utils/ChartUtils";
+import CollapsedLaneExceptionStrip from "../../src/app/_components/dashboard/CollapsedLaneExceptionStrip";
+import SubsystemDiagnosticsConsole from "../../src/app/_components/health/SubsystemDiagnosticsConsole";
+import FleetReliabilityExportDialog from "../../src/app/_components/health/FleetReliabilityExportDialog";
+import LaneLongTermHealthSection from "../../src/app/_components/lane-view/LaneLongTermHealthSection";
+import NationalStatsTable from "../../src/app/_components/national/NationalStatsTable";
+import ReportTypeSelect from "../../src/app/_components/reportgen/ReportTypeSelector";
+import {parseJsonPreview} from "../../src/app/_components/reportgen/Report";
+import {resolveEffectiveReportCommandType} from "../../src/lib/data/oscar/OSCARCommands";
+import {WIDGET_REGISTRY} from "../../src/app/_components/layout/WidgetRegistry";
+import {
+    buildDefaultWidgetConfig,
+    KNOWN_WIDGET_TYPES,
+    PAGE_CONFIG_SCHEMA_VERSION,
+} from "../../src/lib/layout/PageConfigTypes";
+import {validateExportedConfig} from "../../src/lib/layout/ConfigValidation";
+import {
+    type AssessmentRulesResponse,
+    type BackfillStatus,
+    controlDiagnosticsBackfill,
+    type ExceptionStripSummary,
+    fetchAssessmentRules,
+    fetchHostHealthTrendsSafe,
+    fetchLaneHealthTrendsSafe,
+    fetchMobileHealthTrendsSafe,
+    fetchNationalHealthSummarySafe,
+    fetchSubsystemDiagnosticsSafe,
+    type FleetExportPreviewResponse,
+    type LaneHealthTrendsResponse,
+    sanitizeTargetForTestId,
+    type SubsystemDiagnosticsResponse,
+} from "../../src/lib/data/oscar/SubsystemDiagnosticsApi";
+
+function wrapProviders(children: React.ReactNode, mode: "light" | "dark" = "light") {
+    return (
+        <ThemeProvider theme={getTheme(mode)}>
+            <LanguageProvider>{children}</LanguageProvider>
+        </ThemeProvider>
+    );
+}
+
+const SAMPLE_EXCEPTION_STRIP: ExceptionStripSummary = {
+    camerasDown: 2,
+    rpmsOffline: 1,
+    tampersActive: 1,
+    activeMaintenanceCount: 3,
+    criticalMaintenanceCount: 0,
+    advisoryCount: 1,
+    mobileWarningsCount: 1,
+    hostWarningsCount: 0,
+    affectedSummary: [
+        {
+            type: "CAMERA_DOWN",
+            targetUid: "urn:osh:system:lane:lane-02",
+            label: "Lane02",
+            severity: "CRITICAL",
+            since: "2026-12-02T17:45:00Z",
+        },
+        {
+            type: "RPM_OFFLINE",
+            targetUid: "urn:osh:system:lane:lane-04",
+            label: "Lane04",
+            severity: "CRITICAL",
+            since: "2026-12-02T18:01:00Z",
+        },
+        {
+            type: "TAMPER_ACTIVE",
+            targetUid: "urn:osh:system:lane:lane-05",
+            label: "Lane05",
+            severity: "MAINTENANCE",
+            since: "2026-12-02T18:10:00Z",
+        },
+        {
+            type: "MAINTENANCE_DTC",
+            targetUid: "urn:osh:system:lane:lane-07",
+            label: "Lane07",
+            severity: "MAINTENANCE",
+            dtcCode: "DIAG-GAMMA-DIURNAL",
+            since: "2026-12-02T15:41:08Z",
+        },
+    ],
+};
+
+const NOMINAL_EXCEPTION_STRIP: ExceptionStripSummary = {
+    camerasDown: 0,
+    rpmsOffline: 0,
+    tampersActive: 0,
+    activeMaintenanceCount: 0,
+    criticalMaintenanceCount: 0,
+    advisoryCount: 0,
+    mobileWarningsCount: 0,
+    hostWarningsCount: 0,
+    affectedSummary: [],
+};
+
+const MATRIX_DAYS_20 = Array.from({length: 20}, (_, idx) =>
+    `2026-11-${String(idx + 11).padStart(2, "0")}`,
+);
+
+const SAMPLE_DIAGNOSTICS: SubsystemDiagnosticsResponse = {
+    schemaVersion: 1,
+    generatedAt: "2026-12-03T02:00:00Z",
+    windowDays: 30,
+    activeWeatherNotice: {
+        dtcCode: "DIAG-WEATHER-RAINFALL",
+        title: "Rainfall Washout Context Active (Pb-214)",
+        message: "All site gamma portals elevated +18% in concert while neutron baselines remain flat.",
+        operatorImpact: "Secondary inspection procedures still apply during active radiation faults.",
+    },
+    exceptionStrip: SAMPLE_EXCEPTION_STRIP,
+    fleetMatrix: {
+        days: MATRIX_DAYS_20,
+        rows: [
+            {
+                targetUid: "urn:osh:system:lane:lane-07",
+                label: "Lane07",
+                domain: "SENSORS",
+                equipmentFamily: "RAPISCAN_RPM",
+                dailyStates: MATRIX_DAYS_20.map((_, idx) =>
+                    idx >= 16 ? "MAINTENANCE" : idx >= 13 ? "ADVISORY" : "OK",
+                ),
+            },
+            {
+                targetUid: "urn:osh:system:lane:lane-08",
+                label: "Lane08",
+                domain: "SENSORS",
+                equipmentFamily: "RAPISCAN_RPM",
+                dailyStates: MATRIX_DAYS_20.map(() => "OK"),
+            },
+        ],
+    },
+    correlatedOutageGroups: [
+        {
+            groupId: "burst-2026-12-02T14:22:01Z",
+            occurredAt: "2026-12-02T14:22:01Z",
+            affectedLaneUids: [
+                "urn:osh:system:lane:lane-01",
+                "urn:osh:system:lane:lane-02",
+                "urn:osh:system:lane:lane-03",
+            ],
+            affectedLaneLabels: ["Lane01", "Lane02", "Lane03"],
+            durationSeconds: 18,
+            summary: "3 lanes dropped offline within 2s — check shared Ethernet switch, fiber uplink, or lane power circuit.",
+        },
+    ],
+    mobileUnits: [
+        {
+            deviceUid: "urn:osh:mobile:rs350-01",
+            label: "RS350-Unit01",
+            deviceModel: "RS-350",
+            firmwareVersion: "2.4.1",
+            status: "ADVISORY",
+            estimatedFullRuntimeMin: 430,
+            batteryDecayMinPer30d: -14.5,
+            coldStartStabP50Sec: 78,
+            coldStartStabP95Sec: 165,
+            k40PeakDriftPct: 1.8,
+            energyResolutionFwhmPct: 7.4,
+            rtcClockSkewMaxSec: 1.5,
+            gpsFixLossPct: 0.4,
+            runtimeSparkline: [510, 492, 470, 452, 430],
+        },
+    ],
+    hostSnapshot: {
+        configured: true,
+        available: true,
+        stale: false,
+        updatedAt: "2026-12-03T01:55:00Z",
+        nvmeWearPctUsed: 12,
+        nvmeAvailableSparePct: 98,
+        nvmeMediaErrors: 0,
+        usbBackupWearPctUsed: 4,
+        hoursSinceVerifiedBackup: 0.5,
+        diskUsedPct: 34.2,
+        projectedDaysTo85PctDisk: 410,
+        cpuTempCMax: 58,
+        cpuThermalThrottleDelta: 0,
+        nicLinkSpeedMbps: 1000,
+        ntpMaxOffsetMs: 1.4,
+        tlsCertDaysRemaining: 190,
+        upsStatus: "ONLINE",
+    },
+    indicators: [
+        {
+            indicatorId: "ind-gamma-diurnal-07",
+            dtcCode: "DIAG-GAMMA-DIURNAL",
+            domain: "SENSORS",
+            severity: "MAINTENANCE",
+            subsystemType: "GAMMA",
+            targetUid: "urn:osh:system:lane:lane-07",
+            targetLabel: "Lane07",
+            equipmentFamily: "RAPISCAN_RPM",
+            advisorId: "rapiscan-rpm",
+            state: "ACTIVE",
+            firstSeenAt: "2026-11-26T09:14:22Z",
+            lastSeenAt: "2026-12-02T15:41:08Z",
+            resolvedAt: null,
+            occurrenceCount: 6,
+            windowDays: 7,
+            currentRateMetric: 3.4,
+            observedText: "Gamma background diurnal amplitude is 34% of mean (3.4x site median) over 6 of the last 7 days, peaking 15:00–17:00.",
+            operatorImpact: "Detector sensitivity varies with afternoon temperature; screening remains active unless a Gamma High fault occurs.",
+            possibleCauses: [
+                "Possible photomultiplier tube (PMT) high-voltage thermal gain sensitivity",
+                "Possible cabinet thermal insulation or ventilation degradation",
+            ],
+            recommendedChecks: [
+                "Perform an MCA electronic alignment (e.g., MCA8000D / DET-RPM-RAP-CM01) on the affected gamma detector(s) during the next service visit.",
+                "Verify cabinet ventilation and sun-shielding; review whether the Gamma High fault threshold needs temporary margin.",
+            ],
+            reachbackNotes: "Detector g2 (38% swing) and g4 (29% swing) show asymmetric thermal tracking compared to site peer median.",
+            referenceTags: ["DET-RPM-RAP-CM01", "MCA-ALIGNMENT"],
+            ack: {
+                action: null,
+                byUser: null,
+                at: null,
+                until: null,
+                note: null,
+                baselineRate: null,
+                rearmCount: 0,
+            },
+            sparkline: {
+                timestamps: ["2026-11-30T00:00:00Z", "2026-12-01T15:00:00Z", "2026-12-02T15:00:00Z"],
+                laneValues: [121.2, 148.0, 154.5],
+                siteMedianValues: [120.5, 121.1, 120.2],
+            },
+            recentFaultTimestamps: ["2026-12-02T15:41:08Z"],
+            drilldownLinks: {
+                laneView: "/lane-view?name=Lane07",
+                eventLog: "/event-log?lane=Lane07&status=Fault",
+            },
+        },
+        {
+            indicatorId: "ind-host-nvme-01",
+            dtcCode: "DIAG-HOST-STORAGE-THERMAL",
+            domain: "HOST",
+            severity: "CRITICAL",
+            subsystemType: "STORAGE",
+            targetUid: "urn:ornl:oscar:host:local",
+            targetLabel: "OSCAR-Host",
+            equipmentFamily: "HOST_APPLIANCE",
+            advisorId: "host-ups",
+            state: "ACTIVE",
+            firstSeenAt: "2026-12-01T08:00:00Z",
+            lastSeenAt: "2026-12-02T20:00:00Z",
+            resolvedAt: null,
+            occurrenceCount: 2,
+            windowDays: 30,
+            observedText: "Primary NVMe wear reached 84% with projected disk threshold within 21 days.",
+            operatorImpact: "Continued archival writes may degrade storage resilience if drive replacement is deferred.",
+            possibleCauses: ["High cumulative write amplification over extended operational service"],
+            recommendedChecks: ["Verify USB NVMe backup parity and schedule primary SSD replacement."],
+            referenceTags: ["SMART-WEAR"],
+            ack: null,
+            sparkline: null,
+            drilldownLinks: null,
+        },
+        {
+            indicatorId: "ind-snoozed-cam-02",
+            dtcCode: "DIAG-CAM-OPTICS-OCR",
+            domain: "SENSORS",
+            severity: "ADVISORY",
+            subsystemType: "CAMERA",
+            targetUid: "urn:osh:system:lane:lane-02",
+            targetLabel: "Lane02",
+            equipmentFamily: "RTSP_CAMERA",
+            advisorId: "camera-ocr",
+            state: "SNOOZED",
+            firstSeenAt: "2026-11-28T02:00:00Z",
+            lastSeenAt: "2026-11-30T03:00:00Z",
+            resolvedAt: null,
+            occurrenceCount: 3,
+            windowDays: 7,
+            observedText: "Nighttime luminance fell below threshold for 2 consecutive nights.",
+            operatorImpact: "Reduced nighttime license plate readability.",
+            possibleCauses: ["Possible IR illuminator outage or lens fouling"],
+            recommendedChecks: ["Inspect IR illuminator and clean camera housing glass."],
+            ack: {
+                action: "SNOOZE_7D",
+                byUser: "tech1",
+                at: "2026-11-30T10:00:00Z",
+                until: "2026-12-07T10:00:00Z",
+                note: "Waiting on replacement IR lamp",
+                baselineRate: 1.0,
+                rearmCount: 0,
+            },
+        },
+    ],
+    serviceAnnotations: [],
+    advisors: [
+        {advisorId: "rapiscan-rpm", displayName: "Rapiscan / TSA RPM Advisor", supportedFamilies: ["RAPISCAN_RPM"]},
+        {advisorId: "host-ups", displayName: "Host & UPS Advisor", supportedFamilies: ["HOST_APPLIANCE"]},
+        {advisorId: "camera-ocr", displayName: "Camera & OCR Advisor", supportedFamilies: ["RTSP_CAMERA"]},
+    ],
+};
+
+const SAMPLE_LANE_TRENDS: LaneHealthTrendsResponse = {
+    schemaVersion: 1,
+    laneUid: "urn:osh:system:lane:lane-07",
+    laneLabel: "Lane07",
+    equipmentFamily: "RAPISCAN_RPM",
+    days: 30,
+    peerMode: "SITE_MEDIAN",
+    laneSeries: [
+        {
+            bucketHourUtc: "2026-12-01T00:00:00Z",
+            gammaBgMean: 120.5,
+            gammaChannelMeans: [119.0, 124.0, 118.5, 120.5],
+            neutronBgMean: 1.3,
+            neutronChannelMeans: [0.32, 0.34, 0.31, 0.33],
+        },
+        {
+            bucketHourUtc: "2026-12-01T15:00:00Z",
+            gammaBgMean: 152.4,
+            gammaChannelMeans: [122.0, 178.0, 121.0, 159.0],
+            neutronBgMean: 1.4,
+            neutronChannelMeans: [0.35, 0.36, 0.34, 0.35],
+        },
+        {
+            bucketHourUtc: "2026-12-02T15:00:00Z",
+            gammaBgMean: 148.2,
+            gammaChannelMeans: [121.5, 168.5, 121.4, 152.1],
+            neutronBgMean: 1.35,
+            neutronChannelMeans: [0.34, 0.35, 0.33, 0.33],
+        },
+    ],
+    sitePeerRibbon: [
+        {bucketHourUtc: "2026-12-01T00:00:00Z", p25: 117.0, p50: 120.0, p75: 123.0},
+        {bucketHourUtc: "2026-12-01T15:00:00Z", p25: 118.0, p50: 121.0, p75: 124.5},
+        {bucketHourUtc: "2026-12-02T15:00:00Z", p25: 118.0, p50: 121.0, p75: 124.2},
+    ],
+    diurnalMatrix: {
+        dates: ["2026-11-30", "2026-12-01", "2026-12-02"],
+        hoursUtc: [0, 3, 6, 9, 12, 15, 18, 21],
+        deltaPctGrid: [
+            [0.2, 0.5, 1.0, 0.4, 4.0, 28.0, 19.0, 1.2],
+            [0.1, -0.3, 0.8, 1.1, 6.0, 34.5, 22.0, 0.5],
+            [-0.4, 0.2, 0.4, 0.9, 5.5, 31.2, 18.4, -0.1],
+        ],
+    },
+    faultBarcodeTicks: [
+        {timestampUtc: "2026-12-01T15:32:00Z", category: "GAMMA_HIGH", severity: "MAINTENANCE"},
+        {timestampUtc: "2026-12-02T06:10:00Z", category: "TAMPER", severity: "ADVISORY"},
+        {timestampUtc: "2026-12-02T15:41:08Z", category: "GAMMA_HIGH", severity: "MAINTENANCE"},
+    ],
+    serviceAnnotations: [
+        {
+            annotationId: "ann-1",
+            scopeType: "LANE",
+            targetUid: "urn:osh:system:lane:lane-07",
+            targetLabel: "Lane07",
+            serviceTimeUtc: "2026-12-01T14:00:00Z",
+            category: "CALIBRATION",
+            summary: "Aligned Lane07 g2/g4 via MCA8000D",
+            author: "admin",
+            linkedIndicatorIds: ["ind-gamma-diurnal-07"],
+        },
+    ],
+    indicators: [SAMPLE_DIAGNOSTICS.indicators[0]],
+};
+
+const SAMPLE_EXPORT_PREVIEW: FleetExportPreviewResponse = {
+    schemaVersion: 1,
+    privacyChecklist: {
+        passed: true,
+        siteIdentityCount: 0,
+        ipOrHostnameCount: 0,
+        gpsCoordinateCount: 0,
+        vehicleOrMediaCount: 0,
+        operatorFreeTextCount: 0,
+        violations: [],
+    },
+    exportPayload: {
+        schemaVersion: 1,
+        exportType: "OSCAR_VOLUNTARY_FLEET_RELIABILITY",
+        exportedAtUtc: "2026-12-03T02:00:00Z",
+        windowDays: 90,
+        privacyAttestation: {
+            allowlistSerialized: true,
+            containsSiteIdentity: false,
+            containsLocationOrIp: false,
+            containsVehicleOrMediaData: false,
+            containsOperatorFreeText: false,
+            pseudonymMode: "EPHEMERAL_PER_EXPORT",
+        },
+        siteProfile: {
+            dailyThroughputTier: "1K_TO_5K",
+            climateTags: ["HUMID_COASTAL"],
+        },
+        portalModels: [],
+        mobileModels: [],
+        hostAndPowerProfile: {},
+    },
+};
+
+describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.localStorage.setItem("language", "en");
+    });
+
+    it("degrades gracefully on 404/network failure across all Safe API helpers and sanitizes target IDs", () => {
+        expect(sanitizeTargetForTestId("Lane07")).to.equal("Lane07");
+        expect(sanitizeTargetForTestId("Lane 07 / North")).to.equal("Lane-07-North");
+
+        const requestedUrls: string[] = [];
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL) => {
+            requestedUrls.push(String(input));
+            return new Response("", {status: 404});
+        });
+
+        cy.then(async () => {
+            expect(await fetchSubsystemDiagnosticsSafe()).to.equal(null);
+            expect(await fetchNationalHealthSummarySafe()).to.equal(null);
+            expect(await fetchLaneHealthTrendsSafe("Lane07", {days: 30})).to.equal(null);
+            expect(await fetchMobileHealthTrendsSafe("rs350-01", {days: 90})).to.equal(null);
+            expect(await fetchHostHealthTrendsSafe({days: 30})).to.equal(null);
+            expect(requestedUrls).to.include("/sensorhub/oscar/diagnostics/subsystems?domain=ALL&includeDismissed=false&windowDays=30");
+            expect(requestedUrls).to.include("/oscar/diagnostics/subsystems?domain=ALL&includeDismissed=false&windowDays=30");
+            expect(requestedUrls).to.include("/sensorhub/oscar/diagnostics/national-summary");
+            expect(requestedUrls).to.include("/sensorhub/oscar/diagnostics/lanes/Lane07/trends?days=30");
+        });
+    });
+
+    it("defaults Dashboard Lane Status to collapsed, renders CollapsedLaneExceptionStrip pills + popover drilldown, nominal badge, and 1-click expand", () => {
+        expect(DEFAULT_DASHBOARD_WIDGET_VISIBILITY.laneStatus).to.equal(false);
+        window.localStorage.removeItem(DASHBOARD_WIDGETS_STORAGE_KEY);
+        expect(getStoredDashboardWidgetVisibility().laneStatus).to.equal(false);
+
+        function ExpandHarness() {
+            const [expanded, setExpanded] = useState(getStoredDashboardWidgetVisibility().laneStatus);
+            const handleExpand = () => {
+                setExpanded(true);
+                setStoredDashboardWidgetVisibility({
+                    ...DEFAULT_DASHBOARD_WIDGET_VISIBILITY,
+                    laneStatus: true,
+                });
+            };
+            return (
+                <div>
+                    {expanded ? (
+                        <div data-testid="lane-status-expanded-sentinel">Lane Status Expanded</div>
+                    ) : (
+                        <CollapsedLaneExceptionStrip
+                            exceptionStrip={SAMPLE_EXCEPTION_STRIP}
+                            laneCount={50}
+                            onExpand={handleExpand}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        cy.mount(wrapProviders(<ExpandHarness/>));
+        cy.get('[data-testid="collapsed-lane-exception-strip"]').should("be.visible");
+        cy.get('[data-testid="exception-pill-nominal"]').should("not.exist");
+        cy.get('[data-testid="exception-pill-cameras"]').should("contain.text", "2 Cameras down");
+        cy.get('[data-testid="exception-pill-rpms"]').should("contain.text", "1 RPMs offline");
+        cy.get('[data-testid="exception-pill-tampers"]').should("contain.text", "1 Tampers active");
+        cy.get('[data-testid="exception-pill-maintenance"]').should("contain.text", "3 Maintenance").click();
+
+        cy.get('[data-testid="collapsed-lane-exception-popover"]').should("be.visible").within(() => {
+            cy.contains("Lane07").should("be.visible");
+            cy.contains("DIAG-GAMMA-DIURNAL").should("be.visible");
+            cy.get('[data-testid="exception-popover-lane-link-Lane07"]')
+                .should("have.attr", "href")
+                .and("include", "/lane-view?name=Lane07");
+            cy.get('[data-testid="exception-popover-health-link"]')
+                .should("have.attr", "href", "/health");
+        });
+
+        // Close popover with Escape, then test 1-click expand and persistence
+        cy.get("body").type("{esc}");
+        cy.get('[data-testid="collapsed-lane-expand-btn"]').click();
+        cy.get('[data-testid="lane-status-expanded-sentinel"]').should("be.visible");
+        cy.then(() => {
+            expect(getStoredDashboardWidgetVisibility().laneStatus).to.equal(true);
+        });
+
+        // Nominal strip renders muted green badge and hides all issue pills
+        cy.mount(wrapProviders(
+            <CollapsedLaneExceptionStrip
+                exceptionStrip={NOMINAL_EXCEPTION_STRIP}
+                laneCount={50}
+                onExpand={cy.stub()}
+            />,
+        ));
+        cy.get('[data-testid="exception-pill-nominal"]').should("be.visible").and("contain.text", "All subsystems nominal");
+        cy.get('[data-testid="exception-pill-cameras"]').should("not.exist");
+        cy.get('[data-testid="exception-pill-rpms"]').should("not.exist");
+        cy.get('[data-testid="exception-pill-tampers"]').should("not.exist");
+        cy.get('[data-testid="exception-pill-maintenance"]').should("not.exist");
+    });
+
+    it("renders SubsystemDiagnosticsConsole domain tabs, weather notice, correlated outages, DTC cards, acknowledge flow, matrix, mobile strip, and host card", () => {
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/subsystems/ind-gamma-diurnal-07/acknowledge", (req) => {
+            expect(req.body.action).to.equal("SNOOZE_7D");
+            expect(req.body.note).to.equal("Scheduled MCA alignment next Tuesday");
+            expect(req.body.createServiceAnnotation).to.equal(true);
+            expect(req.body.serviceCategory).to.equal("CALIBRATION");
+            req.reply({
+                statusCode: 200,
+                body: {
+                    indicator: {
+                        ...SAMPLE_DIAGNOSTICS.indicators[0],
+                        state: "SNOOZED",
+                        ack: {
+                            action: "SNOOZE_7D",
+                            byUser: "admin",
+                            at: "2026-12-03T02:10:00Z",
+                            until: "2026-12-10T02:10:00Z",
+                            note: req.body.note,
+                            baselineRate: 3.4,
+                            rearmCount: 0,
+                        },
+                    },
+                },
+            });
+        }).as("ackIndicator");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={SAMPLE_DIAGNOSTICS}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        cy.get('[data-testid="diagnostics-console"]').should("be.visible");
+        cy.get('[data-testid="diagnostics-weather-notice"]')
+            .should("be.visible")
+            .and("contain.text", "Pb-214")
+            .and("contain.text", "Secondary inspection");
+        cy.get('[data-testid="correlated-outage-card"]')
+            .should("be.visible")
+            .and("contain.text", "Lane01")
+            .and("contain.text", "Lane03");
+
+        // Verify evidence-first DTC card content and modular advisor chip
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("be.visible").within(() => {
+            cy.contains("Maintenance").should("be.visible");
+            cy.contains("RAPISCAN_RPM").should("be.visible");
+            cy.get('[data-testid="dtc-advisor-rapiscan-rpm"]').should("contain.text", "Rapiscan / TSA RPM Advisor");
+            cy.contains("Observed Telemetry").should("be.visible");
+            cy.contains("3.4x site median").should("be.visible");
+            cy.contains("Operator Impact").should("be.visible");
+            cy.contains("Possible Causes").should("be.visible");
+            cy.contains("Recommended Checks").should("be.visible");
+            cy.contains("MCA8000D").should("be.visible");
+            cy.contains("DET-RPM-RAP-CM01").should("be.visible");
+            cy.get('[data-testid="dtc-sparkline-Lane07"]').should("exist");
+            cy.get('[data-testid="dtc-acknowledge-btn"]').should("be.visible");
+        });
+
+        // Snoozed indicator hidden by default, shown when toggle enabled
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane02"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-include-dismissed-toggle"] input[type="checkbox"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane02"]').should("be.visible");
+        cy.get('[data-testid="diagnostics-include-dismissed-toggle"] input[type="checkbox"]').click();
+
+        // Domain tab filtering: HOST shows only host DTC and hides Lane07
+        cy.get('[data-testid="diagnostics-tab-HOST"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-HOST-STORAGE-THERMAL-OSCAR-Host"]').should("be.visible");
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("not.exist");
+        cy.get('[data-testid="host-hardware-health-card"]').should("be.visible").and("contain.text", "12%");
+
+        // Switch back to ALL and verify Fleet Matrix & Mobile Health Strip
+        cy.get('[data-testid="diagnostics-tab-ALL"]').click();
+        cy.get('[data-testid="fleet-health-matrix"]').should("be.visible").and("contain.text", "Lane07");
+        cy.get('[data-testid="mobile-health-strip"]').should("be.visible").within(() => {
+            cy.contains("RS350-Unit01").should("be.visible");
+            cy.contains("430 min").should("be.visible");
+            cy.contains("78s / 165s").should("be.visible");
+            cy.contains("+1.80% · 7.4%").should("be.visible");
+        });
+
+        // Acknowledge / Snooze + create service annotation workflow
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"] [data-testid="dtc-acknowledge-btn"]').click();
+        cy.get('[data-testid="dtc-acknowledge-dialog"]').should("be.visible").within(() => {
+            cy.get('[data-testid="dtc-ack-note-input"]').type("Scheduled MCA alignment next Tuesday");
+            cy.get('[data-testid="dtc-ack-create-annotation-checkbox"] input[type="checkbox"]').check();
+            cy.get('[data-testid="dtc-ack-submit-btn"]').click();
+        });
+        cy.wait("@ackIndicator");
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("not.exist");
+
+        // Nominal empty state when 0 indicators and 0 outages, and viewer RBAC hides admin/ack controls
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{
+                    ...SAMPLE_DIAGNOSTICS,
+                    activeWeatherNotice: null,
+                    correlatedOutageGroups: [],
+                    indicators: [],
+                    mobileUnits: [],
+                    hostSnapshot: {configured: false, available: false, stale: false},
+                }}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+            "dark",
+        ));
+        cy.get('[data-testid="diagnostics-nominal-empty"]').should("be.visible");
+        cy.get('[data-testid="diagnostics-open-fleet-export-btn"]').should("not.exist");
+        cy.get('[data-testid="host-hardware-health-card"]').should("not.exist");
+        cy.get('[data-testid="mobile-health-strip"]').should("not.exist");
+    });
+
+    it("renders LaneLongTermHealthSection with Peer Envelope Chart, g1..g4 toggle, Diurnal Heatmap, Barcode, and Service Annotations", () => {
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/lanes/*/trends?days=90", {
+            statusCode: 200,
+            body: {...SAMPLE_LANE_TRENDS, days: 90},
+        }).as("trends90d");
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/service-annotations", (req) => {
+            expect(req.body.scopeType).to.equal("LANE");
+            expect(req.body.category).to.equal("CALIBRATION");
+            expect(req.body.summary).to.equal("Replaced desiccant and re-aligned PMT HV");
+            req.reply({
+                statusCode: 200,
+                body: {
+                    annotationId: "ann-2",
+                    scopeType: "LANE",
+                    targetUid: req.body.targetUid,
+                    targetLabel: req.body.targetLabel,
+                    serviceTimeUtc: "2026-12-02T12:00:00Z",
+                    category: req.body.category,
+                    summary: req.body.summary,
+                    author: "admin",
+                    linkedIndicatorIds: [],
+                },
+            });
+        }).as("createAnnotation");
+
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-07"
+                laneLabel="Lane07"
+                initialTrends={SAMPLE_LANE_TRENDS}
+                canLogMaintenance
+            />,
+        ));
+
+        cy.get('[data-testid="lane-long-term-health-section"]').should("be.visible");
+        cy.get('[data-testid="lane-peer-envelope-chart"]').should("be.visible");
+        cy.get('[data-testid="lane-peer-envelope-ribbon"]').should("exist");
+        cy.get('[data-testid="service-annotation-marker"]').should("have.length", 1);
+
+        // Toggle per-channel g1..g4 traces
+        cy.get('[data-testid="lane-peer-channel-toggle"] input[type="checkbox"]').click();
+        cy.get('[data-testid="lane-peer-channel-g1"]').should("exist");
+        cy.get('[data-testid="lane-peer-channel-g4"]').should("exist");
+
+        // Verify diurnal clock heatmap & event burst barcode
+        cy.get('[data-testid="lane-diurnal-heatmap"]').should("be.visible");
+        cy.get('[data-testid="event-burst-barcode"]').should("be.visible");
+        cy.get('[data-testid="event-burst-tick"]').should("have.length", 3);
+
+        // Log a new maintenance action and verify marker count increases to 2
+        cy.get('[data-testid="log-service-annotation-btn"]').click();
+        cy.get('[data-testid="log-service-annotation-dialog"]').should("be.visible").within(() => {
+            cy.get('[data-testid="service-annotation-summary-input"]').type("Replaced desiccant and re-aligned PMT HV");
+            cy.get('[data-testid="service-annotation-submit-btn"]').click();
+        });
+        cy.wait("@createAnnotation");
+        cy.get('[data-testid="service-annotation-marker"]').should("have.length", 2);
+
+        // Switch range selector to 90d
+        cy.get('[data-testid="lane-trends-range-90d"]').click();
+        cy.wait("@trends90d");
+    });
+
+    it("verifies FleetReliabilityExportDialog privacy checklist, JSON preview, download, and violation gating", () => {
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/fleet-export/preview", {
+            statusCode: 200,
+            body: SAMPLE_EXPORT_PREVIEW,
+        }).as("exportPreview");
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/fleet-export/download", {
+            statusCode: 200,
+            headers: {
+                "Content-Type": "application/json",
+                "Content-Disposition": 'attachment; filename="oscar-fleet-reliability-90d.json"',
+            },
+            body: JSON.stringify(SAMPLE_EXPORT_PREVIEW.exportPayload),
+        }).as("exportDownload");
+
+        cy.mount(wrapProviders(
+            <FleetReliabilityExportDialog open onClose={cy.stub()}/>,
+        ));
+
+        cy.wait("@exportPreview");
+        cy.get('[data-testid="fleet-reliability-export-dialog"]').should("be.visible");
+        cy.get('[data-testid="fleet-export-privacy-checklist"]')
+            .should("be.visible")
+            .and("contain.text", "0 site names")
+            .and("contain.text", "0 IPs / hostnames")
+            .and("contain.text", "0 GPS coordinates")
+            .and("contain.text", "0 vehicle / media IDs")
+            .and("contain.text", "0 operator free text");
+
+        cy.get('[data-testid="fleet-export-preview-summary"]').click();
+        cy.get('[data-testid="fleet-export-preview-json"]')
+            .should("be.visible")
+            .and("contain.text", "OSCAR_VOLUNTARY_FLEET_RELIABILITY");
+
+        cy.get('[data-testid="fleet-export-download-btn"]').should("be.enabled").click();
+        cy.wait("@exportDownload");
+
+        // Violation blocks download button
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/fleet-export/preview", {
+            statusCode: 200,
+            body: {
+                ...SAMPLE_EXPORT_PREVIEW,
+                privacyChecklist: {
+                    passed: false,
+                    siteIdentityCount: 1,
+                    ipOrHostnameCount: 0,
+                    gpsCoordinateCount: 0,
+                    vehicleOrMediaCount: 0,
+                    operatorFreeTextCount: 0,
+                    violations: ["Detected restricted site hostname token"],
+                },
+            },
+        }).as("exportPreviewBlocked");
+
+        cy.mount(wrapProviders(
+            <FleetReliabilityExportDialog open onClose={cy.stub()}/>,
+        ));
+        cy.wait("@exportPreviewBlocked");
+        cy.get('[data-testid="fleet-export-privacy-checklist"]')
+            .should("contain.text", "Detected restricted site hostname token");
+        cy.get('[data-testid="fleet-export-download-btn"]').should("be.disabled");
+    });
+
+    it("supports SUBSYSTEM_HEALTH streaming reports, NationalStatsTable health chips, and custom dashboard widget registration", () => {
+        // 1. Streaming Report command encoding & JSON preview
+        expect(resolveEffectiveReportCommandType("SUBSYSTEM_HEALTH", "PDF")).to.equal("SUBSYSTEM_HEALTH");
+        expect(resolveEffectiveReportCommandType("SUBSYSTEM_HEALTH", "CSV")).to.equal("SUBSYSTEM_HEALTH_CSV");
+        expect(resolveEffectiveReportCommandType("SUBSYSTEM_HEALTH", "JSON")).to.equal("SUBSYSTEM_HEALTH_JSON");
+        expect(resolveEffectiveReportCommandType("SUBSYSTEM_HEALTH", "XLSX")).to.equal("SUBSYSTEM_HEALTH_XLSX");
+
+        const previewTable = parseJsonPreview(JSON.stringify({
+            reportType: "SUBSYSTEM_HEALTH",
+            indicators: [SAMPLE_DIAGNOSTICS.indicators[0]],
+        }));
+        expect(previewTable.headers).to.include("DTC Code");
+        expect(previewTable.rows[0][0]).to.equal("DIAG-GAMMA-DIURNAL");
+        expect(previewTable.rows[0][3]).to.equal("Lane07");
+
+        // Verify ReportTypeSelect exposes report-type-subsystem-health option
+        const onSelectReport = cy.stub().as("onSelectReport");
+        cy.mount(wrapProviders(<ReportTypeSelect report="" onSelect={onSelectReport}/>));
+        cy.get('[role="combobox"]').click();
+        cy.get('[data-testid="report-type-subsystem-health"]')
+            .should("be.visible")
+            .and("contain.text", "Subsystem Health & Maintenance History")
+            .click();
+        cy.get("@onSelectReport").should("have.been.calledWith", "SUBSYSTEM_HEALTH");
+
+        // 2. NationalStatsTable maintenance & offline subsystem chips
+        cy.mount(wrapProviders(
+            <NationalStatsTable
+                selectedTimeRangeCounts={[
+                    {
+                        id: 1,
+                        site: "Port Alpha",
+                        numOccupancies: 1200,
+                        numGammaAlarms: 5,
+                        numNeutronAlarms: 0,
+                        numGammaNeutronAlarms: 1,
+                        numFaults: 2,
+                        numGammaFaults: 2,
+                        numNeutronFaults: 0,
+                        numTampers: 0,
+                        activeMaintenanceCount: 3,
+                        criticalMaintenanceCount: 1,
+                        offlineSubsystemsCount: 2,
+                        topDtcCodes: ["DIAG-GAMMA-DIURNAL", "DIAG-CAM-OPTICS-OCR"],
+                    },
+                ]}
+            />,
+        ));
+        cy.get('[data-testid="national-maintenance-count"]').should("be.visible").and("contain.text", "3");
+        cy.get('[data-testid="national-offline-subsystems-count"]').should("be.visible").and("contain.text", "2");
+
+        // 3. Custom Dashboard opt-in widget registration & config validation
+        expect(KNOWN_WIDGET_TYPES).to.include("subsystem-maintenance");
+        expect(WIDGET_REGISTRY["subsystem-maintenance"]).to.exist;
+        const validated = validateExportedConfig({
+            kind: "oscar-viewer-pages",
+            schemaVersion: PAGE_CONFIG_SCHEMA_VERSION,
+            exportedAt: "2026-12-03T02:00:00Z",
+            pages: [
+                {
+                    id: "page-maint",
+                    title: "Maintenance Wallboard",
+                    widgets: [
+                        {
+                            id: "w-maint-1",
+                            type: "subsystem-maintenance",
+                            config: buildDefaultWidgetConfig("subsystem-maintenance"),
+                        },
+                    ],
+                    layouts: {
+                        lg: [{i: "w-maint-1", x: 0, y: 0, w: 6, h: 10}],
+                    },
+                },
+            ],
+        });
+        expect(validated.ok).to.equal(true);
+    });
+
+    it("renders Historical Backfill banner in RUNNING, PAUSED, and FAILED states with admin Pause/Resume/Retry actions", () => {
+        const backfillRunning: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2025-09",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 15,
+            monthsTotal: 36,
+            percentComplete: 42,
+            observationsScanned: 1_240_000,
+            rollupsWritten: 18_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:45:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+        const backfillPaused: BackfillStatus = {
+            ...backfillRunning,
+            state: "PAUSED",
+            updatedAt: "2026-12-03T01:46:00Z",
+        };
+        const backfillFailed: BackfillStatus = {
+            ...backfillRunning,
+            state: "FAILED",
+            monthsCompleted: 12,
+            percentComplete: 33,
+            lastError: "DuckDB read timeout on archive partition 2023-04",
+        };
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            if (req.body?.action === "pause") {
+                req.reply({statusCode: 200, body: backfillPaused});
+                return;
+            }
+            if (req.body?.action === "resume") {
+                req.reply({statusCode: 200, body: backfillRunning});
+                return;
+            }
+            req.reply({statusCode: 400, body: {error: "Unexpected action"}});
+        }).as("backfillControl");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillRunning}}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Indexing historical archive (newest-first)").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "42%");
+            cy.get('[data-testid="subsystem-health-backfill-months"]').should("contain.text", "15 / 36 months");
+            cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "Current month: 2025-09");
+            cy.get('progress[data-testid="subsystem-health-backfill-progress"]')
+                .should("have.attr", "max", "100")
+                .and("have.attr", "value", "42");
+            cy.contains("Recent 90-day diagnostics appear first").should("be.visible");
+            cy.contains("without impacting live lane monitoring").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("be.visible")
+                .and("contain.text", "Pause")
+                .click();
+        });
+
+        cy.wait("@backfillControl").its("request.body").should("deep.equal", {action: "pause"});
+
+        // Now PAUSED: current month hidden, Resume button visible
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Historical archive indexing paused").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("not.exist");
+            cy.get('[data-testid="subsystem-health-backfill-months"]').should("contain.text", "15 / 36 months");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("contain.text", "Resume")
+                .click();
+        });
+
+        cy.wait("@backfillControl").its("request.body").should("deep.equal", {action: "resume"});
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("contain.text", "Indexing historical archive (newest-first)");
+
+        // FAILED state in dark mode with lastError, failed retry error feedback, and successful retry
+        let retryAttempt = 0;
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            expect(req.body).to.deep.equal({action: "resume"});
+            retryAttempt += 1;
+            if (retryAttempt === 1) {
+                req.reply({statusCode: 500, body: {error: "Backfill worker busy"}});
+                return;
+            }
+            req.reply({statusCode: 200, body: backfillRunning});
+        }).as("backfillRetry");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillFailed}}
+                isAdmin
+                canAcknowledge
+            />,
+            "dark",
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Historical archive indexing encountered an error").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-error"]')
+                .should("contain.text", "DuckDB read timeout on archive partition 2023-04");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("contain.text", "Retry")
+                .click();
+        });
+
+        cy.wait("@backfillRetry");
+        cy.get('[data-testid="subsystem-health-backfill-action-error"]')
+            .should("be.visible")
+            .and("contain.text", "Backfill worker busy");
+
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').click();
+        cy.wait("@backfillRetry");
+        cy.get('[data-testid="subsystem-health-backfill-action-error"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("contain.text", "Indexing historical archive (newest-first)");
+    });
+
+    it("renders quiet COMPLETED backfill footer and requires confirmation before admin rebuild", () => {
+        const backfillCompleted: BackfillStatus = {
+            state: "COMPLETED",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: null,
+            oldestArchiveMonth: "2021-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 72,
+            monthsTotal: 72,
+            percentComplete: 100,
+            observationsScanned: 18_500_000,
+            rollupsWritten: 410_000,
+            startedAt: "2026-12-01T00:00:00Z",
+            updatedAt: "2026-12-02T12:00:00Z",
+            completedAt: "2026-12-02T12:00:00Z",
+            lastError: null,
+        };
+        const backfillRebuilding: BackfillStatus = {
+            ...backfillCompleted,
+            state: "RUNNING",
+            currentMonth: "2026-12",
+            monthsCompleted: 0,
+            percentComplete: 0,
+            completedAt: null,
+        };
+
+        let rebuildCalls = 0;
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            rebuildCalls += 1;
+            expect(req.body).to.deep.equal({action: "rebuild"});
+            req.reply({statusCode: 200, body: backfillRebuilding});
+        }).as("rebuildBackfill");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillCompleted}}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("be.visible").within(() => {
+            cy.contains("2021-01 – 2026-12").should("be.visible");
+            cy.contains("72 months").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]')
+                .should("be.visible")
+                .and("contain.text", "Rebuild Historical Rollups")
+                .click();
+        });
+
+        // Native modal <dialog> opens without redundant ARIA role/aria-modal; cancelling does not call POST
+        cy.get('dialog[data-testid="subsystem-health-backfill-rebuild-dialog"]').should(($dlg) => {
+            expect($dlg).to.be.visible;
+            expect($dlg.attr("role")).to.equal(undefined);
+            expect($dlg.attr("aria-modal")).to.equal(undefined);
+            expect(($dlg[0] as HTMLDialogElement).open).to.equal(true);
+        });
+
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-cancel-btn"]').click();
+        cy.get('dialog[data-testid="subsystem-health-backfill-rebuild-dialog"]').should("have.prop", "open", false);
+        cy.then(() => {
+            expect(rebuildCalls).to.equal(0);
+        });
+
+        // Re-open and confirm rebuild
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]').click();
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-confirm-btn"]').click();
+        cy.wait("@rebuildBackfill");
+        cy.then(() => {
+            expect(rebuildCalls).to.equal(1);
+        });
+
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Current month: 2026-12");
+    });
+
+    it("hides backfill admin buttons for non-admins and handles undefined, IDLE, DISABLED, and 0-month COMPLETED gracefully", () => {
+        const runningStatus: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: false,
+            currentMonth: "2025-11",
+            oldestArchiveMonth: "2025-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 10,
+            monthsTotal: 24,
+            percentComplete: 41.7,
+            observationsScanned: 500_000,
+            rollupsWritten: 8_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:15:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+
+        // Non-admin sees progress banner without toggle button
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: runningStatus}}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Indexing historical archive")
+            .and("not.contain.text", "newest-first");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        // Non-admin in PAUSED & FAILED also sees no toggle button
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: {...runningStatus, state: "PAUSED"}}}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: {...runningStatus, state: "FAILED", lastError: "IO error"}}}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        // Non-admin in COMPLETED sees quiet metadata line without rebuild button or dialog
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{
+                    ...SAMPLE_DIAGNOSTICS,
+                    backfill: {
+                        ...runningStatus,
+                        state: "COMPLETED",
+                        monthsCompleted: 24,
+                        monthsTotal: 24,
+                        percentComplete: 100,
+                    },
+                }}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-complete"]')
+            .should("be.visible")
+            .and("contain.text", "2025-01 – 2026-12")
+            .and("contain.text", "24 months");
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-dialog"]').should("not.exist");
+
+        // Backward compatibility: backfill undefined, null, IDLE, DISABLED, and COMPLETED with monthsTotal === 0
+        const quietPayloads: Array<BackfillStatus | null | undefined> = [
+            undefined,
+            null,
+            {...runningStatus, state: "IDLE", monthsCompleted: 0, monthsTotal: 0, percentComplete: 0},
+            {...runningStatus, state: "DISABLED", enabled: false, monthsCompleted: 0, monthsTotal: 0, percentComplete: 0},
+            {...runningStatus, state: "COMPLETED", monthsCompleted: 0, monthsTotal: 0, percentComplete: 100},
+        ];
+
+        quietPayloads.forEach((backfill) => {
+            cy.mount(wrapProviders(
+                <SubsystemDiagnosticsConsole
+                    initialData={{...SAMPLE_DIAGNOSTICS, backfill}}
+                    isAdmin
+                />,
+            ));
+            cy.get('[data-testid="diagnostics-console"]').should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+            cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        });
+    });
+
+    it("softly auto-refreshes while backfill is RUNNING and stops once COMPLETED", () => {
+        const runningStep1: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2025-09",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 15,
+            monthsTotal: 36,
+            percentComplete: 42,
+            observationsScanned: 1_000_000,
+            rollupsWritten: 12_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:10:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+        const runningStep2: BackfillStatus = {
+            ...runningStep1,
+            currentMonth: "2024-09",
+            monthsCompleted: 27,
+            percentComplete: 75,
+            updatedAt: "2026-12-03T01:11:00Z",
+        };
+        const completedStep3: BackfillStatus = {
+            ...runningStep1,
+            state: "COMPLETED",
+            currentMonth: null,
+            monthsCompleted: 36,
+            percentComplete: 100,
+            completedAt: "2026-12-03T01:12:00Z",
+        };
+
+        let getCount = 0;
+        cy.intercept({method: "GET", pathname: "/sensorhub/oscar/diagnostics/subsystems"}, (req) => {
+            getCount += 1;
+            const backfill = getCount === 1
+                ? runningStep1
+                : getCount === 2
+                    ? runningStep2
+                    : completedStep3;
+            req.reply({
+                statusCode: 200,
+                body: {...SAMPLE_DIAGNOSTICS, backfill},
+            });
+        }).as("diagSoftPoll");
+
+        cy.clock(Date.now(), ["setInterval", "clearInterval"]);
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole enabled isAdmin/>,
+        ));
+
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "42%");
+        cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "2025-09");
+
+        // Advance 7s soft backfill interval -> progresses to 75%
+        cy.tick(7_000);
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "75%");
+        cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "2024-09");
+
+        // Advance another 7s -> transitions to COMPLETED and announces politely
+        cy.tick(7_000);
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-complete"]')
+            .should("be.visible")
+            .and("contain.text", "2024-01 – 2026-12")
+            .and("contain.text", "36 months");
+        cy.get('[data-testid="subsystem-health-backfill-live-status"]')
+            .should("contain.text", "Historical archive indexing completed (36 months).");
+
+        // Advance 21s more (3 backfill intervals, still well under the 60s normal poll): no extra GETs fired
+        cy.tick(21_000);
+        cy.then(() => {
+            expect(getCount).to.equal(3);
+        });
+    });
+
+    it("falls back across diagnostics bases in controlDiagnosticsBackfill on 404", () => {
+        const startedStatus: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2026-12",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 0,
+            monthsTotal: 36,
+            percentComplete: 0,
+            observationsScanned: 0,
+            rollupsWritten: 0,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:00:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+
+        const postedUrls: string[] = [];
+        const postedBodies: string[] = [];
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL, init?: RequestInit) => {
+            const url = String(input);
+            postedUrls.push(url);
+            postedBodies.push(String(init?.body ?? ""));
+            if (url === "/sensorhub/oscar/diagnostics/backfill") {
+                return new Response("", {status: 404});
+            }
+            return new Response(JSON.stringify(startedStatus), {
+                status: 200,
+                headers: {"Content-Type": "application/json"},
+            });
+        });
+
+        cy.then(async () => {
+            const result = await controlDiagnosticsBackfill("start");
+            expect(result.state).to.equal("RUNNING");
+            expect(postedUrls).to.deep.equal([
+                "/sensorhub/oscar/diagnostics/backfill",
+                "/oscar/diagnostics/backfill",
+            ]);
+            expect(postedBodies).to.deep.equal([
+                JSON.stringify({action: "start"}),
+                JSON.stringify({action: "start"}),
+            ]);
+        });
+    });
+
+    it("renders quiet ruleId@ruleVersion tags on indicator cards and lazily loads Assessment Rules & Advisors panel", () => {
+        const sampleRulesResponse: AssessmentRulesResponse = {
+            generatedAt: "2026-12-03T12:00:00Z",
+            rules: [
+                {
+                    ruleId: "gamma-diurnal-drift",
+                    version: "1.2.0",
+                    displayName: "Gamma Diurnal Thermal Drift",
+                    description: "Detects recurring afternoon gamma baseline excursions relative to site peers.",
+                    targetDtc: "DIAG-GAMMA-DIURNAL",
+                    priority: 10,
+                    builtIn: true,
+                    enabled: true,
+                    supportedFamilies: ["RAPISCAN_RPM"],
+                    parameters: [
+                        {
+                            name: "amplitudeThresholdPct",
+                            type: "DOUBLE",
+                            defaultValue: 25,
+                            effectiveValue: 30,
+                            minValue: 10,
+                            maxValue: 80,
+                            unit: "%",
+                            description: "Minimum diurnal swing percentage before maintenance advisory.",
+                        },
+                        {
+                            name: "minPersistenceDays",
+                            type: "INT",
+                            defaultValue: 4,
+                            effectiveValue: 4,
+                            minValue: 2,
+                            maxValue: 14,
+                            unit: "d",
+                            description: "Days out of trailing 7-day window required to fire.",
+                        },
+                    ],
+                },
+                {
+                    ruleId: "site-custom-neutron-surge",
+                    version: "0.4.1",
+                    displayName: "Port Custom Neutron Surge Rule",
+                    description: "External SPI plugin monitoring site-specific He-3 baseline spikes.",
+                    targetDtc: "DIAG-NEUTRON-SPIKE",
+                    priority: 50,
+                    builtIn: false,
+                    enabled: false,
+                    supportedFamilies: ["RAPISCAN_RPM", "TSA_RPM"],
+                    parameters: [
+                        {
+                            name: "suppressDuringRain",
+                            type: "BOOLEAN",
+                            defaultValue: true,
+                            effectiveValue: false,
+                            minValue: null,
+                            maxValue: null,
+                            unit: null,
+                            description: "Suppress alerts during rainfall washout notices.",
+                        },
+                    ],
+                },
+            ],
+        };
+
+        let rulesFetchCount = 0;
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/rules", (req) => {
+            rulesFetchCount += 1;
+            req.reply({statusCode: 200, body: sampleRulesResponse});
+        }).as("fetchRules");
+
+        const dataWithRuleMetadata: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            indicators: [
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[0],
+                    ruleId: "gamma-diurnal-drift",
+                    ruleVersion: "1.2.0",
+                },
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[1],
+                    ruleId: "host-nvme-wear",
+                    ruleVersion: null,
+                },
+                SAMPLE_DIAGNOSTICS.indicators[2],
+            ],
+        };
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={dataWithRuleMetadata}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+        ));
+
+        // Indicator with ruleId + ruleVersion shows quiet ruleId@ruleVersion tag
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"] [data-testid="dtc-rule-tag"]')
+            .should("be.visible")
+            .and("contain.text", "gamma-diurnal-drift@1.2.0")
+            .and("have.attr", "aria-label", "Assessment rule: gamma-diurnal-drift@1.2.0");
+
+        // Indicator with ruleId only shows ruleId without trailing "@"
+        cy.get('[data-testid="dtc-card-DIAG-HOST-STORAGE-THERMAL-OSCAR-Host"] [data-testid="dtc-rule-tag"]')
+            .should("be.visible")
+            .and("contain.text", "host-nvme-wear")
+            .and("not.contain.text", "@");
+
+        // Legacy indicator without ruleId renders no rule tag
+        cy.get('[data-testid="diagnostics-include-dismissed-toggle"] input[type="checkbox"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane02"] [data-testid="dtc-rule-tag"]')
+            .should("not.exist");
+
+        // Assessment Rules & Advisors panel starts collapsed and makes ZERO /rules calls until expanded
+        cy.get('details[data-testid="subsystem-health-rules-panel"]')
+            .should("be.visible")
+            .and("have.prop", "open", false);
+        cy.then(() => {
+            expect(rulesFetchCount).to.equal(0);
+        });
+
+        // Expand panel -> lazily fetches /sensorhub/oscar/diagnostics/rules
+        cy.get('[data-testid="subsystem-health-rules-summary"]')
+            .should("contain.text", "Assessment Rules & Advisors")
+            .click();
+
+        cy.wait("@fetchRules");
+        cy.get('details[data-testid="subsystem-health-rules-panel"]').should("have.prop", "open", true);
+        cy.get('[data-testid="subsystem-health-rules-summary"]').should("contain.text", "(2 rules)");
+        cy.get('[data-testid="subsystem-health-advisors-list"]')
+            .should("be.visible")
+            .and("contain.text", "Rapiscan / TSA RPM Advisor");
+
+        // Verify Built-In vs Plugin badges, Enabled vs Disabled status, and effective parameters
+        cy.get('[data-testid="subsystem-health-rules-table"]').should("be.visible");
+
+        cy.get('[data-testid="assessment-rule-row-gamma-diurnal-drift"]').within(() => {
+            cy.contains("Gamma Diurnal Thermal Drift").should("be.visible");
+            cy.contains("gamma-diurnal-drift@1.2.0").should("be.visible");
+            cy.get('[data-testid="rule-source-builtin"]').should("contain.text", "Built-In");
+            cy.get('[data-testid="rule-status-enabled"]').should("contain.text", "Enabled");
+            cy.contains("DIAG-GAMMA-DIURNAL").should("be.visible");
+            cy.get('[data-testid="rule-param-gamma-diurnal-drift-amplitudeThresholdPct"]')
+                .should("contain.text", "amplitudeThresholdPct:")
+                .and("contain.text", "30%")
+                .and("contain.text", "(default 25%)");
+            cy.get('[data-testid="rule-param-gamma-diurnal-drift-minPersistenceDays"]')
+                .should("contain.text", "4 d")
+                .and("not.contain.text", "default");
+        });
+
+        cy.get('[data-testid="assessment-rule-row-site-custom-neutron-surge"]').within(() => {
+            cy.contains("Port Custom Neutron Surge Rule").should("be.visible");
+            cy.contains("site-custom-neutron-surge@0.4.1").should("be.visible");
+            cy.get('[data-testid="rule-source-plugin"]').should("contain.text", "Plugin");
+            cy.get('[data-testid="rule-status-disabled"]').should("contain.text", "Disabled");
+            cy.get('[data-testid="rule-param-site-custom-neutron-surge-suppressDuringRain"]')
+                .should("contain.text", "false")
+                .and("contain.text", "(default true)");
+        });
+    });
+
+    it("degrades gracefully on 404 for /diagnostics/rules panel and falls back across diagnostics bases in fetchAssessmentRules", () => {
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/rules", {statusCode: 404}).as("rulesPrimary404");
+        cy.intercept("GET", "/oscar/diagnostics/rules", {statusCode: 404}).as("rulesFallback404");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={SAMPLE_DIAGNOSTICS}
+                isAdmin={false}
+            />,
+            "dark",
+        ));
+
+        cy.get('[data-testid="subsystem-health-rules-summary"]').click();
+        cy.wait("@rulesPrimary404");
+        cy.wait("@rulesFallback404");
+
+        cy.get('[data-testid="subsystem-health-rules-unavailable"]')
+            .should("be.visible")
+            .and("contain.text", "not available on this server version");
+        cy.get('[data-testid="subsystem-health-rules-table"]').should("not.exist");
+        // Registered advisors from /subsystems still display cleanly even when /rules is 404
+        cy.get('[data-testid="subsystem-health-advisors-list"]')
+            .should("be.visible")
+            .and("contain.text", "Rapiscan / TSA RPM Advisor");
+    });
+
+    it("falls back to /oscar/diagnostics/rules on 404 and returns null when both bases 404 in fetchAssessmentRules", () => {
+        const requestedUrls: string[] = [];
+        let mode: "fallback" | "all404" = "fallback";
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            requestedUrls.push(url);
+            if (mode === "fallback" && url === "/oscar/diagnostics/rules") {
+                return new Response(JSON.stringify({
+                    generatedAt: "2026-12-03T12:00:00Z",
+                    rules: [],
+                }), {
+                    status: 200,
+                    headers: {"Content-Type": "application/json"},
+                });
+            }
+            return new Response("", {status: 404});
+        });
+
+        cy.then(async () => {
+            const fallbackResult = await fetchAssessmentRules();
+            expect(fallbackResult).to.not.equal(null);
+            expect(fallbackResult?.rules).to.deep.equal([]);
+            expect(requestedUrls).to.deep.equal([
+                "/sensorhub/oscar/diagnostics/rules",
+                "/oscar/diagnostics/rules",
+            ]);
+
+            mode = "all404";
+            expect(await fetchAssessmentRules()).to.equal(null);
+        });
+    });
+
+    it("omits lane-view drilldown links on HOST indicators and suppresses unknown mobile firmware labels", () => {
+        const hostAndMobileData: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            indicators: [
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[0],
+                    indicatorId: "ind-host-ups",
+                    dtcCode: "DIAG-UPS-POWER-QUALITY",
+                    domain: "HOST",
+                    severity: "CRITICAL",
+                    targetUid: "urn:oscar:host:ups",
+                    targetLabel: "Host UPS Power Protection",
+                    drilldownLinks: {laneView: null, eventLog: null},
+                },
+            ],
+            mobileUnits: [
+                {
+                    deviceUid: "urn:osh:sensor:rs350:mobile-backpack-01",
+                    label: "RS350-01",
+                    deviceModel: "RS-350",
+                    firmwareVersion: "unknown",
+                    status: "MAINTENANCE",
+                    estimatedFullRuntimeMin: 335,
+                },
+                {
+                    deviceUid: "urn:osh:sensor:kromek:d5-walker-01",
+                    label: "D5-01",
+                    deviceModel: "Kromek D5",
+                    firmwareVersion: "v2.4.1",
+                    status: "OK",
+                    estimatedFullRuntimeMin: 520,
+                },
+            ],
+        };
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={hostAndMobileData}
+                isAdmin={false}
+            />,
+            "light",
+        ));
+
+        cy.get('[data-testid="dtc-card-DIAG-UPS-POWER-QUALITY-Host-UPS-Power-Protection"]')
+            .should("be.visible")
+            .and("not.contain.text", "Inspect Lane Trends");
+
+        cy.get('[data-testid="mobile-health-card-RS350-01"]')
+            .should("be.visible")
+            .and("contain.text", "RS-350")
+            .and("not.contain.text", "vunknown");
+
+        cy.get('[data-testid="mobile-health-card-D5-01"]')
+            .should("be.visible")
+            .and("contain.text", "Kromek D5 · v2.4.1")
+            .and("not.contain.text", "vv2.4.1");
+    });
+});
