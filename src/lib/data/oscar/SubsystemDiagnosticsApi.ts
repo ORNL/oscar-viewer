@@ -147,6 +147,8 @@ export interface DiagnosticIndicator {
     targetLabel: string;
     equipmentFamily?: string | null;
     advisorId?: string | null;
+    ruleId?: string | null;
+    ruleVersion?: string | null;
     state: DiagnosticIndicatorState;
     firstSeenAt: string;
     lastSeenAt: string;
@@ -182,6 +184,35 @@ export interface DiagnosticAdvisorMetadata {
     advisorId: string;
     displayName: string;
     supportedFamilies: string[];
+}
+
+export interface RuleParameterInfo {
+    name: string;
+    type: "DOUBLE" | "INT" | "BOOLEAN" | string;
+    defaultValue: number | boolean | string;
+    effectiveValue: number | boolean | string;
+    minValue?: number | null;
+    maxValue?: number | null;
+    unit?: string | null;
+    description: string;
+}
+
+export interface AssessmentRuleSummary {
+    ruleId: string;
+    version: string;
+    displayName: string;
+    description: string;
+    targetDtc: string;
+    priority: number;
+    builtIn: boolean;
+    enabled: boolean;
+    supportedFamilies: string[];
+    parameters: RuleParameterInfo[];
+}
+
+export interface AssessmentRulesResponse {
+    generatedAt: string;
+    rules: AssessmentRuleSummary[];
 }
 
 export interface ActiveWeatherNoticeObject {
@@ -802,4 +833,34 @@ export async function controlDiagnosticsBackfill(
         throw new Error("Invalid backfill status response");
     }
     throw new Error(lastError);
+}
+
+export async function fetchAssessmentRules(options?: {
+    signal?: AbortSignal;
+    priority?: "low" | "high" | "auto";
+}): Promise<AssessmentRulesResponse | null> {
+    try {
+        for (const base of DIAGNOSTICS_BASES) {
+            const url = `${base}/rules`;
+            const headers: Record<string, string> = {Accept: "application/json"};
+            const res = await fetch(url, buildGetInit(url, headers, {
+                signal: options?.signal,
+                priority: options?.priority ?? "low",
+            }));
+            if (res.status === 404) {
+                continue;
+            }
+            if (!res.ok) {
+                return null;
+            }
+            const data = await res.json();
+            if (data && typeof data === "object" && Array.isArray(data.rules)) {
+                return data as AssessmentRulesResponse;
+            }
+            return null;
+        }
+        return null;
+    } catch {
+        return null;
+    }
 }

@@ -28,6 +28,7 @@ import {
     Tab,
     Tabs,
     TextField,
+    Tooltip,
     Typography,
     useTheme,
 } from "@mui/material";
@@ -69,6 +70,7 @@ import MobileHealthStrip from "./MobileHealthStrip";
 import HostHardwareHealthCard from "./HostHardwareHealthCard";
 import FleetReliabilityExportDialog from "./FleetReliabilityExportDialog";
 import HistoricalBackfillBanner, {HistoricalBackfillFooter} from "./HistoricalBackfillBanner";
+import AssessmentRulesPanel from "./AssessmentRulesPanel";
 
 export interface SubsystemDiagnosticsConsoleProps {
     /** Optional preloaded diagnostics snapshot (bypasses initial network fetch when supplied). */
@@ -765,6 +767,11 @@ export default function SubsystemDiagnosticsConsole({
                                     : null;
                                 const laneHref = buildDrilldownHref(ind.drilldownLinks?.laneView, ind.targetLabel);
                                 const eventLogHref = buildDrilldownHref(ind.drilldownLinks?.eventLog);
+                                const trimmedRuleId = ind.ruleId?.trim() || "";
+                                const trimmedRuleVersion = ind.ruleVersion?.trim() || "";
+                                const ruleTagText = trimmedRuleId
+                                    ? (trimmedRuleVersion ? `${trimmedRuleId}@${trimmedRuleVersion}` : trimmedRuleId)
+                                    : null;
 
                                 return (
                                     <Paper
@@ -833,14 +840,37 @@ export default function SubsystemDiagnosticsConsole({
                                                         )}
                                                     </Stack>
 
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {t("diagIndicatorMetaLine", {
-                                                            count: ind.occurrenceCount,
-                                                            days: ind.windowDays,
-                                                            first: formatTimestamp(ind.firstSeenAt, intlLocale),
-                                                            last: formatTimestamp(ind.lastSeenAt, intlLocale),
-                                                        })}
-                                                    </Typography>
+                                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            {t("diagIndicatorMetaLine", {
+                                                                count: ind.occurrenceCount,
+                                                                days: ind.windowDays,
+                                                                first: formatTimestamp(ind.firstSeenAt, intlLocale),
+                                                                last: formatTimestamp(ind.lastSeenAt, intlLocale),
+                                                            })}
+                                                        </Typography>
+                                                        {ruleTagText && (
+                                                            <Tooltip
+                                                                title={t("diagRuleTagTooltip", {rule: ruleTagText})}
+                                                                arrow
+                                                            >
+                                                                <Chip
+                                                                    size="small"
+                                                                    variant="outlined"
+                                                                    label={ruleTagText}
+                                                                    data-testid="dtc-rule-tag"
+                                                                    sx={{
+                                                                        height: 20,
+                                                                        fontSize: "0.68rem",
+                                                                        fontFamily: "monospace",
+                                                                        color: "text.secondary",
+                                                                        borderColor: "divider",
+                                                                        "& .MuiChip-label": {px: 0.75},
+                                                                    }}
+                                                                />
+                                                            </Tooltip>
+                                                        )}
+                                                    </Stack>
                                                 </Stack>
 
                                                 {ind.sparkline && (
@@ -1030,6 +1060,11 @@ export default function SubsystemDiagnosticsConsole({
                     {/* Host Hardware Health Card */}
                     {showHostCard && (
                         <HostHardwareHealthCard snapshot={data.hostSnapshot}/>
+                    )}
+
+                    {/* Collapsible read-only Assessment Rules & Advisors introspection panel */}
+                    {!compact && (
+                        <AssessmentRulesPanel advisors={data.advisors ?? []}/>
                     )}
 
                     {/* Quiet historical rollup archive completion footer (COMPLETED & monthsTotal > 0) */}

@@ -29,9 +29,11 @@ import {
 } from "../../src/lib/layout/PageConfigTypes";
 import {validateExportedConfig} from "../../src/lib/layout/ConfigValidation";
 import {
+    type AssessmentRulesResponse,
     type BackfillStatus,
     controlDiagnosticsBackfill,
     type ExceptionStripSummary,
+    fetchAssessmentRules,
     fetchHostHealthTrendsSafe,
     fetchLaneHealthTrendsSafe,
     fetchMobileHealthTrendsSafe,
@@ -1252,6 +1254,224 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
                 JSON.stringify({action: "start"}),
                 JSON.stringify({action: "start"}),
             ]);
+        });
+    });
+
+    it("renders quiet ruleId@ruleVersion tags on indicator cards and lazily loads Assessment Rules & Advisors panel", () => {
+        const sampleRulesResponse: AssessmentRulesResponse = {
+            generatedAt: "2026-12-03T12:00:00Z",
+            rules: [
+                {
+                    ruleId: "gamma-diurnal-drift",
+                    version: "1.2.0",
+                    displayName: "Gamma Diurnal Thermal Drift",
+                    description: "Detects recurring afternoon gamma baseline excursions relative to site peers.",
+                    targetDtc: "DIAG-GAMMA-DIURNAL",
+                    priority: 10,
+                    builtIn: true,
+                    enabled: true,
+                    supportedFamilies: ["RAPISCAN_RPM"],
+                    parameters: [
+                        {
+                            name: "amplitudeThresholdPct",
+                            type: "DOUBLE",
+                            defaultValue: 25,
+                            effectiveValue: 30,
+                            minValue: 10,
+                            maxValue: 80,
+                            unit: "%",
+                            description: "Minimum diurnal swing percentage before maintenance advisory.",
+                        },
+                        {
+                            name: "minPersistenceDays",
+                            type: "INT",
+                            defaultValue: 4,
+                            effectiveValue: 4,
+                            minValue: 2,
+                            maxValue: 14,
+                            unit: "d",
+                            description: "Days out of trailing 7-day window required to fire.",
+                        },
+                    ],
+                },
+                {
+                    ruleId: "site-custom-neutron-surge",
+                    version: "0.4.1",
+                    displayName: "Port Custom Neutron Surge Rule",
+                    description: "External SPI plugin monitoring site-specific He-3 baseline spikes.",
+                    targetDtc: "DIAG-NEUTRON-SPIKE",
+                    priority: 50,
+                    builtIn: false,
+                    enabled: false,
+                    supportedFamilies: ["RAPISCAN_RPM", "TSA_RPM"],
+                    parameters: [
+                        {
+                            name: "suppressDuringRain",
+                            type: "BOOLEAN",
+                            defaultValue: true,
+                            effectiveValue: false,
+                            minValue: null,
+                            maxValue: null,
+                            unit: null,
+                            description: "Suppress alerts during rainfall washout notices.",
+                        },
+                    ],
+                },
+            ],
+        };
+
+        let rulesFetchCount = 0;
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/rules", (req) => {
+            rulesFetchCount += 1;
+            req.reply({statusCode: 200, body: sampleRulesResponse});
+        }).as("fetchRules");
+
+        const dataWithRuleMetadata: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            indicators: [
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[0],
+                    ruleId: "gamma-diurnal-drift",
+                    ruleVersion: "1.2.0",
+                },
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[1],
+                    ruleId: "host-nvme-wear",
+                    ruleVersion: null,
+                },
+                SAMPLE_DIAGNOSTICS.indicators[2],
+            ],
+        };
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={dataWithRuleMetadata}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+        ));
+
+        // Indicator with ruleId + ruleVersion shows quiet ruleId@ruleVersion tag
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"] [data-testid="dtc-rule-tag"]')
+            .should("be.visible")
+            .and("contain.text", "gamma-diurnal-drift@1.2.0")
+            .and("have.attr", "aria-label", "Assessment rule: gamma-diurnal-drift@1.2.0");
+
+        // Indicator with ruleId only shows ruleId without trailing "@"
+        cy.get('[data-testid="dtc-card-DIAG-HOST-STORAGE-THERMAL-OSCAR-Host"] [data-testid="dtc-rule-tag"]')
+            .should("be.visible")
+            .and("contain.text", "host-nvme-wear")
+            .and("not.contain.text", "@");
+
+        // Legacy indicator without ruleId renders no rule tag
+        cy.get('[data-testid="diagnostics-include-dismissed-toggle"] input[type="checkbox"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane02"] [data-testid="dtc-rule-tag"]')
+            .should("not.exist");
+
+        // Assessment Rules & Advisors panel starts collapsed and makes ZERO /rules calls until expanded
+        cy.get('details[data-testid="subsystem-health-rules-panel"]')
+            .should("be.visible")
+            .and("have.prop", "open", false);
+        cy.then(() => {
+            expect(rulesFetchCount).to.equal(0);
+        });
+
+        // Expand panel -> lazily fetches /sensorhub/oscar/diagnostics/rules
+        cy.get('[data-testid="subsystem-health-rules-summary"]')
+            .should("contain.text", "Assessment Rules & Advisors")
+            .click();
+
+        cy.wait("@fetchRules");
+        cy.get('details[data-testid="subsystem-health-rules-panel"]').should("have.prop", "open", true);
+        cy.get('[data-testid="subsystem-health-rules-summary"]').should("contain.text", "(2 rules)");
+        cy.get('[data-testid="subsystem-health-advisors-list"]')
+            .should("be.visible")
+            .and("contain.text", "Rapiscan / TSA RPM Advisor");
+
+        // Verify Built-In vs Plugin badges, Enabled vs Disabled status, and effective parameters
+        cy.get('[data-testid="subsystem-health-rules-table"]').should("be.visible");
+
+        cy.get('[data-testid="assessment-rule-row-gamma-diurnal-drift"]').within(() => {
+            cy.contains("Gamma Diurnal Thermal Drift").should("be.visible");
+            cy.contains("gamma-diurnal-drift@1.2.0").should("be.visible");
+            cy.get('[data-testid="rule-source-builtin"]').should("contain.text", "Built-In");
+            cy.get('[data-testid="rule-status-enabled"]').should("contain.text", "Enabled");
+            cy.contains("DIAG-GAMMA-DIURNAL").should("be.visible");
+            cy.get('[data-testid="rule-param-gamma-diurnal-drift-amplitudeThresholdPct"]')
+                .should("contain.text", "amplitudeThresholdPct:")
+                .and("contain.text", "30%")
+                .and("contain.text", "(default 25%)");
+            cy.get('[data-testid="rule-param-gamma-diurnal-drift-minPersistenceDays"]')
+                .should("contain.text", "4 d")
+                .and("not.contain.text", "default");
+        });
+
+        cy.get('[data-testid="assessment-rule-row-site-custom-neutron-surge"]').within(() => {
+            cy.contains("Port Custom Neutron Surge Rule").should("be.visible");
+            cy.contains("site-custom-neutron-surge@0.4.1").should("be.visible");
+            cy.get('[data-testid="rule-source-plugin"]').should("contain.text", "Plugin");
+            cy.get('[data-testid="rule-status-disabled"]').should("contain.text", "Disabled");
+            cy.get('[data-testid="rule-param-site-custom-neutron-surge-suppressDuringRain"]')
+                .should("contain.text", "false")
+                .and("contain.text", "(default true)");
+        });
+    });
+
+    it("degrades gracefully on 404 for /diagnostics/rules panel and falls back across diagnostics bases in fetchAssessmentRules", () => {
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/rules", {statusCode: 404}).as("rulesPrimary404");
+        cy.intercept("GET", "/oscar/diagnostics/rules", {statusCode: 404}).as("rulesFallback404");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={SAMPLE_DIAGNOSTICS}
+                isAdmin={false}
+            />,
+            "dark",
+        ));
+
+        cy.get('[data-testid="subsystem-health-rules-summary"]').click();
+        cy.wait("@rulesPrimary404");
+        cy.wait("@rulesFallback404");
+
+        cy.get('[data-testid="subsystem-health-rules-unavailable"]')
+            .should("be.visible")
+            .and("contain.text", "not available on this server version");
+        cy.get('[data-testid="subsystem-health-rules-table"]').should("not.exist");
+        // Registered advisors from /subsystems still display cleanly even when /rules is 404
+        cy.get('[data-testid="subsystem-health-advisors-list"]')
+            .should("be.visible")
+            .and("contain.text", "Rapiscan / TSA RPM Advisor");
+    });
+
+    it("falls back to /oscar/diagnostics/rules on 404 and returns null when both bases 404 in fetchAssessmentRules", () => {
+        const requestedUrls: string[] = [];
+        let mode: "fallback" | "all404" = "fallback";
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            requestedUrls.push(url);
+            if (mode === "fallback" && url === "/oscar/diagnostics/rules") {
+                return new Response(JSON.stringify({
+                    generatedAt: "2026-12-03T12:00:00Z",
+                    rules: [],
+                }), {
+                    status: 200,
+                    headers: {"Content-Type": "application/json"},
+                });
+            }
+            return new Response("", {status: 404});
+        });
+
+        cy.then(async () => {
+            const fallbackResult = await fetchAssessmentRules();
+            expect(fallbackResult).to.not.equal(null);
+            expect(fallbackResult?.rules).to.deep.equal([]);
+            expect(requestedUrls).to.deep.equal([
+                "/sensorhub/oscar/diagnostics/rules",
+                "/oscar/diagnostics/rules",
+            ]);
+
+            mode = "all404";
+            expect(await fetchAssessmentRules()).to.equal(null);
         });
     });
 });
