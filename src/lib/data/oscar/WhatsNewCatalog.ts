@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.0.4';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.0';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -130,6 +130,119 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.1.0',
+        titles: {
+            en: 'OSCAR 4.1.0 — Predictive Subsystem Health & Collapsed Exception Strip',
+            es: 'OSCAR 4.1.0 — Salud predictiva de subsistemas y franja de excepciones',
+            fr: 'OSCAR 4.1.0 — Santé prédictive des sous-systèmes et bandeau d’exceptions',
+            el: 'OSCAR 4.1.0 — Προγνωστική υγεία υποσυστημάτων & σύνοψη εξαιρέσεων',
+        },
+        subtitles: {
+            en: 'Long-Term Status of Health across 50 lanes, Collapsed Dashboard Exception Strip, Lane Trend Drawer, Assessment Rules & Advisors, Historical Backfill, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.',
+            es: 'Estado de salud a largo plazo en 50 carriles, franja contraída de excepciones en el Panel, tendencias por carril, reglas y asesores, indexación histórica, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.',
+            fr: 'État de santé à long terme sur 50 voies, bandeau d’exceptions réduit sur le Tableau de bord, tendances par voie, règles et conseillers, indexation historique, rapports SUBSYSTEM_HEALTH et export fiabilité de flotte.',
+            el: 'Μακροχρόνια κατάσταση υγείας σε 50 λωρίδες, συνεπτυγμένη λωρίδα εξαιρέσεων στον Πίνακα ελέγχου, τάσεις λωρίδας, κανόνες & σύμβουλοι, ιστορική ευρετηρίαση, αναφορές SUBSYSTEM_HEALTH και εξαγωγή αξιοπιστίας στόλου.',
+        },
+        items: [
+            {
+                id: 'predictive-subsystem-health',
+                audience: 'all',
+                titles: {
+                    en: 'Long-Term Status of Health: 19 Built-In Maintenance Indicators, 50-Lane Matrix & Smart Re-Arming (/health)',
+                    es: 'Salud a largo plazo: 19 indicadores integrados, matriz de 50 carriles y reactivación inteligente (/health)',
+                    fr: 'Santé à long terme : 19 indicateurs intégrés, matrice 50 voies et réarmement intelligent (/health)',
+                    el: 'Μακροχρόνια υγεία: 19 ενσωματωμένοι δείκτες, πίνακας 50 λωρίδων & έξυπνη επανενεργοποίηση (/health)',
+                },
+                summaries: {
+                    en: 'Monitor 19 built-in evidence-first diagnostic indicators across radiation detectors, lane motion, camera optics/OCR, mobile detectors, host hardware, and operational stability. Inspect the 14/30-day Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units, and read-only Host Hardware cards, and snooze or dismiss indicators with Smart Re-Arming if rates worsen.',
+                    es: 'Supervise 19 indicadores de diagnóstico integrados basados en evidencia para detectores de radiación, movimiento de carriles, cámaras/OCR, detectores móviles, hardware del servidor y estabilidad operativa. Explore la Matriz de salud de la flota de 14/30 días, cortes correlacionados, unidades móviles y tarjetas de hardware de solo lectura, y posponga o descarte avisos con reactivación automática si empeoran.',
+                    fr: 'Surveillez 19 indicateurs de diagnostic intégrés fondés sur les preuves (détecteurs de radiation, mouvement de voie, caméras/OCR, unités mobiles, matériel hôte et stabilité). Consultez la Matrice de santé de la flotte sur 14/30 jours, les pannes corrélées, les unités mobiles et l’état matériel en lecture seule, et reportez ou ignorez les alertes avec réarmement automatique en cas de dégradation.',
+                    el: 'Παρακολουθήστε 19 ενσωματωμένους διαγνωστικούς δείκτες τεκμηρίωσης για ανιχνευτές ακτινοβολίας, κίνηση λωρίδων, κάμερες/OCR, κινητούς ανιχνευτές, υλικό διακομιστή και λειτουργική σταθερότητα. Επιθεωρήστε τον Πίνακα υγείας στόλου 14/30 ημερών, συσχετισμένες διακοπές, κινητές μονάδες και κάρτες υλικού μόνο ανάγνωσης, με αναβολή ή απόρριψη και αυτόματη επανενεργοποίηση αν η τάση επιδεινωθεί.',
+                },
+                helpTab: 2,
+                route: '/health',
+                routeLabels: {
+                    en: 'Open Status of Health',
+                    es: 'Abrir Estado de salud',
+                    fr: 'Ouvrir État de santé',
+                    el: 'Άνοιγμα Κατάστασης υγείας',
+                },
+            },
+            {
+                id: 'collapsed-dashboard-exception-strip',
+                audience: 'operator',
+                titles: {
+                    en: 'Collapsed Dashboard Exception Strip (/) — Active Alarms Above the Fold',
+                    es: 'Franja contraída de excepciones en el Panel (/) — Alarmas activas en primer plano',
+                    fr: 'Bandeau d’exceptions réduit sur le Tableau de bord (/) — Alarmes actives visibles d’emblée',
+                    el: 'Συνεπτυγμένη λωρίδα εξαιρέσεων στον Πίνακα ελέγχου (/) — Ενεργοί συναγερμοί σε πρώτο πλάνο',
+                },
+                summaries: {
+                    en: 'Lane Status now starts collapsed on Dashboard (/) so the Active Alarm Table sits immediately above the fold on 50-lane portals. Only non-zero issue pills (Cameras down, RPMs offline, Tampers active, Maintenance) appear with quick-jump popovers — or a compact All Subsystems Nominal badge — while Expand Lane Status restores the full grid in one click.',
+                    es: 'El Estado del carril inicia contraído en el Panel (/) para mostrar la tabla de alarmas activas de inmediato en portales de 50 carriles. Solo aparecen etiquetas con incidencias activas (cámaras caídas, RPM sin conexión, manipulaciones, mantenimiento) con acceso rápido, o una insignia de normalidad, y un clic expande la cuadrícula completa.',
+                    fr: 'L’État des voies démarre réduit sur le Tableau de bord (/) afin d’afficher immédiatement le tableau des alarmes actives sur les sites de 50 voies. Seuls les indicateurs non nuls (caméras hors ligne, RPM déconnectés, sabotages, maintenance) s’affichent avec fenêtres d’accès rapide — ou un badge nominal — et un clic déplie la grille complète.',
+                    el: 'Η Κατάσταση λωρίδων ξεκινά συνεπτυγμένη στον Πίνακα ελέγχου (/) ώστε ο πίνακας ενεργών συναγερμών να εμφανίζεται αμέσως σε εγκαταστάσεις 50 λωρίδων. Προβάλλονται μόνο ενεργές εξαιρέσεις (κάμερες/RPM εκτός, παραβιάσεις, συντήρηση) με άμεση μετάβαση ή ένδειξη φυσιολογικής λειτουργίας, με ανάπτυξη σε ένα κλικ.',
+                },
+                helpTab: 0,
+                route: '/',
+                routeLabels: {
+                    en: 'Open Dashboard',
+                    es: 'Abrir Panel',
+                    fr: 'Ouvrir Tableau de bord',
+                    el: 'Άνοιγμα Πίνακα ελέγχου',
+                },
+            },
+            {
+                id: 'lane-long-term-trends-and-backfill',
+                audience: 'operator',
+                titles: {
+                    en: 'Lane Trend Drawer (/lane-view), Assessment Rules & Advisors & Historical Backfill (/health)',
+                    es: 'Tendencias por carril (/lane-view), reglas y asesores e indexación histórica (/health)',
+                    fr: 'Tendances par voie (/lane-view), règles et conseillers et indexation historique (/health)',
+                    el: 'Τάσεις λωρίδας (/lane-view), κανόνες & σύμβουλοι και ιστορική ευρετηρίαση (/health)',
+                },
+                summaries: {
+                    en: 'Expand Long-Term Baseline & Diagnostics on /lane-view for 7/30/90-day Site Peer Envelope charts (with per-channel g1–g4 / n1–n4 traces), UTC Diurnal Clock Heatmaps, Event Burst Barcodes, and Log Maintenance Action markers. On /health, review registered Layer 1 Assessment Rules and Layer 2 Advisors, and track newest-first Historical Rollup Backfill with admin Pause/Resume/Rebuild controls.',
+                    es: 'Abra Línea base y diagnósticos a largo plazo en /lane-view para gráficos de 7/30/90 días frente a pares del sitio (con trazas g1–g4 / n1–n4), mapas de calor diurnos UTC, líneas de ráfagas de fallos y marcadores de mantenimiento. En /health, consulte las Reglas de evaluación y asesores registrados y supervise la indexación histórica con controles de pausa, reanudación y reconstrucción.',
+                    fr: 'Dépliez Ligne de base et diagnostics long terme dans /lane-view pour afficher les courbes 7/30/90 jours face aux pairs du site (traces g1–g4 / n1–n4), cartes thermiques diurnes UTC, frises d’anomalies et marqueurs de maintenance. Sur /health, consultez les Règles d’évaluation et conseillers actifs et suivez l’indexation historique avec commandes Pause, Reprendre et Reconstruire.',
+                    el: 'Αναπτύξτε τη Μακροχρόνια γραμμή βάσης & διαγνωστικά στην /lane-view για διαγράμματα 7/30/90 ημερών έναντι ομότιμων λωρίδων (με κανάλια g1–g4 / n1–n4), ημερήσιους θερμικούς χάρτες UTC, χρονολόγιο βλαβών και καταχώριση συντήρησης. Στην /health, επιθεωρήστε τους Κανόνες αξιολόγησης & συμβούλους και την ιστορική ευρετηρίαση με ελέγχους Παύσης/Συνέχισης/Ανακατασκευής.',
+                },
+                helpTab: 2,
+                route: '/lane-view',
+                routeLabels: {
+                    en: 'Open Lane View',
+                    es: 'Abrir Vista de carril',
+                    fr: 'Ouvrir Vue de voie',
+                    el: 'Άνοιγμα Προβολής λωρίδας',
+                },
+            },
+            {
+                id: 'subsystem-health-report-and-fleet-export',
+                audience: 'supervisor',
+                titles: {
+                    en: 'Subsystem Health Report (SUBSYSTEM_HEALTH) & Air-Gap-Safe Fleet Reliability Export',
+                    es: 'Informe de salud de subsistemas (SUBSYSTEM_HEALTH) y exportación segura de fiabilidad de flota',
+                    fr: 'Rapport Santé des sous-systèmes (SUBSYSTEM_HEALTH) et export fiabilité de flotte hors ligne',
+                    el: 'Αναφορά υγείας υποσυστημάτων (SUBSYSTEM_HEALTH) & ασφαλής εξαγωγή αξιοπιστίας στόλου',
+                },
+                summaries: {
+                    en: 'Generate streaming Subsystem Health & Maintenance History reports (SUBSYSTEM_HEALTH) in PDF, CSV, JSON, and Excel (.xlsx) from /report, and compare Active Maintenance and Offline Subsystems across sites on /national-view. Administrators can also preview and download voluntary, de-identified Fleet Reliability JSON packages from /health with zero site, vehicle, media, or operator identifiers.',
+                    es: 'Genere informes de Estado de subsistemas e historial de mantenimiento (SUBSYSTEM_HEALTH) en PDF, CSV, JSON y Excel (.xlsx) desde /report, y compare el mantenimiento activo y los subsistemas sin conexión en /national-view. Los administradores también pueden previsualizar y descargar paquetes JSON voluntarios y anonimizados de fiabilidad de flota en /health sin identificadores de sitio, vehículos, medios ni texto libre.',
+                    fr: 'Générez en continu des rapports Santé des sous-systèmes et historique de maintenance (SUBSYSTEM_HEALTH) en PDF, CSV, JSON et Excel (.xlsx) depuis /report, et comparez la maintenance active et les sous-systèmes hors ligne sur /national-view. Les administrateurs peuvent aussi prévisualiser et télécharger depuis /health un export JSON volontaire et anonymisé de fiabilité de flotte, sans identifiants de site, véhicule, média ou note libre.',
+                    el: 'Δημιουργήστε αναφορές ροής Υγείας υποσυστημάτων & ιστορικού συντήρησης (SUBSYSTEM_HEALTH) σε PDF, CSV, JSON και Excel (.xlsx) από το /report, και συγκρίνετε την ενεργή συντήρηση και τα υποσυστήματα εκτός σύνδεσης στο /national-view. Οι διαχειριστές μπορούν επίσης να προεπισκοπήσουν και να εξαγάγουν από το /health ανωνυμοποιημένα πακέτα JSON αξιοπιστίας στόλου χωρίς αναγνωριστικά εγκατάστασης, οχημάτων, πολυμέσων ή ελεύθερου κειμένου.',
+                },
+                helpTab: 1,
+                route: '/report',
+                routeLabels: {
+                    en: 'Open Report Generator',
+                    es: 'Abrir Generador de informes',
+                    fr: 'Ouvrir Générateur de rapports',
+                    el: 'Άνοιγμα Δημιουργίας αναφορών',
+                },
+            },
+        ],
+    },
     {
         version: '4.0.4',
         codename: 'Beignet',

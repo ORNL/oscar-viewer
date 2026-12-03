@@ -385,12 +385,12 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         videoGuideSlug: "16-national-statistics-and-reports",
         screenshotFile: "40-upset-category-filters-and-other-snm.png",
         screenshotCaption: "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
-        title: "All 6 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
+        title: "All 7 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
         durationEstimate: "5 min",
         whyItMatters:
-            "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, and multi-pass incident packages across 6 specialized report types, 3 lane scopes, and 4 export formats.",
+            "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 7 specialized report types, 3 lane scopes, and 4 export formats.",
         steps: [
-            "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **6 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID.",
+            "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **7 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID; (7) `SUBSYSTEM_HEALTH` — streaming subsystem health & maintenance history packet with active/resolved indicators, advisor checks, and technician service notes.",
             "Choose a **Scope** (`Entire Node`, `Operational View`, or `Specific Lanes`) and generate an `ADJUDICATION` PDF report. Inspect the inline preview: confirm the `ALL_LANES` UpSet SNM co-occurrence chart (populated from our seeded `U-235 + Cs-137`, `Pu`, and `Tc-99m` alarms) and the sandbox watermark.",
             "Switch Export Format to **Excel (`.xlsx`)**, **CSV (`.csv`)**, or **JSON (`.json`)**, OR generate a `VEHICLE_INCIDENT` report for `SCFU8572724` to see a complete multi-pass incident package.",
         ],
@@ -414,13 +414,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         ],
         translations: {
             en: {
-                chipLabel: "6 Reports & UpSet",
-                title: "All 6 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
+                chipLabel: "7 Reports & UpSet",
+                title: "All 7 Report Types, 3 Scopes & UpSet SNM Co-Occurrence Analytics",
                 screenshotCaption: "Adjudication Report UpSet co-occurrence plot with crimson SNM highlighting and multi-format PDF/CSV/JSON/XLSX export.",
                 whyItMatters:
-                    "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, and multi-pass incident packages across 6 specialized report types, 3 lane scopes, and 4 export formats.",
+                    "Report Generator {{icon:report}} (`/report`, three-bar chart icon) turns raw radiation portal activity into executive briefings, shift audits, maintenance work-order packets, and multi-pass incident packages across 7 specialized report types, 3 lane scopes, and 4 export formats.",
                 steps: [
-                    "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **6 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID.",
+                    "Open Report Generator {{icon:report}} (`/report`) and know when to choose each of the **7 report types**: (1) `RDS_SITE` — executive site KPIs, alarm/EML (`9998`/`9999`) rates, faults, and storage health; (2) `LANE` — per-lane KPIs and daily trends; (3) `EVENT` — daily time-series of occupancies, alarms, or State of Health; (4) `ADJUDICATION` — `ALL_LANES` UpSet Alarm & Source-Category Co-Occurrence plot (crimson SNM bars + `Other SNM` roll-up) and disposition/isotope totals; (5) `ADJUDICATION_DETAILS` — line-by-line audit table of every adjudication; (6) `VEHICLE_INCIDENT` — consolidated multi-pass dossier for one Vehicle / Container ID; (7) `SUBSYSTEM_HEALTH` — streaming subsystem health & maintenance history packet with active/resolved indicators, advisor checks, and technician service notes.",
                     "Choose a **Scope** (`Entire Node`, `Operational View`, or `Specific Lanes`) and generate an `ADJUDICATION` PDF report. Inspect the inline preview: confirm the `ALL_LANES` UpSet SNM co-occurrence chart (populated from our seeded `U-235 + Cs-137`, `Pu`, and `Tc-99m` alarms) and the sandbox watermark.",
                     "Switch Export Format to **Excel (`.xlsx`)**, **CSV (`.csv`)**, or **JSON (`.json`)**, OR generate a `VEHICLE_INCIDENT` report for `SCFU8572724` to see a complete multi-pass incident package.",
                 ],
@@ -445,13 +445,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Generate at least 1 report in `/report` (`generatedReportCount >= 1`).",
             },
             es: {
-                chipLabel: "6 informes y UpSet",
-                title: "Los 6 tipos de informes, 3 alcances y análisis UpSet SNM",
+                chipLabel: "7 informes y UpSet",
+                title: "Los 7 tipos de informes, 3 alcances y análisis UpSet SNM",
                 screenshotCaption: "Gráfico UpSet de coocurrencia en Informe de adjudicación con resaltado SNM y exportación PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías y expedientes multipasada con 6 tipos de informe, 3 alcances y 4 formatos.",
+                    "Generador de informes {{icon:report}} (`/report`) convierte la operación del portal en informes ejecutivos, auditorías, paquetes de mantenimiento y expedientes multipasada con 7 tipos de informe, 3 alcances y 4 formatos.",
                 steps: [
-                    "Abra Generador de informes {{icon:report}} (`/report`) y domine los **6 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor.",
+                    "Abra Generador de informes {{icon:report}} (`/report`) y domine los **7 tipos**: (1) `RDS_SITE` — resumen ejecutivo del sitio, tasas `9998`/`9999`, fallos y disco; (2) `LANE` — KPIs y tendencia por carril; (3) `EVENT` — series diarias de pasos, alarmas o salud; (4) `ADJUDICATION` — gráfico UpSet `ALL_LANES` (barras carmesí SNM + `Other SNM`) y tablas de disposición/isótopos; (5) `ADJUDICATION_DETAILS` — auditoría fila por fila con usuario y notas; (6) `VEHICLE_INCIDENT` — expediente consolidado de un vehículo/contenedor; (7) `SUBSYSTEM_HEALTH` — paquete de salud predictiva e historial de mantenimiento con indicadores, comprobaciones de asesores y notas de servicio.",
                     "Seleccione un **Alcance** (`Nodo completo`, `Vista operativa` o `Carriles específicos`) y genere un informe `ADJUDICATION` en PDF para inspeccionar el gráfico UpSet SNM y la marca de agua del entorno.",
                     "Pruebe también **Excel (`.xlsx`)**, **CSV**, **JSON** o un informe `VEHICLE_INCIDENT` para `SCFU8572724`.",
                 ],
@@ -476,13 +476,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Generar al menos 1 informe en `/report` (`generatedReportCount >= 1`).",
             },
             fr: {
-                chipLabel: "6 rapports & UpSet",
-                title: "Les 6 types de rapports, 3 périmètres et analytique UpSet SNM",
+                chipLabel: "7 rapports & UpSet",
+                title: "Les 7 types de rapports, 3 périmètres et analytique UpSet SNM",
                 screenshotCaption: "Graphique UpSet de co-occurrence dans le rapport d’adjudication avec mise en avant SNM et exports PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits et dossiers multi-passages selon 6 types de rapports, 3 périmètres et 4 formats.",
+                    "Générateur de rapports {{icon:report}} (`/report`) produit bilans de direction, audits, dossiers de maintenance et dossiers multi-passages selon 7 types de rapports, 3 périmètres et 4 formats.",
                 steps: [
-                    "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et distinguez les **6 types** : (1) `RDS_SITE` — synthèse exécutive du site, taux `9998`/`9999`, défauts et stockage ; (2) `LANE` — KPI par voie ; (3) `EVENT` — séries quotidiennes ; (4) `ADJUDICATION` — graphique UpSet `ALL_LANES` (barres cramoisies SNM + `Other SNM`) et totaux ; (5) `ADJUDICATION_DETAILS` — audit ligne par ligne (opérateur, notes) ; (6) `VEHICLE_INCIDENT` — dossier consolidé d’un véhicule/conteneur.",
+                    "Ouvrez Générateur de rapports {{icon:report}} (`/report`) et distinguez les **7 types** : (1) `RDS_SITE` — synthèse exécutive du site, taux `9998`/`9999`, défauts et stockage ; (2) `LANE` — KPI par voie ; (3) `EVENT` — séries quotidiennes ; (4) `ADJUDICATION` — graphique UpSet `ALL_LANES` (barres cramoisies SNM + `Other SNM`) et totaux ; (5) `ADJUDICATION_DETAILS` — audit ligne par ligne (opérateur, notes) ; (6) `VEHICLE_INCIDENT` — dossier consolidé d’un véhicule/conteneur ; (7) `SUBSYSTEM_HEALTH` — dossier de santé des sous-systèmes et historique de maintenance avec indicateurs, contrôles recommandés et annotations techniques.",
                     "Choisissez un **Périmètre** (`Nœud complet`, `Vue opérationnelle` ou `Voies spécifiques`) et générez un PDF `ADJUDICATION` pour inspecter l’aperçu UpSet SNM et le filigrane bac à sable.",
                     "Testez également **Excel (`.xlsx`)**, **CSV**, **JSON** ou un rapport `VEHICLE_INCIDENT` pour `SCFU8572724`.",
                 ],
@@ -507,13 +507,13 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
                 objectiveSummary: "Générer au moins 1 rapport dans `/report` (`generatedReportCount >= 1`).",
             },
             el: {
-                chipLabel: "6 αναφορές & UpSet",
-                title: "Οι 6 τύποι αναφορών, 3 εμβέλειες & ανάλυση UpSet SNM",
+                chipLabel: "7 αναφορές & UpSet",
+                title: "Οι 7 τύποι αναφορών, 3 εμβέλειες & ανάλυση UpSet SNM",
                 screenshotCaption: "Γράφημα συνύπαρξης UpSet στην Αναφορά αξιολόγησης με επισήμανση SNM και εξαγωγή PDF/CSV/JSON/XLSX.",
                 whyItMatters:
-                    "Η Γεννήτρια αναφορών {{icon:report}} (`/report`) παράγει επιτελικές συνόψεις, ελέγχους βάρδιας και φακέλους πολλαπλών διελεύσεων σε 6 τύπους, 3 εμβέλειες και 4 μορφές.",
+                    "Η Γεννήτρια αναφορών {{icon:report}} (`/report`) παράγει επιτελικές συνόψεις, ελέγχους βάρδιας, πακέτα συντήρησης και φακέλους πολλαπλών διελεύσεων σε 7 τύπους, 3 εμβέλειες και 4 μορφές.",
                 steps: [
-                    "Ανοίξτε τη Γεννήτρια αναφορών {{icon:report}} (`/report`) και γνωρίστε τους **6 τύπους**: (1) `RDS_SITE` — επιτελικοί δείκτες σταθμού, ποσοστά `9998`/`9999`, βλάβες και αποθήκευση· (2) `LANE` — δείκτες ανά λωρίδα· (3) `EVENT` — ημερήσιες χρονοσειρές· (4) `ADJUDICATION` — γράφημα UpSet `ALL_LANES` (κόκκινες στήλες SNM + `Other SNM`)· (5) `ADJUDICATION_DETAILS` — αναλυτικός πίνακας ελέγχου ανά εγγραφή· (6) `VEHICLE_INCIDENT` — ενιαίος φάκελος οχήματος/κοντέινερ.",
+                    "Ανοίξτε τη Γεννήτρια αναφορών {{icon:report}} (`/report`) και γνωρίστε τους **7 τύπους**: (1) `RDS_SITE` — επιτελικοί δείκτες σταθμού, ποσοστά `9998`/`9999`, βλάβες και αποθήκευση· (2) `LANE` — δείκτες ανά λωρίδα· (3) `EVENT` — ημερήσιες χρονοσειρές· (4) `ADJUDICATION` — γράφημα UpSet `ALL_LANES` (κόκκινες στήλες SNM + `Other SNM`)· (5) `ADJUDICATION_DETAILS` — αναλυτικός πίνακας ελέγχου ανά εγγραφή· (6) `VEHICLE_INCIDENT` — ενιαίος φάκελος οχήματος/κοντέινερ· (7) `SUBSYSTEM_HEALTH` — πακέτο υγείας υποσυστημάτων και ιστορικού συντήρησης με δείκτες, ελέγχους συμβούλων και σημειώσεις τεχνικών.",
                     "Επιλέξτε **Εμβέλεια** (`Ολόκληρος κόμβος`, `Λειτουργική προβολή` ή `Επιλεγμένες λωρίδες`) και δημιουργήστε ένα PDF `ADJUDICATION` για να δείτε το γράφημα UpSet SNM.",
                     "Δοκιμάστε εξαγωγή σε **Excel (`.xlsx`)**, **CSV**, **JSON** ή δημιουργήστε `VEHICLE_INCIDENT` για `SCFU8572724`.",
                 ],

@@ -1,5 +1,5 @@
 import React from "react";
-import { LanguageProvider } from "../../src/app/contexts/LanguageContext";
+import { LanguageProvider, Locale, useLanguage } from "../../src/app/contexts/LanguageContext";
 import HelpDialog from "../../src/app/_components/HelpDialog";
 import TrainingCoachDock from "../../src/app/_components/sandbox/TrainingCoachDock";
 import {
@@ -313,7 +313,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.0.4 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.1.0 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -693,7 +693,17 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.0");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.1.0"]')
+            .should("be.visible")
+            .and("contain.text", "Predictive Subsystem Health");
+        cy.get('[data-testid="whats-new-item-predictive-subsystem-health"]')
+            .should("contain.text", "19 built-in");
+        cy.get('[data-testid="whats-new-item-collapsed-dashboard-exception-strip"]')
+            .should("contain.text", "Collapsed Dashboard Exception Strip");
+        cy.get('[data-testid="whats-new-item-subsystem-health-report-and-fleet-export"]')
+            .should("contain.text", "SUBSYSTEM_HEALTH");
         cy.get('[data-testid="whats-new-release-4.0.4"]').should("contain.text", "Beignet");
         cy.get('[data-testid="whats-new-item-training-sandbox-extend-and-video-34"]')
             .should("contain.text", "Extend +2h");
@@ -710,5 +720,55 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         // Clicking Open Training & Manual Tab switches directly to the updated Manual & Video Guides tab
         cy.get('[data-testid="whats-new-help-tab-training-sandbox-extend-and-video-34"]').click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
+    });
+
+    it("surfaces v4.1.0 SUBSYSTEM_HEALTH report card and 4-locale Predictive Subsystem Health glossary in HelpDialog", () => {
+        const HelpLocaleHarness = () => {
+            const { setLanguage } = useLanguage();
+            return (
+                <div>
+                    {(["en", "es", "fr", "el"] as Locale[]).map((loc) => (
+                        <button
+                            key={loc}
+                            type="button"
+                            data-testid={`set-v410-help-locale-${loc}`}
+                            onClick={() => setLanguage(loc)}
+                        >
+                            {loc}
+                        </button>
+                    ))}
+                    <HelpDialog open onClose={() => {}} activePathname="/health" skipBrowserDownload />
+                </div>
+            );
+        };
+
+        cy.mount(
+            <LanguageProvider>
+                <HelpLocaleHarness />
+            </LanguageProvider>,
+        );
+
+        cy.contains("OSCAR 4.1.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.get('[role="tab"]').eq(1).click();
+        cy.contains("SUBSYSTEM_HEALTH").should("be.visible");
+
+        cy.get('[role="tab"]').eq(2).click();
+        cy.contains("Long-Term Status of Health (Predictive Subsystem Health)").should("be.visible");
+        cy.contains("Maintenance Indicators (19 Built-In) & Smart Re-Arming").should("be.visible");
+        cy.contains("Assessment Rules & Advisors (/health)").should("be.visible");
+        cy.contains("Historical Rollup Backfill (/health)").should("be.visible");
+        cy.contains("Fleet Reliability Export (/health, Administrators)").should("be.visible");
+
+        cy.get('[data-testid="set-v410-help-locale-es"]').click({ force: true });
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.0").should("be.visible");
+        cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
+
+        cy.get('[data-testid="set-v410-help-locale-fr"]').click({ force: true });
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.0").should("be.visible");
+        cy.contains("Indicateurs de maintenance (19 intégrés) et réarmement intelligent").should("be.visible");
+
+        cy.get('[data-testid="set-v410-help-locale-el"]').click({ force: true });
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.0").should("be.visible");
+        cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
     });
 });
