@@ -362,7 +362,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Maintenance Indicators (19 Built-In) & Smart Re-Arming',
-                meaning: 'Nineteen built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards separate Observed Telemetry, Possible Causes, Recommended Checks, and Reachback Notes; operators can Snooze (`24h`/`7d`/`30d`), Resolve, Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens the alert automatically if the rate worsens or severity escalates).',
+                meaning: 'Nineteen built-in evidence-first rules across radiation detectors (including rainfall washout context that suppresses false drift alerts while preserving secondary inspection rules), lane motion, camera/OCR, mobile detectors, host health/UPS, and operational stability. Cards separate Observed Telemetry, Possible Causes, Recommended Checks, and Reachback Notes; operators can Snooze (`24h`/`7d`/`30d`), Defer to Maintenance (hides from the Dashboard indefinitely while staying open on Status of Health), Mark Resolved (resets the watch clock so it only reappears on new post-repair data), Reopen, or Dismiss at Current Baseline (Smart Re-Arming reopens the alert automatically if the rate worsens or severity escalates).',
             },
             {
                 term: 'Assessment Rules & Advisors (/health)',
@@ -607,7 +607,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Indicadores de mantenimiento (19 integrados) y reactivación inteligente',
-                meaning: 'Diecinueve reglas integradas basadas en evidencia para detectores de radiación (incluido el contexto de lluvia que evita falsas alertas de deriva sin relajar la inspección secundaria), movimiento de carriles, cámaras/OCR, detectores móviles, salud del servidor/UPS y estabilidad operativa. Cada tarjeta separa telemetría observada, posibles causas, comprobaciones recomendadas y notas de soporte; permite posponer (`24h`/`7d`/`30d`), resolver, reabrir o descartar en la línea base actual (la reactivación inteligente reabre la alerta automáticamente si la tasa empeora o sube la gravedad).',
+                meaning: 'Diecinueve reglas integradas basadas en evidencia para detectores de radiación (incluido el contexto de lluvia que evita falsas alertas de deriva sin relajar la inspección secundaria), movimiento de carriles, cámaras/OCR, detectores móviles, salud del servidor/UPS y estabilidad operativa. Cada tarjeta separa telemetría observada, posibles causas, comprobaciones recomendadas y notas de soporte; permite posponer (`24h`/`7d`/`30d`), diferir a mantenimiento (oculta la alerta del Panel mientras sigue abierta en Estado de salud), marcar como resuelto (reinicia el reloj de vigilancia para que solo reaparezca con nuevos datos tras la reparación), reabrir o descartar en la línea base actual (la reactivación inteligente reabre la alerta automáticamente si la tasa empeora o sube la gravedad).',
             },
             {
                 term: 'Reglas de evaluación y asesores (/health)',
@@ -852,7 +852,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Indicateurs de maintenance (19 intégrés) et réarmement intelligent',
-                meaning: 'Dix-neuf règles intégrées fondées sur les preuves couvrant les détecteurs radiologiques (avec contexte de pluie évitant les fausses alertes de dérive sans lever l’inspection secondaire), le mouvement de voie, les caméras/OCR, les détecteurs mobiles, la santé hôte/UPS et la stabilité opérationnelle. Les cartes distinguent télémétrie observée, causes possibles, vérifications recommandées et notes d’escalade ; elles permettent de reporter (`24h`/`7j`/`30j`), résoudre, rouvrir ou ignorer au niveau actuel (le réarmement intelligent rouvre automatiquement l’alerte si le taux augmente ou la gravité s’aggrave).',
+                meaning: 'Dix-neuf règles intégrées fondées sur les preuves couvrant les détecteurs radiologiques (avec contexte de pluie évitant les fausses alertes de dérive sans lever l’inspection secondaire), le mouvement de voie, les caméras/OCR, les détecteurs mobiles, la santé hôte/UPS et la stabilité opérationnelle. Les cartes distinguent télémétrie observée, causes possibles, vérifications recommandées et notes d’escalade ; elles permettent de reporter (`24h`/`7j`/`30j`), différer en maintenance (masque l’alerte du Tableau de bord tout en la gardant ouverte dans État de santé), marquer comme résolu (réinitialise la surveillance afin qu’elle ne réapparaisse que sur de nouvelles données après réparation), rouvrir ou ignorer au niveau actuel (le réarmement intelligent rouvre automatiquement l’alerte si le taux augmente ou la gravité s’aggrave).',
             },
             {
                 term: 'Règles d’évaluation et conseillers (/health)',
@@ -1097,7 +1097,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση',
-                meaning: 'Δεκαεννέα ενσωματωμένοι κανόνες τεκμηρίωσης για ανιχνευτές ακτινοβολίας (με πλαίσιο βροχόπτωσης που αποτρέπει ψευδείς ειδοποιήσεις απόκλισης διατηρώντας τον δευτερεύοντα έλεγχο), κίνηση λωρίδων, κάμερες/OCR, κινητούς ανιχνευτές, υλικό διακομιστή/UPS και λειτουργική σταθερότητα. Κάθε κάρτα διαχωρίζει παρατηρούμενη τηλεμετρία, πιθανές αιτίες, προτεινόμενους ελέγχους και σημειώσεις κλιμάκωσης· υποστηρίζει Αναβολή (`24ώ`/`7η`/`30η`), Επίλυση, Επανάνοιγμα ή Απόρριψη στο τρέχον επίπεδο (η έξυπνη επανενεργοποίηση ανοίγει αυτόματα ξανά την ειδοποίηση αν επιδεινωθεί ο ρυθμός ή η σοβαρότητα).',
+                meaning: 'Δεκαεννέα ενσωματωμένοι κανόνες τεκμηρίωσης για ανιχνευτές ακτινοβολίας (με πλαίσιο βροχόπτωσης που αποτρέπει ψευδείς ειδοποιήσεις απόκλισης διατηρώντας τον δευτερεύοντα έλεγχο), κίνηση λωρίδων, κάμερες/OCR, κινητούς ανιχνευτές, υλικό διακομιστή/UPS και λειτουργική σταθερότητα. Κάθε κάρτα διαχωρίζει παρατηρούμενη τηλεμετρία, πιθανές αιτίες, προτεινόμενους ελέγχους και σημειώσεις κλιμάκωσης· υποστηρίζει Αναβολή (`24ώ`/`7η`/`30η`), Αναβολή για συντήρηση (αποκρύπτει την ειδοποίηση από τον Πίνακα ελέγχου διατηρώντας την ανοικτή στην Κατάσταση υγείας), Σήμανση ως επιλυμένο (μηδενίζει το χρονόμετρο παρακολούθησης ώστε να επανεμφανίζεται μόνο σε νέα δεδομένα μετά την επισκευή), Επανάνοιγμα ή Απόρριψη στο τρέχον επίπεδο (η έξυπνη επανενεργοποίηση ανοίγει αυτόματα ξανά την ειδοποίηση αν επιδεινωθεί ο ρυθμός ή η σοβαρότητα).',
             },
             {
                 term: 'Κανόνες αξιολόγησης και σύμβουλοι (/health)',

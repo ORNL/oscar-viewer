@@ -8,11 +8,17 @@ import {resolveFetchCredentials} from "@/lib/data/osh/FetchCredentials";
 
 export type DiagnosticDomain = "ALL" | "SENSORS" | "NETWORK" | "HOST";
 export type DiagnosticSeverity = "ADVISORY" | "MAINTENANCE" | "CRITICAL";
-export type DiagnosticIndicatorState = "ACTIVE" | "SNOOZED" | "DISMISSED" | "RESOLVED";
+export type DiagnosticIndicatorState =
+    | "ACTIVE"
+    | "DEFERRED_MAINTENANCE"
+    | "SNOOZED"
+    | "DISMISSED"
+    | "RESOLVED";
 export type DiagnosticAckAction =
     | "SNOOZE_24H"
     | "SNOOZE_7D"
     | "SNOOZE_30D"
+    | "DEFER_FOR_MAINTENANCE"
     | "DISMISS_AT_BASELINE"
     | "RESOLVE"
     | "REOPEN";
@@ -54,6 +60,7 @@ export interface ExceptionStripSummary {
     advisoryCount: number;
     mobileWarningsCount: number;
     hostWarningsCount: number;
+    deferredMaintenanceCount?: number;
     affectedSummary: AffectedSummaryItem[];
 }
 

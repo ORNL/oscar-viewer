@@ -1532,4 +1532,130 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             .and("contain.text", "Kromek D5 · v2.4.1")
             .and("not.contain.text", "vv2.4.1");
     });
+
+    it("renders DEFERRED_MAINTENANCE indicators on /health with Pending Maintenance badge and supports DEFER_FOR_MAINTENANCE + contextual action helper guidance", () => {
+        const deferredIndicator = {
+            ...SAMPLE_DIAGNOSTICS.indicators[2],
+            indicatorId: "ind-deferred-cam-09",
+            targetUid: "urn:osh:system:lane:lane-09",
+            targetLabel: "Lane09",
+            severity: "MAINTENANCE" as const,
+            state: "DEFERRED_MAINTENANCE" as const,
+            ack: {
+                action: "DEFER_FOR_MAINTENANCE" as const,
+                byUser: "supervisor1",
+                at: "2026-12-02T09:00:00Z",
+                until: null,
+                note: "Work order WO-4102 scheduled",
+                baselineRate: 1.0,
+                rearmCount: 0,
+            },
+        };
+
+        const dataWithDeferred: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            exceptionStrip: {
+                ...SAMPLE_EXCEPTION_STRIP,
+                deferredMaintenanceCount: 1,
+            },
+            indicators: [
+                SAMPLE_DIAGNOSTICS.indicators[0], // ACTIVE (Lane07, SENSORS)
+                deferredIndicator,                // DEFERRED_MAINTENANCE (Lane09, SENSORS)
+                SAMPLE_DIAGNOSTICS.indicators[2], // SNOOZED (Lane02, SENSORS) — hidden by default
+            ],
+        };
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/subsystems/ind-gamma-diurnal-07/acknowledge", (req) => {
+            expect(req.body.action).to.equal("DEFER_FOR_MAINTENANCE");
+            expect(req.body.note).to.equal("Waiting on PMT spare parts");
+            expect(req.body.createServiceAnnotation).to.equal(false);
+            req.reply({
+                statusCode: 200,
+                body: {
+                    indicator: {
+                        ...SAMPLE_DIAGNOSTICS.indicators[0],
+                        state: "DEFERRED_MAINTENANCE",
+                        ack: {
+                            action: "DEFER_FOR_MAINTENANCE",
+                            byUser: "admin",
+                            at: "2026-12-03T02:15:00Z",
+                            until: null,
+                            note: req.body.note,
+                            baselineRate: 3.4,
+                            rearmCount: 0,
+                        },
+                    },
+                },
+            });
+        }).as("deferIndicator");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={dataWithDeferred}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        // Both ACTIVE and DEFERRED_MAINTENANCE render by default on /health; SNOOZED remains hidden
+        cy.get('[data-testid="diagnostics-tab-ALL"]').should("contain.text", "All (2)");
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("be.visible");
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane02"]').should("not.exist");
+
+        // DEFERRED_MAINTENANCE card renders with calm outlined info Pending Maintenance badge
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane09"]').should("be.visible").within(() => {
+            cy.get('[data-testid="dtc-state-deferred-maintenance"]')
+                .should("be.visible")
+                .and("contain.text", "Pending Maintenance (Hidden on Dashboard)")
+                .and("have.class", "MuiChip-outlinedInfo");
+        });
+
+        // Open Acknowledge dialog on the ACTIVE indicator and verify contextual helper text across actions
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"] [data-testid="dtc-acknowledge-btn"]').click();
+        cy.get('[data-testid="dtc-acknowledge-dialog"]').should("be.visible");
+
+        // Helper text is wired via aria-describedby and initially describes SNOOZE_7D
+        cy.get('[data-testid="dtc-ack-action-helper"]').invoke("attr", "id").then((helperId) => {
+            expect(helperId).to.be.a("string").and.not.be.empty;
+            cy.get('[data-testid="dtc-ack-action-select"] [role="combobox"]')
+                .should("have.attr", "aria-describedby", helperId);
+        });
+        cy.get('[data-testid="dtc-ack-action-helper"]')
+            .should("be.visible")
+            .and("contain.text", "snooze timer expires");
+
+        // Select RESOLVE -> displays post-resolution helper guidance
+        cy.get('[data-testid="dtc-ack-action-select"]').click();
+        cy.get('[data-testid="dtc-ack-option-RESOLVE"]').click();
+        cy.get('[data-testid="dtc-ack-action-helper"]')
+            .should("contain.text", "starts watching fresh from now")
+            .and("contain.text", "new post-repair data");
+
+        // Select DISMISS_AT_BASELINE -> displays baseline helper guidance
+        cy.get('[data-testid="dtc-ack-action-select"]').click();
+        cy.get('[data-testid="dtc-ack-option-DISMISS_AT_BASELINE"]').click();
+        cy.get('[data-testid="dtc-ack-action-helper"]')
+            .should("contain.text", "current ongoing baseline")
+            .and("contain.text", "fault rate doubles");
+
+        // Select DEFER_FOR_MAINTENANCE -> displays defer-to-maintenance helper guidance & POSTs DEFER_FOR_MAINTENANCE
+        cy.get('[data-testid="dtc-ack-action-select"]').click();
+        cy.get('[data-testid="dtc-ack-option-DEFER_FOR_MAINTENANCE"]')
+            .should("contain.text", "Defer to Maintenance (Hide from Dashboard)")
+            .click();
+        cy.get('[data-testid="dtc-ack-action-helper"]')
+            .should("contain.text", "main Dashboard indefinitely")
+            .and("contain.text", "Status of Health");
+
+        cy.get('[data-testid="dtc-ack-note-input"]').type("Waiting on PMT spare parts");
+        cy.get('[data-testid="dtc-ack-submit-btn"]').click();
+        cy.wait("@deferIndicator");
+
+        // After deferring, the card stays open on /health with the Pending Maintenance badge
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("be.visible").within(() => {
+            cy.get('[data-testid="dtc-state-deferred-maintenance"]')
+                .should("be.visible")
+                .and("contain.text", "Pending Maintenance (Hidden on Dashboard)");
+        });
+    });
 });
