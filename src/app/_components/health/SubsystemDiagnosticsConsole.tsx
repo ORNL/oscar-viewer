@@ -765,14 +765,19 @@ export default function SubsystemDiagnosticsConsole({
                                 const advisorLabel = ind.advisorId
                                     ? (advisorNames.get(ind.advisorId) ?? ind.advisorId)
                                     : null;
-                                const laneFallbackLabel = !ind.drilldownLinks &&
-                                    ind.domain === "SENSORS" &&
-                                    ind.targetLabel &&
-                                    !ind.targetLabel.startsWith("Site ")
+                                const isLaneScopedTarget = ind.domain === "SENSORS" &&
+                                    ind.subsystemType !== "MOBILE" &&
+                                    Boolean(ind.targetLabel) &&
+                                    !ind.targetLabel.startsWith("Site ");
+                                const laneFallbackLabel = !ind.drilldownLinks && isLaneScopedTarget
                                     ? ind.targetLabel
                                     : undefined;
-                                const laneHref = buildDrilldownHref(ind.drilldownLinks?.laneView, laneFallbackLabel);
-                                const eventLogHref = buildDrilldownHref(ind.drilldownLinks?.eventLog);
+                                const laneHref = isLaneScopedTarget
+                                    ? buildDrilldownHref(ind.drilldownLinks?.laneView, laneFallbackLabel)
+                                    : null;
+                                const eventLogHref = isLaneScopedTarget
+                                    ? buildDrilldownHref(ind.drilldownLinks?.eventLog)
+                                    : null;
                                 const trimmedRuleId = ind.ruleId?.trim() || "";
                                 const trimmedRuleVersion = ind.ruleVersion?.trim() || "";
                                 const ruleTagText = trimmedRuleId
