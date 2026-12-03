@@ -31,13 +31,14 @@ import {
 } from "@/lib/data/oscar/Utilities";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
-import {selectLastToggleState, setToggleState} from "@/lib/state/LaneViewSlice";
+import {selectLastToggleState, setCurrentLane, setToggleState} from "@/lib/state/LaneViewSlice";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import StatusTable from "../_components/lane-view/StatusTable";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import RS350BackpackView from "../_components/lane-view/RS350BackpackView";
 import KromekD5LaneView from "../_components/lane-view/MobileDetectorView";
 import DailyFileMessage from "@/app/_components/lane-view/DailyFileMessage";
+import LaneLongTermHealthSection from "@/app/_components/lane-view/LaneLongTermHealthSection";
 
 
 export default function LaneViewPage() {
@@ -62,6 +63,17 @@ export default function LaneViewPage() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [laneWebRelay, setLaneWebRelay] = useState<LaneWebRelayStatusEntry | undefined>(undefined);
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === "undefined") {
+            return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const requestedName = params.get("name")?.trim();
+        if (requestedName && requestedName !== currentLane) {
+            dispatch(setCurrentLane(requestedName));
+        }
+    }, [currentLane, dispatch]);
 
     useEffect(() => {
         let active = true;
@@ -251,6 +263,15 @@ export default function LaneViewPage() {
                             currentLane={currentLane}
                         />
                     </Grid>
+
+                    {currentLane && (
+                        <Grid item xs={12}>
+                            <LaneLongTermHealthSection
+                                laneUid={entry?.laneSystem?.properties?.properties?.uid ?? currentLane}
+                                laneLabel={currentLane}
+                            />
+                        </Grid>
+                    )}
 
                     <Grid item xs={12}>
                         <Paper variant='outlined' sx={{ width: "100%", height: "100%", padding: 0}}>

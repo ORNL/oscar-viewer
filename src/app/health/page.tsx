@@ -32,6 +32,7 @@ import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import LaneWebRelayDialog from "@/app/_components/webrelay/LaneWebRelayDialog";
 import GatewayTlsStatusBanner from "@/app/_components/health/GatewayTlsStatusBanner";
 import UpsStatusPanel from "@/app/_components/health/UpsStatusPanel";
+import SubsystemDiagnosticsConsole from "@/app/_components/health/SubsystemDiagnosticsConsole";
 import {
     getCachedSessionInfo,
     subscribeSessionInfo,
@@ -112,6 +113,10 @@ export default function HealthPage() {
     const {lanes, isLoading, thresholdMinutes} = useLaneHealth();
     const [now, setNow] = useState(Date.now());
     const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
+    const [canAcknowledge, setCanAcknowledge] = useState<boolean>(() => {
+        const sess = getCachedSessionInfo();
+        return Boolean(sess?.isAdmin || sess?.canAdjudicate);
+    });
     const [hasSession, setHasSession] = useState<boolean>(() => Boolean(getCachedSessionInfo()));
     const [webRelayByLane, setWebRelayByLane] = useState<Map<string, LaneWebRelayStatusEntry>>(new Map());
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
@@ -191,9 +196,11 @@ export default function HealthPage() {
     useEffect(() => {
         const cached = getCachedSessionInfo();
         setIsAdmin(Boolean(cached?.isAdmin));
+        setCanAcknowledge(Boolean(cached?.isAdmin || cached?.canAdjudicate));
         setHasSession(Boolean(cached));
         return subscribeSessionInfo((sess) => {
             setIsAdmin(Boolean(sess?.isAdmin));
+            setCanAcknowledge(Boolean(sess?.isAdmin || sess?.canAdjudicate));
             setHasSession(Boolean(sess));
         });
     }, []);
@@ -335,6 +342,11 @@ export default function HealthPage() {
 
             <GatewayTlsStatusBanner status={gatewayTlsStatus}/>
             <UpsStatusPanel status={upsStatus}/>
+            <SubsystemDiagnosticsConsole
+                enabled={hasSession}
+                isAdmin={isAdmin}
+                canAcknowledge={canAcknowledge}
+            />
 
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 <Chip color="success" variant="outlined" label={`${t("healthyLanes")}: ${summary.healthy}`}/>
