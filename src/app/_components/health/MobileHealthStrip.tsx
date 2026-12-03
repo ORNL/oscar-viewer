@@ -82,6 +82,14 @@ function RuntimeSparkline({
     );
 }
 
+function formatFirmwareSuffix(raw: string | null | undefined): string {
+    const trimmed = raw?.trim() ?? "";
+    if (!trimmed || /^(unknown|n\/a|none|null|-)$/i.test(trimmed)) {
+        return "";
+    }
+    return /^v\d/i.test(trimmed) ? ` · ${trimmed}` : ` · v${trimmed}`;
+}
+
 export default function MobileHealthStrip({units}: MobileHealthStripProps) {
     const {t} = useLanguage();
     const theme = useTheme();
@@ -178,7 +186,7 @@ export default function MobileHealthStrip({units}: MobileHealthStripProps) {
                                                 </MuiLink>
                                                 <Typography variant="caption" color="text.secondary" display="block">
                                                     {unit.deviceModel}
-                                                    {unit.firmwareVersion ? ` · v${unit.firmwareVersion}` : ""}
+                                                    {formatFirmwareSuffix(unit.firmwareVersion)}
                                                 </Typography>
                                             </Box>
                                             <Chip

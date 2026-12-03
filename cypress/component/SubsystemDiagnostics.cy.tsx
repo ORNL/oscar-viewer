@@ -1474,4 +1474,62 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             expect(await fetchAssessmentRules()).to.equal(null);
         });
     });
+
+    it("omits lane-view drilldown links on HOST indicators and suppresses unknown mobile firmware labels", () => {
+        const hostAndMobileData: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            indicators: [
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[0],
+                    indicatorId: "ind-host-ups",
+                    dtcCode: "DIAG-UPS-POWER-QUALITY",
+                    domain: "HOST",
+                    severity: "CRITICAL",
+                    targetUid: "urn:oscar:host:ups",
+                    targetLabel: "Host UPS Power Protection",
+                    drilldownLinks: {laneView: null, eventLog: null},
+                },
+            ],
+            mobileUnits: [
+                {
+                    deviceUid: "urn:osh:sensor:rs350:mobile-backpack-01",
+                    label: "RS350-01",
+                    deviceModel: "RS-350",
+                    firmwareVersion: "unknown",
+                    status: "MAINTENANCE",
+                    estimatedFullRuntimeMin: 335,
+                },
+                {
+                    deviceUid: "urn:osh:sensor:kromek:d5-walker-01",
+                    label: "D5-01",
+                    deviceModel: "Kromek D5",
+                    firmwareVersion: "v2.4.1",
+                    status: "OK",
+                    estimatedFullRuntimeMin: 520,
+                },
+            ],
+        };
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={hostAndMobileData}
+                isAdmin={false}
+            />,
+            "light",
+        ));
+
+        cy.get('[data-testid="dtc-card-DIAG-UPS-POWER-QUALITY-Host-UPS-Power-Protection"]')
+            .should("be.visible")
+            .and("not.contain.text", "Inspect Lane Trends");
+
+        cy.get('[data-testid="mobile-health-card-RS350-01"]')
+            .should("be.visible")
+            .and("contain.text", "RS-350")
+            .and("not.contain.text", "vunknown");
+
+        cy.get('[data-testid="mobile-health-card-D5-01"]')
+            .should("be.visible")
+            .and("contain.text", "Kromek D5 · v2.4.1")
+            .and("not.contain.text", "vv2.4.1");
+    });
 });

@@ -765,7 +765,13 @@ export default function SubsystemDiagnosticsConsole({
                                 const advisorLabel = ind.advisorId
                                     ? (advisorNames.get(ind.advisorId) ?? ind.advisorId)
                                     : null;
-                                const laneHref = buildDrilldownHref(ind.drilldownLinks?.laneView, ind.targetLabel);
+                                const laneFallbackLabel = !ind.drilldownLinks &&
+                                    ind.domain === "SENSORS" &&
+                                    ind.targetLabel &&
+                                    !ind.targetLabel.startsWith("Site ")
+                                    ? ind.targetLabel
+                                    : undefined;
+                                const laneHref = buildDrilldownHref(ind.drilldownLinks?.laneView, laneFallbackLabel);
                                 const eventLogHref = buildDrilldownHref(ind.drilldownLinks?.eventLog);
                                 const trimmedRuleId = ind.ruleId?.trim() || "";
                                 const trimmedRuleVersion = ind.ruleVersion?.trim() || "";
