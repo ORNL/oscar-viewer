@@ -29,6 +29,8 @@ import {
 } from "../../src/lib/layout/PageConfigTypes";
 import {validateExportedConfig} from "../../src/lib/layout/ConfigValidation";
 import {
+    type BackfillStatus,
+    controlDiagnosticsBackfill,
     type ExceptionStripSummary,
     fetchHostHealthTrendsSafe,
     fetchLaneHealthTrendsSafe,
@@ -819,5 +821,437 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             ],
         });
         expect(validated.ok).to.equal(true);
+    });
+
+    it("renders Historical Backfill banner in RUNNING, PAUSED, and FAILED states with admin Pause/Resume/Retry actions", () => {
+        const backfillRunning: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2025-09",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 15,
+            monthsTotal: 36,
+            percentComplete: 42,
+            observationsScanned: 1_240_000,
+            rollupsWritten: 18_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:45:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+        const backfillPaused: BackfillStatus = {
+            ...backfillRunning,
+            state: "PAUSED",
+            updatedAt: "2026-12-03T01:46:00Z",
+        };
+        const backfillFailed: BackfillStatus = {
+            ...backfillRunning,
+            state: "FAILED",
+            monthsCompleted: 12,
+            percentComplete: 33,
+            lastError: "DuckDB read timeout on archive partition 2023-04",
+        };
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            if (req.body?.action === "pause") {
+                req.reply({statusCode: 200, body: backfillPaused});
+                return;
+            }
+            if (req.body?.action === "resume") {
+                req.reply({statusCode: 200, body: backfillRunning});
+                return;
+            }
+            req.reply({statusCode: 400, body: {error: "Unexpected action"}});
+        }).as("backfillControl");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillRunning}}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Indexing historical archive (newest-first)").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "42%");
+            cy.get('[data-testid="subsystem-health-backfill-months"]').should("contain.text", "15 / 36 months");
+            cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "Current month: 2025-09");
+            cy.get('progress[data-testid="subsystem-health-backfill-progress"]')
+                .should("have.attr", "max", "100")
+                .and("have.attr", "value", "42");
+            cy.contains("Recent 90-day diagnostics appear first").should("be.visible");
+            cy.contains("without impacting live lane monitoring").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("be.visible")
+                .and("contain.text", "Pause")
+                .click();
+        });
+
+        cy.wait("@backfillControl").its("request.body").should("deep.equal", {action: "pause"});
+
+        // Now PAUSED: current month hidden, Resume button visible
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Historical archive indexing paused").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("not.exist");
+            cy.get('[data-testid="subsystem-health-backfill-months"]').should("contain.text", "15 / 36 months");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("contain.text", "Resume")
+                .click();
+        });
+
+        cy.wait("@backfillControl").its("request.body").should("deep.equal", {action: "resume"});
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("contain.text", "Indexing historical archive (newest-first)");
+
+        // FAILED state in dark mode with lastError, failed retry error feedback, and successful retry
+        let retryAttempt = 0;
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            expect(req.body).to.deep.equal({action: "resume"});
+            retryAttempt += 1;
+            if (retryAttempt === 1) {
+                req.reply({statusCode: 500, body: {error: "Backfill worker busy"}});
+                return;
+            }
+            req.reply({statusCode: 200, body: backfillRunning});
+        }).as("backfillRetry");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillFailed}}
+                isAdmin
+                canAcknowledge
+            />,
+            "dark",
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible").within(() => {
+            cy.contains("Historical archive indexing encountered an error").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-error"]')
+                .should("contain.text", "DuckDB read timeout on archive partition 2023-04");
+            cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]')
+                .should("contain.text", "Retry")
+                .click();
+        });
+
+        cy.wait("@backfillRetry");
+        cy.get('[data-testid="subsystem-health-backfill-action-error"]')
+            .should("be.visible")
+            .and("contain.text", "Backfill worker busy");
+
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').click();
+        cy.wait("@backfillRetry");
+        cy.get('[data-testid="subsystem-health-backfill-action-error"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("contain.text", "Indexing historical archive (newest-first)");
+    });
+
+    it("renders quiet COMPLETED backfill footer and requires confirmation before admin rebuild", () => {
+        const backfillCompleted: BackfillStatus = {
+            state: "COMPLETED",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: null,
+            oldestArchiveMonth: "2021-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 72,
+            monthsTotal: 72,
+            percentComplete: 100,
+            observationsScanned: 18_500_000,
+            rollupsWritten: 410_000,
+            startedAt: "2026-12-01T00:00:00Z",
+            updatedAt: "2026-12-02T12:00:00Z",
+            completedAt: "2026-12-02T12:00:00Z",
+            lastError: null,
+        };
+        const backfillRebuilding: BackfillStatus = {
+            ...backfillCompleted,
+            state: "RUNNING",
+            currentMonth: "2026-12",
+            monthsCompleted: 0,
+            percentComplete: 0,
+            completedAt: null,
+        };
+
+        let rebuildCalls = 0;
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/backfill", (req) => {
+            rebuildCalls += 1;
+            expect(req.body).to.deep.equal({action: "rebuild"});
+            req.reply({statusCode: 200, body: backfillRebuilding});
+        }).as("rebuildBackfill");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: backfillCompleted}}
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("be.visible").within(() => {
+            cy.contains("2021-01 – 2026-12").should("be.visible");
+            cy.contains("72 months").should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]')
+                .should("be.visible")
+                .and("contain.text", "Rebuild Historical Rollups")
+                .click();
+        });
+
+        // Native modal <dialog> opens without redundant ARIA role/aria-modal; cancelling does not call POST
+        cy.get('dialog[data-testid="subsystem-health-backfill-rebuild-dialog"]').should(($dlg) => {
+            expect($dlg).to.be.visible;
+            expect($dlg.attr("role")).to.equal(undefined);
+            expect($dlg.attr("aria-modal")).to.equal(undefined);
+            expect(($dlg[0] as HTMLDialogElement).open).to.equal(true);
+        });
+
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-cancel-btn"]').click();
+        cy.get('dialog[data-testid="subsystem-health-backfill-rebuild-dialog"]').should("have.prop", "open", false);
+        cy.then(() => {
+            expect(rebuildCalls).to.equal(0);
+        });
+
+        // Re-open and confirm rebuild
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]').click();
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-confirm-btn"]').click();
+        cy.wait("@rebuildBackfill");
+        cy.then(() => {
+            expect(rebuildCalls).to.equal(1);
+        });
+
+        cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Current month: 2026-12");
+    });
+
+    it("hides backfill admin buttons for non-admins and handles undefined, IDLE, DISABLED, and 0-month COMPLETED gracefully", () => {
+        const runningStatus: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: false,
+            currentMonth: "2025-11",
+            oldestArchiveMonth: "2025-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 10,
+            monthsTotal: 24,
+            percentComplete: 41.7,
+            observationsScanned: 500_000,
+            rollupsWritten: 8_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:15:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+
+        // Non-admin sees progress banner without toggle button
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: runningStatus}}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Indexing historical archive")
+            .and("not.contain.text", "newest-first");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        // Non-admin in PAUSED & FAILED also sees no toggle button
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: {...runningStatus, state: "PAUSED"}}}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, backfill: {...runningStatus, state: "FAILED", lastError: "IO error"}}}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("be.visible");
+        cy.get('[data-testid="subsystem-health-backfill-toggle-btn"]').should("not.exist");
+
+        // Non-admin in COMPLETED sees quiet metadata line without rebuild button or dialog
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{
+                    ...SAMPLE_DIAGNOSTICS,
+                    backfill: {
+                        ...runningStatus,
+                        state: "COMPLETED",
+                        monthsCompleted: 24,
+                        monthsTotal: 24,
+                        percentComplete: 100,
+                    },
+                }}
+                isAdmin={false}
+            />,
+        ));
+        cy.get('[data-testid="subsystem-health-backfill-complete"]')
+            .should("be.visible")
+            .and("contain.text", "2025-01 – 2026-12")
+            .and("contain.text", "24 months");
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-btn"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-rebuild-dialog"]').should("not.exist");
+
+        // Backward compatibility: backfill undefined, null, IDLE, DISABLED, and COMPLETED with monthsTotal === 0
+        const quietPayloads: Array<BackfillStatus | null | undefined> = [
+            undefined,
+            null,
+            {...runningStatus, state: "IDLE", monthsCompleted: 0, monthsTotal: 0, percentComplete: 0},
+            {...runningStatus, state: "DISABLED", enabled: false, monthsCompleted: 0, monthsTotal: 0, percentComplete: 0},
+            {...runningStatus, state: "COMPLETED", monthsCompleted: 0, monthsTotal: 0, percentComplete: 100},
+        ];
+
+        quietPayloads.forEach((backfill) => {
+            cy.mount(wrapProviders(
+                <SubsystemDiagnosticsConsole
+                    initialData={{...SAMPLE_DIAGNOSTICS, backfill}}
+                    isAdmin
+                />,
+            ));
+            cy.get('[data-testid="diagnostics-console"]').should("be.visible");
+            cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+            cy.get('[data-testid="subsystem-health-backfill-complete"]').should("not.exist");
+        });
+    });
+
+    it("softly auto-refreshes while backfill is RUNNING and stops once COMPLETED", () => {
+        const runningStep1: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2025-09",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 15,
+            monthsTotal: 36,
+            percentComplete: 42,
+            observationsScanned: 1_000_000,
+            rollupsWritten: 12_000,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:10:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+        const runningStep2: BackfillStatus = {
+            ...runningStep1,
+            currentMonth: "2024-09",
+            monthsCompleted: 27,
+            percentComplete: 75,
+            updatedAt: "2026-12-03T01:11:00Z",
+        };
+        const completedStep3: BackfillStatus = {
+            ...runningStep1,
+            state: "COMPLETED",
+            currentMonth: null,
+            monthsCompleted: 36,
+            percentComplete: 100,
+            completedAt: "2026-12-03T01:12:00Z",
+        };
+
+        let getCount = 0;
+        cy.intercept({method: "GET", pathname: "/sensorhub/oscar/diagnostics/subsystems"}, (req) => {
+            getCount += 1;
+            const backfill = getCount === 1
+                ? runningStep1
+                : getCount === 2
+                    ? runningStep2
+                    : completedStep3;
+            req.reply({
+                statusCode: 200,
+                body: {...SAMPLE_DIAGNOSTICS, backfill},
+            });
+        }).as("diagSoftPoll");
+
+        cy.clock(Date.now(), ["setInterval", "clearInterval"]);
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole enabled isAdmin/>,
+        ));
+
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "42%");
+        cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "2025-09");
+
+        // Advance 7s soft backfill interval -> progresses to 75%
+        cy.tick(7_000);
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-percent"]').should("contain.text", "75%");
+        cy.get('[data-testid="subsystem-health-backfill-current-month"]').should("contain.text", "2024-09");
+
+        // Advance another 7s -> transitions to COMPLETED and announces politely
+        cy.tick(7_000);
+        cy.wait("@diagSoftPoll");
+        cy.get('[data-testid="subsystem-health-backfill-banner"]').should("not.exist");
+        cy.get('[data-testid="subsystem-health-backfill-complete"]')
+            .should("be.visible")
+            .and("contain.text", "2024-01 – 2026-12")
+            .and("contain.text", "36 months");
+        cy.get('[data-testid="subsystem-health-backfill-live-status"]')
+            .should("contain.text", "Historical archive indexing completed (36 months).");
+
+        // Advance 21s more (3 backfill intervals, still well under the 60s normal poll): no extra GETs fired
+        cy.tick(21_000);
+        cy.then(() => {
+            expect(getCount).to.equal(3);
+        });
+    });
+
+    it("falls back across diagnostics bases in controlDiagnosticsBackfill on 404", () => {
+        const startedStatus: BackfillStatus = {
+            state: "RUNNING",
+            enabled: true,
+            newestFirst: true,
+            currentMonth: "2026-12",
+            oldestArchiveMonth: "2024-01",
+            newestArchiveMonth: "2026-12",
+            monthsCompleted: 0,
+            monthsTotal: 36,
+            percentComplete: 0,
+            observationsScanned: 0,
+            rollupsWritten: 0,
+            startedAt: "2026-12-03T01:00:00Z",
+            updatedAt: "2026-12-03T01:00:00Z",
+            completedAt: null,
+            lastError: null,
+        };
+
+        const postedUrls: string[] = [];
+        const postedBodies: string[] = [];
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL, init?: RequestInit) => {
+            const url = String(input);
+            postedUrls.push(url);
+            postedBodies.push(String(init?.body ?? ""));
+            if (url === "/sensorhub/oscar/diagnostics/backfill") {
+                return new Response("", {status: 404});
+            }
+            return new Response(JSON.stringify(startedStatus), {
+                status: 200,
+                headers: {"Content-Type": "application/json"},
+            });
+        });
+
+        cy.then(async () => {
+            const result = await controlDiagnosticsBackfill("start");
+            expect(result.state).to.equal("RUNNING");
+            expect(postedUrls).to.deep.equal([
+                "/sensorhub/oscar/diagnostics/backfill",
+                "/oscar/diagnostics/backfill",
+            ]);
+            expect(postedBodies).to.deep.equal([
+                JSON.stringify({action: "start"}),
+                JSON.stringify({action: "start"}),
+            ]);
+        });
     });
 });

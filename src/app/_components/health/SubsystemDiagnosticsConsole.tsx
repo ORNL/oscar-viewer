@@ -5,7 +5,7 @@
  * All Rights Reserved
  */
 
-import React, {useCallback, useContext, useEffect, useId, useMemo, useState} from "react";
+import React, {useCallback, useContext, useEffect, useId, useMemo, useRef, useState} from "react";
 import {
     Alert,
     Box,
@@ -50,6 +50,9 @@ import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {
     acknowledgeDiagnosticIndicator,
     type ActiveWeatherNotice,
+    type BackfillControlAction,
+    type BackfillState,
+    controlDiagnosticsBackfill,
     type DiagnosticAckAction,
     type DiagnosticDomain,
     type DiagnosticIndicator,
@@ -65,6 +68,7 @@ import FleetHealthMatrixHeatmap from "./FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "./MobileHealthStrip";
 import HostHardwareHealthCard from "./HostHardwareHealthCard";
 import FleetReliabilityExportDialog from "./FleetReliabilityExportDialog";
+import HistoricalBackfillBanner, {HistoricalBackfillFooter} from "./HistoricalBackfillBanner";
 
 export interface SubsystemDiagnosticsConsoleProps {
     /** Optional preloaded diagnostics snapshot (bypasses initial network fetch when supplied). */
@@ -82,6 +86,7 @@ export interface SubsystemDiagnosticsConsoleProps {
 }
 
 const POLL_INTERVAL_MS = 60_000;
+const BACKFILL_POLL_INTERVAL_MS = 7_000;
 
 const ACK_ACTIONS: ReadonlyArray<{value: DiagnosticAckAction; labelKey: string}> = [
     {value: "SNOOZE_24H", labelKey: "diagAckSnooze24h"},
@@ -269,6 +274,12 @@ export default function SubsystemDiagnosticsConsole({
     const [ackSubmitting, setAckSubmitting] = useState(false);
     const [ackError, setAckError] = useState<string | null>(null);
 
+    // Historical rollup backfill admin controls & polite completion announcement
+    const [backfillActionPending, setBackfillActionPending] = useState(false);
+    const [backfillActionError, setBackfillActionError] = useState<string | null>(null);
+    const [backfillStatusAnnouncement, setBackfillStatusAnnouncement] = useState("");
+    const prevBackfillStateRef = useRef<BackfillState | null>(initialData?.backfill?.state ?? null);
+
     const hasControlledInitial = initialData !== undefined;
 
     useEffect(() => {
@@ -357,6 +368,81 @@ export default function SubsystemDiagnosticsConsole({
             }
         };
     }, [domain, effectiveViewKey, enabled, hasControlledInitial, includeDismissed]);
+
+    const backfillState = data?.backfill?.state ?? null;
+    const backfillMonthsCompleted = data?.backfill?.monthsCompleted ?? 0;
+    const isBackfillRunning = backfillState === "RUNNING";
+
+    // Soft background polling while historical rollup backfill is RUNNING;
+    // stops cleanly on unmount or once COMPLETED / PAUSED / FAILED.
+    useEffect(() => {
+        if (!enabled || hasControlledInitial || !isBackfillRunning) {
+            return;
+        }
+        let active = true;
+        let inFlight: AbortController | null = null;
+
+        const softPoll = async () => {
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            inFlight?.abort();
+            const controller = new AbortController();
+            inFlight = controller;
+            const payload = await fetchSubsystemDiagnosticsSafe({
+                domain,
+                view: effectiveViewKey,
+                includeDismissed,
+                windowDays: 30,
+                signal: controller.signal,
+                priority: "low",
+            });
+            if (active && !controller.signal.aborted && payload) {
+                setData(payload);
+            }
+        };
+
+        const timer = window.setInterval(() => {
+            void softPoll();
+        }, BACKFILL_POLL_INTERVAL_MS);
+
+        return () => {
+            active = false;
+            inFlight?.abort();
+            window.clearInterval(timer);
+        };
+    }, [domain, effectiveViewKey, enabled, hasControlledInitial, includeDismissed, isBackfillRunning]);
+
+    useEffect(() => {
+        const previous = prevBackfillStateRef.current;
+        if (previous === "RUNNING" && backfillState === "COMPLETED") {
+            setBackfillStatusAnnouncement(
+                t("diagBackfillCompletedAnnouncement", {months: backfillMonthsCompleted}),
+            );
+        } else if (backfillState === "RUNNING") {
+            setBackfillStatusAnnouncement("");
+        }
+        if (previous !== backfillState) {
+            setBackfillActionError(null);
+        }
+        prevBackfillStateRef.current = backfillState;
+    }, [backfillMonthsCompleted, backfillState, t]);
+
+    const handleBackfillAction = useCallback(async (action: BackfillControlAction) => {
+        if (!isAdmin) return;
+        setBackfillActionPending(true);
+        setBackfillActionError(null);
+        try {
+            const updated = await controlDiagnosticsBackfill(action);
+            setData((prev) => (prev ? {...prev, backfill: updated} : prev));
+        } catch (err) {
+            setBackfillActionError(
+                err instanceof Error ? err.message : t("diagBackfillActionFailed"),
+            );
+        } finally {
+            setBackfillActionPending(false);
+        }
+    }, [isAdmin, t]);
 
     const advisorNames = useMemo(() => {
         const map = new Map<string, string>();
@@ -601,6 +687,16 @@ export default function SubsystemDiagnosticsConsole({
                             <Tab value="HOST" label={`${t("diagDomainHost")} (${domainCounts.HOST})`} data-testid="diagnostics-tab-HOST"/>
                         </Tabs>
                     </Box>
+
+                    {/* Historical rollup backfill progress banner (RUNNING / PAUSED / FAILED) */}
+                    <HistoricalBackfillBanner
+                        backfill={data.backfill}
+                        isAdmin={isAdmin}
+                        compact={compact}
+                        actionPending={backfillActionPending}
+                        actionError={backfillActionError}
+                        onControlAction={isAdmin ? handleBackfillAction : undefined}
+                    />
 
                     {/* Informational weather context notice */}
                     {weatherNotice && (
@@ -935,8 +1031,26 @@ export default function SubsystemDiagnosticsConsole({
                     {showHostCard && (
                         <HostHardwareHealthCard snapshot={data.hostSnapshot}/>
                     )}
+
+                    {/* Quiet historical rollup archive completion footer (COMPLETED & monthsTotal > 0) */}
+                    <HistoricalBackfillFooter
+                        backfill={data.backfill}
+                        isAdmin={isAdmin}
+                        actionPending={backfillActionPending}
+                        actionError={backfillActionError}
+                        onControlAction={isAdmin ? handleBackfillAction : undefined}
+                    />
                 </Stack>
             </Paper>
+
+            <div
+                className="oscar-backfill-sr-only"
+                role="status"
+                aria-live="polite"
+                data-testid="subsystem-health-backfill-live-status"
+            >
+                {backfillStatusAnnouncement}
+            </div>
 
             {/* Acknowledge / Snooze / Dismiss / Resolve Dialog */}
             <Dialog

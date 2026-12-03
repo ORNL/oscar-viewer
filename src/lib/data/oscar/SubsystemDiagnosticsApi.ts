@@ -198,6 +198,28 @@ export interface ActiveWeatherNoticeObject {
 
 export type ActiveWeatherNotice = string | ActiveWeatherNoticeObject | null;
 
+export type BackfillState = "IDLE" | "RUNNING" | "PAUSED" | "COMPLETED" | "FAILED" | "DISABLED";
+
+export type BackfillControlAction = "start" | "pause" | "resume" | "rebuild";
+
+export interface BackfillStatus {
+    state: BackfillState;
+    enabled: boolean;
+    newestFirst: boolean;
+    currentMonth: string | null;
+    oldestArchiveMonth: string | null;
+    newestArchiveMonth: string | null;
+    monthsCompleted: number;
+    monthsTotal: number;
+    percentComplete: number;
+    observationsScanned: number;
+    rollupsWritten: number;
+    startedAt: string | null;
+    updatedAt: string | null;
+    completedAt: string | null;
+    lastError: string | null;
+}
+
 export interface SubsystemDiagnosticsResponse {
     schemaVersion: number;
     generatedAt: string;
@@ -211,6 +233,7 @@ export interface SubsystemDiagnosticsResponse {
     indicators: DiagnosticIndicator[];
     serviceAnnotations: ServiceAnnotation[];
     advisors: DiagnosticAdvisorMetadata[];
+    backfill?: BackfillStatus | null;
 }
 
 export interface NationalHealthSummary {
@@ -750,6 +773,33 @@ export async function downloadFleetReliabilityExport(
         const defaultName = `oscar-fleet-reliability-${body.windowDays}d-${new Date().toISOString().slice(0, 10)}.json`;
         const filename = parseFilenameFromContentDisposition(res.headers.get("Content-Disposition")) ?? defaultName;
         return {blob, filename};
+    }
+    throw new Error(lastError);
+}
+
+export async function controlDiagnosticsBackfill(
+    action: BackfillControlAction,
+    options?: {signal?: AbortSignal},
+): Promise<BackfillStatus> {
+    let lastError = "Historical backfill control endpoint unavailable";
+    for (const base of DIAGNOSTICS_BASES) {
+        const url = `${base}/backfill`;
+        const res = await fetch(url, buildPostInit(url, {action}, options?.signal));
+        if (res.status === 404) {
+            lastError = await parseErrorMessage(res);
+            continue;
+        }
+        if (!res.ok) {
+            throw new Error(await parseErrorMessage(res));
+        }
+        const data = await res.json();
+        if (data && typeof data === "object" && typeof data.state === "string") {
+            return data as BackfillStatus;
+        }
+        if (data && typeof data === "object" && data.backfill && typeof data.backfill.state === "string") {
+            return data.backfill as BackfillStatus;
+        }
+        throw new Error("Invalid backfill status response");
     }
     throw new Error(lastError);
 }
