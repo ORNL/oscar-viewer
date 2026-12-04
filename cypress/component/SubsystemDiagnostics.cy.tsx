@@ -29,9 +29,11 @@ import {
 } from "../../src/lib/layout/PageConfigTypes";
 import {validateExportedConfig} from "../../src/lib/layout/ConfigValidation";
 import {
+    acknowledgeSubsystemsBatch,
     type AssessmentRulesResponse,
     type BackfillStatus,
     controlDiagnosticsBackfill,
+    type DiagnosticIndicator,
     type ExceptionStripSummary,
     fetchAssessmentRules,
     fetchHostHealthTrendsSafe,
@@ -1656,6 +1658,392 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             cy.get('[data-testid="dtc-state-deferred-maintenance"]')
                 .should("be.visible")
                 .and("contain.text", "Pending Maintenance (Hidden on Dashboard)");
+        });
+    });
+
+    it("supports multi-select row checkboxes without toggling accordion expansion, shows/clears bulk action bar, clears on tab switch, and prunes disappeared IDs on refresh", () => {
+        const ind1 = SAMPLE_DIAGNOSTICS.indicators[0]; // Lane07, SENSORS, DIAG-GAMMA-DIURNAL
+        const ind2 = SAMPLE_DIAGNOSTICS.indicators[1]; // OSCAR-Host, HOST, DIAG-HOST-STORAGE-THERMAL
+        const ind3: DiagnosticIndicator = {
+            ...SAMPLE_DIAGNOSTICS.indicators[2],
+            indicatorId: "ind-active-cam-03",
+            targetUid: "urn:osh:system:lane:lane-03",
+            targetLabel: "Lane03",
+            state: "ACTIVE",
+            ack: null,
+        };
+        const ind4: DiagnosticIndicator = {
+            ...SAMPLE_DIAGNOSTICS.indicators[2],
+            indicatorId: "ind-active-cam-04",
+            targetUid: "urn:osh:system:lane:lane-04",
+            targetLabel: "Lane04",
+            state: "ACTIVE",
+            ack: null,
+        };
+
+        const initialFour: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            indicators: [ind1, ind2, ind3, ind4],
+        };
+
+        function LiveRefreshHarness() {
+            const [diag, setDiag] = useState<SubsystemDiagnosticsResponse>(initialFour);
+            return (
+                <div>
+                    <button
+                        type="button"
+                        data-testid="simulate-live-refresh-remove-lane03"
+                        onClick={() =>
+                            setDiag((prev) => ({
+                                ...prev,
+                                indicators: prev.indicators.filter((i) => i.indicatorId !== "ind-active-cam-03"),
+                            }))
+                        }
+                    >
+                        Refresh Remove Lane03
+                    </button>
+                    <SubsystemDiagnosticsConsole
+                        controlledData={diag}
+                        onControlledDataChange={setDiag}
+                        isAdmin
+                        canAcknowledge
+                    />
+                </div>
+            );
+        }
+
+        cy.mount(wrapProviders(<LiveRefreshHarness/>));
+
+        // Zero visual clutter by default: bulk bar does not exist until >= 1 row is selected
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-select-all-visible"]').should("be.visible");
+
+        // > 3 rows start collapsed; checking row checkbox must NOT expand the accordion
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("have.prop", "open", false);
+        cy.get('[data-testid="dtc-select-DIAG-GAMMA-DIURNAL-Lane07"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("have.prop", "open", false);
+        cy.get('[data-testid="dtc-select-DIAG-GAMMA-DIURNAL-Lane07"] input[type="checkbox"]').should("be.checked");
+
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]')
+            .should("be.visible")
+            .and("have.attr", "role", "toolbar")
+            .and("contain.text", "1 selected");
+
+        // Select a second row -> "2 selected", select-all-visible is indeterminate
+        cy.get('[data-testid="dtc-select-DIAG-CAM-OPTICS-OCR-Lane03"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "2 selected");
+        cy.get('[data-testid="diagnostics-select-all-visible"] input[type="checkbox"]').should("have.prop", "indeterminate", true);
+
+        // Simulated live refresh removing Lane03 auto-prunes its ID from selection -> "1 selected"
+        cy.get('[data-testid="simulate-live-refresh-remove-lane03"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "1 selected");
+
+        // Select all visible -> "3 selected", then Clear button hides the bar
+        cy.get('[data-testid="diagnostics-select-all-visible"] input[type="checkbox"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "3 selected");
+        cy.get('[data-testid="diagnostics-bulk-clear-btn"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("not.exist");
+
+        // Switching domain tabs clears active selection
+        cy.get('[data-testid="dtc-select-DIAG-GAMMA-DIURNAL-Lane07"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("be.visible");
+        cy.get('[data-testid="diagnostics-tab-HOST"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("not.exist");
+    });
+
+    it("supports group-level select-all in By Issue Type view and submits bulk DEFER_FOR_MAINTENANCE and RESOLVE with partial notFoundIds feedback", () => {
+        const makeCam = (idx: number): DiagnosticIndicator => ({
+            ...SAMPLE_DIAGNOSTICS.indicators[2],
+            indicatorId: `ind-cam-0${idx}`,
+            dtcCode: "DIAG-CAM-OPTICS-OCR",
+            domain: "SENSORS",
+            severity: "MAINTENANCE",
+            targetUid: `urn:osh:system:lane:lane-0${idx}`,
+            targetLabel: `Lane0${idx}`,
+            state: "ACTIVE",
+            ack: null,
+        });
+        const makeGamma = (idx: number): DiagnosticIndicator => ({
+            ...SAMPLE_DIAGNOSTICS.indicators[0],
+            indicatorId: `ind-gamma-0${idx}`,
+            dtcCode: "DIAG-GAMMA-DIURNAL",
+            domain: "SENSORS",
+            severity: "CRITICAL",
+            targetUid: `urn:osh:system:lane:lane-0${idx}`,
+            targetLabel: `Lane0${idx}`,
+            state: "ACTIVE",
+            ack: null,
+        });
+
+        const sevenIndicators: DiagnosticIndicator[] = [
+            makeCam(1),
+            makeCam(2),
+            makeCam(3),
+            makeCam(4),
+            makeCam(5),
+            makeGamma(6),
+            makeGamma(7),
+        ];
+
+        cy.intercept("POST", "/sensorhub/oscar/diagnostics/subsystems/acknowledge-batch", (req) => {
+            if (req.body.action === "DEFER_FOR_MAINTENANCE") {
+                expect(req.body).to.deep.equal({
+                    indicatorIds: ["ind-cam-01", "ind-cam-02", "ind-cam-03", "ind-cam-04", "ind-cam-05"],
+                    action: "DEFER_FOR_MAINTENANCE",
+                    note: "Scheduled port-wide camera glass cleaning",
+                    createServiceAnnotation: false,
+                });
+                req.reply({
+                    statusCode: 200,
+                    body: {
+                        requestedCount: 5,
+                        updatedCount: 5,
+                        notFoundCount: 0,
+                        indicators: sevenIndicators.slice(0, 5).map((ind) => ({
+                            ...ind,
+                            state: "DEFERRED_MAINTENANCE",
+                            ack: {
+                                action: "DEFER_FOR_MAINTENANCE",
+                                byUser: "admin",
+                                at: "2026-12-03T03:00:00Z",
+                                until: null,
+                                note: req.body.note,
+                                baselineRate: 1.0,
+                                rearmCount: 0,
+                            },
+                        })),
+                        serviceAnnotations: [],
+                        notFoundIds: [],
+                    },
+                });
+                return;
+            }
+
+            expect(req.body).to.deep.equal({
+                indicatorIds: ["ind-gamma-06", "ind-gamma-07"],
+                action: "RESOLVE",
+                note: "Completed PMT recalibration",
+                createServiceAnnotation: true,
+                serviceCategory: "HARDWARE_REPLACE",
+            });
+            req.reply({
+                statusCode: 200,
+                body: {
+                    requestedCount: 2,
+                    updatedCount: 1,
+                    notFoundCount: 1,
+                    indicators: [
+                        {
+                            ...sevenIndicators[5],
+                            state: "RESOLVED",
+                            resolvedAt: "2026-12-03T03:05:00Z",
+                            ack: {
+                                action: "RESOLVE",
+                                byUser: "admin",
+                                at: "2026-12-03T03:05:00Z",
+                                until: null,
+                                note: req.body.note,
+                                baselineRate: 3.4,
+                                rearmCount: 0,
+                            },
+                        },
+                    ],
+                    serviceAnnotations: [
+                        {
+                            annotationId: "ann-bulk-06",
+                            scopeType: "LANE",
+                            targetUid: "urn:osh:system:lane:lane-06",
+                            targetLabel: "Lane06",
+                            serviceTimeUtc: "2026-12-03T03:05:00Z",
+                            category: "HARDWARE_REPLACE",
+                            summary: req.body.note,
+                            author: "admin",
+                            linkedIndicatorIds: ["ind-gamma-06"],
+                        },
+                    ],
+                    notFoundIds: ["ind-gamma-07"],
+                },
+            });
+        }).as("ackBatch");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, indicators: sevenIndicators}}
+                sectionMode="issues"
+                isAdmin
+                canAcknowledge
+            />,
+        ));
+
+        // >= 6 shared DTCs auto-defaults to By Issue Type
+        cy.get('[data-testid="diagnostics-group-by-type"]').should("have.attr", "aria-pressed", "true");
+
+        // Selecting all 7 shows up to 6 preview chips + "+1 more" in the Bulk Dialog
+        cy.get('[data-testid="diagnostics-select-all-visible"] input[type="checkbox"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "7 selected");
+        cy.get('[data-testid="diagnostics-bulk-snooze-btn"]').click();
+        cy.get('[data-testid="diagnostics-bulk-dialog"]').should("be.visible").within(() => {
+            cy.get('[data-testid="diagnostics-bulk-targets-more"]').should("contain.text", "+1 more");
+            cy.get('[data-testid="diagnostics-bulk-action-select"]').should("contain.text", "Snooze for 7 days");
+            cy.contains("button", "Cancel").click();
+        });
+        cy.get('[data-testid="diagnostics-bulk-clear-btn"]').click();
+
+        // Check one item in DIAG-CAM-OPTICS-OCR -> group checkbox becomes indeterminate without collapsing group
+        cy.get('[data-testid="dtc-group-DIAG-CAM-OPTICS-OCR"]').should("have.prop", "open", true);
+        cy.get('[data-testid="dtc-select-DIAG-CAM-OPTICS-OCR-Lane01"]').click();
+        cy.get('[data-testid="dtc-group-select-DIAG-CAM-OPTICS-OCR"] input[type="checkbox"]')
+            .should("have.prop", "indeterminate", true);
+
+        // Clicking group-level checkbox selects all 5 targets in DIAG-CAM-OPTICS-OCR without collapsing the group
+        cy.get('[data-testid="dtc-group-select-DIAG-CAM-OPTICS-OCR"]').click();
+        cy.get('[data-testid="dtc-group-DIAG-CAM-OPTICS-OCR"]').should("have.prop", "open", true);
+        cy.get('[data-testid="dtc-group-select-DIAG-CAM-OPTICS-OCR"] input[type="checkbox"]').should("be.checked");
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "5 selected");
+
+        // 1. Submit bulk DEFER_FOR_MAINTENANCE
+        cy.get('[data-testid="diagnostics-bulk-defer-btn"]').click();
+        cy.get('[data-testid="diagnostics-bulk-dialog"]').should("be.visible").within(() => {
+            cy.get('[data-testid="diagnostics-bulk-action-select"]').should("contain.text", "Defer to Maintenance");
+            cy.get('[data-testid="diagnostics-bulk-note-input"]').type("Scheduled port-wide camera glass cleaning");
+            cy.get('[data-testid="diagnostics-bulk-confirm-btn"]').click();
+        });
+
+        cy.wait("@ackBatch");
+        cy.get('[data-testid="diagnostics-bulk-dialog"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-bulk-feedback"]')
+            .should("be.visible")
+            .and("contain.text", "Updated 5 of 5 issues.");
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane01"] [data-testid="dtc-state-deferred-maintenance"]')
+            .should("be.visible");
+
+        // 2. Select DIAG-GAMMA-DIURNAL group (2 items) and submit bulk RESOLVE with shared note + service annotation + partial notFoundIds
+        cy.get('[data-testid="dtc-group-select-DIAG-GAMMA-DIURNAL"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "2 selected");
+
+        // Verify More Actions button exposes all 7 actions in dropdown
+        cy.get('[data-testid="diagnostics-bulk-actions-btn"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-select"]').click();
+        [
+            "SNOOZE_24H",
+            "SNOOZE_7D",
+            "SNOOZE_30D",
+            "DEFER_FOR_MAINTENANCE",
+            "DISMISS_AT_BASELINE",
+            "RESOLVE",
+            "REOPEN",
+        ].forEach((action) => {
+            cy.get(`[data-testid="diagnostics-bulk-option-${action}"]`).should("be.visible");
+        });
+        cy.get('[data-testid="diagnostics-bulk-option-RESOLVE"]').click();
+
+        cy.get('[data-testid="diagnostics-bulk-dialog"]').within(() => {
+            cy.get('[data-testid="diagnostics-bulk-note-input"]').type("Completed PMT recalibration");
+            cy.get('[data-testid="diagnostics-bulk-create-annotation-checkbox"] input[type="checkbox"]').check();
+            cy.get('[data-testid="diagnostics-bulk-service-category-select"]').click();
+        });
+        cy.get('[data-testid="diagnostics-bulk-service-cat-HARDWARE_REPLACE"]').click();
+        cy.get('[data-testid="diagnostics-bulk-confirm-btn"]').click();
+
+        cy.wait("@ackBatch");
+        cy.get('[data-testid="diagnostics-bulk-feedback"]')
+            .should("be.visible")
+            .and("contain.text", "Updated 1 of 2 issues (1 no longer found).");
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane06"]').should("not.exist");
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("not.exist");
+
+        // Switch to By Lane view -> group-level select-all works without collapsing lane group
+        cy.get('[data-testid="diagnostics-group-by-lane"]').click();
+        cy.get('[data-testid="dtc-group-Lane01"]').should("have.prop", "open", true);
+        cy.get('[data-testid="dtc-group-select-Lane01"]').click();
+        cy.get('[data-testid="dtc-group-Lane01"]').should("have.prop", "open", true);
+        cy.get('[data-testid="dtc-group-select-Lane01"] input[type="checkbox"]').should("be.checked");
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("contain.text", "1 selected");
+    });
+
+    it("hides bulk selection controls for non-operator viewers, caps Select all visible at 100, and falls back across bases in acknowledgeSubsystemsBatch", () => {
+        const sixIndicators: DiagnosticIndicator[] = Array.from({length: 6}, (_, idx) => ({
+            ...SAMPLE_DIAGNOSTICS.indicators[0],
+            indicatorId: `ind-ro-${idx + 1}`,
+            targetUid: `urn:osh:system:lane:lane-${idx + 1}`,
+            targetLabel: `Lane${String(idx + 1).padStart(2, "0")}`,
+            state: "ACTIVE",
+            ack: null,
+        }));
+
+        // Read-only viewer (canAcknowledge = false): zero checkboxes or bulk controls rendered
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, indicators: sixIndicators}}
+                isAdmin={false}
+                canAcknowledge={false}
+            />,
+        ));
+        cy.get('[data-testid="dtc-group-DIAG-GAMMA-DIURNAL"]').should("be.visible");
+        cy.get('[data-testid="diagnostics-select-all-visible"]').should("not.exist");
+        cy.get('[data-testid^="dtc-select-"]').should("not.exist");
+        cy.get('[data-testid^="dtc-group-select-"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]').should("not.exist");
+        cy.get('[data-testid="diagnostics-bulk-dialog"]').should("not.exist");
+
+        // > 100 visible indicators caps Select all visible gracefully at 100
+        const manyIndicators: DiagnosticIndicator[] = Array.from({length: 105}, (_, idx) => ({
+            ...SAMPLE_DIAGNOSTICS.indicators[0],
+            indicatorId: `ind-cap-${idx + 1}`,
+            targetUid: `urn:osh:system:lane:lane-${idx + 1}`,
+            targetLabel: `Lane${String(idx + 1).padStart(3, "0")}`,
+            state: "ACTIVE",
+            ack: null,
+        }));
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole
+                initialData={{...SAMPLE_DIAGNOSTICS, indicators: manyIndicators}}
+                sectionMode="issues"
+                canAcknowledge
+            />,
+        ));
+        cy.get('[data-testid="diagnostics-select-all-visible"]')
+            .should("be.visible")
+            .and("contain.text", "max 100");
+        cy.get('[data-testid="diagnostics-select-all-visible"] input[type="checkbox"]').click();
+        cy.get('[data-testid="diagnostics-bulk-action-bar"]')
+            .should("be.visible")
+            .and("contain.text", "100 selected");
+        cy.get('[data-testid="diagnostics-bulk-cap-chip"]').should("be.visible");
+
+        // API helper 404 fallback across diagnostics bases
+        const postedUrls: string[] = [];
+        cy.stub(window, "fetch").callsFake(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            postedUrls.push(url);
+            if (url === "/sensorhub/oscar/diagnostics/subsystems/acknowledge-batch") {
+                return new Response("", {status: 404});
+            }
+            return new Response(JSON.stringify({
+                requestedCount: 1,
+                updatedCount: 1,
+                notFoundCount: 0,
+                indicators: [sixIndicators[0]],
+                serviceAnnotations: [],
+                notFoundIds: [],
+            }), {
+                status: 200,
+                headers: {"Content-Type": "application/json"},
+            });
+        });
+
+        cy.then(async () => {
+            const res = await acknowledgeSubsystemsBatch({
+                indicatorIds: ["ind-ro-1"],
+                action: "SNOOZE_24H",
+            });
+            expect(res.updatedCount).to.equal(1);
+            expect(postedUrls).to.deep.equal([
+                "/sensorhub/oscar/diagnostics/subsystems/acknowledge-batch",
+                "/oscar/diagnostics/subsystems/acknowledge-batch",
+            ]);
         });
     });
 });

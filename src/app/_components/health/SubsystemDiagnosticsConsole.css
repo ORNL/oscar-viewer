@@ -113,6 +113,39 @@
     border-top: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.18));
 }
 
+.oscar-dtc-details[data-selected="true"] {
+    box-shadow: inset 0 0 0 1px var(--dtc-focus-color, #1976d2);
+}
+
+/* Contextual sticky bulk triage action toolbar (appears only when >= 1 issue is selected) */
+.oscar-dtc-bulk-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--dtc-bulk-border-color, #1976d2);
+    border-radius: 8px;
+    background: var(--dtc-bulk-bg, #ffffff);
+    box-shadow: var(--dtc-bulk-shadow, 0 2px 8px rgba(15, 23, 42, 0.08));
+}
+
+.oscar-dtc-bulk-bar:focus-within {
+    outline: 1px solid var(--dtc-bulk-border-color, #1976d2);
+}
+
+.oscar-dtc-bulk-separator {
+    display: inline-block;
+    inline-size: 1px;
+    block-size: 1.25rem;
+    border-inline-start: 1px solid var(--dtc-divider-color, rgba(128, 128, 128, 0.35));
+    flex-shrink: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .oscar-dtc-summary::before,
     .oscar-dtc-group-summary::before {
@@ -122,7 +155,16 @@
 
 @media (forced-colors: active) {
     .oscar-dtc-details,
-    .oscar-dtc-group {
+    .oscar-dtc-group,
+    .oscar-dtc-bulk-bar {
         border-color: CanvasText;
+    }
+
+    .oscar-dtc-details[data-selected="true"] {
+        outline: 2px solid Highlight;
+    }
+
+    .oscar-dtc-bulk-separator {
+        border-inline-start-color: CanvasText;
     }
 }
