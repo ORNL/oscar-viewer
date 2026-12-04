@@ -155,6 +155,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             datasource: typeof ConSysApi | undefined,
             container: string,
             title: string,
+            yAxisLabel: string,
             curves: any[],
         ) => {
             if (!datasource || curves.length === 0 || !document.getElementById(container)) return [];
@@ -186,7 +187,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                     responsive: true,
                     scales: {
                         x: detectorTimeScale(),
-                        y: {title: {display: true, text: "CPS"}, position: "left" as const},
+                        y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                     },
                 },
             });
@@ -197,6 +198,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
         const createSeparateCharts = (
             datasource: typeof ConSysApi | undefined,
             chartIds: string[],
+            yAxisLabel: string,
             curves: any[],
         ) => {
             if (!datasource) return [];
@@ -225,7 +227,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         responsive: true,
                         scales: {
                             x: detectorTimeScale(),
-                            y: {title: {display: true, text: "CPS"}, position: "left" as const},
+                            y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                         },
                     },
                 });
@@ -241,11 +243,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         props.datasources.gamma,
                         combinedGammaDetectorChartId,
                         t("chartModeGammaDetectors"),
+                        t("gammaCpsAxis"),
                         createGammaDetectorViewCurves(props.datasources.gamma, labels),
                     ),
                     ...createSeparateCharts(
                         props.datasources.gamma,
                         gammaChartIds,
+                        t("gammaCpsAxis"),
                         createGammaDetectorViewCurves(props.datasources.gamma, labels),
                     ),
                 ]
@@ -256,11 +260,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         props.datasources.neutron,
                         combinedNeutronDetectorChartId,
                         t("chartModeNeutronDetectors"),
+                        t("neutronCpsAxis"),
                         createNeutronDetectorViewCurves(props.datasources.neutron, labels),
                     ),
                     ...createSeparateCharts(
                         props.datasources.neutron,
                         neutronChartIds,
+                        t("neutronCpsAxis"),
                         createNeutronDetectorViewCurves(props.datasources.neutron, labels),
                     ),
                 ]
@@ -391,19 +397,22 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
     }, [props.currentTime, chartViews, eventBounds]);
 
     useEffect(() => {
-        const updateLabels = (view: any, datasetLabels: string[]) => {
+        const updateLabels = (view: any, datasetLabels: string[], yAxisTitle?: string) => {
             if (!view?.chart) return;
 
             view.chart.options.scales.x.title.text = t('time');
+            if (yAxisTitle && view.chart.options?.scales?.y?.title) {
+                view.chart.options.scales.y.title.text = yAxisTitle;
+            }
             view.chart.data.datasets.forEach((dataset: any, index: number) => {
                 if (datasetLabels[index]) dataset.label = datasetLabels[index];
             });
             view.chart.update();
         };
 
-        updateLabels(chartViews.gamma, [t('gamma'), t('threshold')]);
-        updateLabels(chartViews.neutron, [t('neutron')]);
-        updateLabels(chartViews.nsigma, [t('gammaNSigma'), t('threshold')]);
+        updateLabels(chartViews.gamma, [t('gamma'), t('threshold')], t('gammaCpsAxis'));
+        updateLabels(chartViews.neutron, [t('neutron')], t('neutronCpsAxis'));
+        updateLabels(chartViews.nsigma, [t('gammaNSigma'), t('threshold')], 'Nσ');
 
         if (props.currentTime) annotateCharts(props.currentTime);
     }, [language, chartViews, props.currentTime, eventBounds]);
@@ -579,7 +588,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                             t('time'),
                             {padding: 5},
                         ),
-                        y: {title: {display: true, text: 'CPS', padding: 15}, beginAtZero: false}
+                        y: {title: {display: true, text: t('gammaCpsAxis'), padding: 15}, beginAtZero: false}
                     }
                 }
             });
@@ -614,7 +623,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         y: {
                             type: 'linear',
                             position: 'left',
-                            title: {display: true, text: 'CPS', padding: 15},
+                            title: {display: true, text: t('neutronCpsAxis'), padding: 15},
                             beginAtZero: false,
                             ticks: {stepSize: 1}
                         }

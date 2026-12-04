@@ -159,7 +159,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Dashboard (`/`)',
-                summary: 'Real-time site map, live alarm feed, layout customization, and quick adjudication preview drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Active Alarm Table sits above the fold on 50-lane portals, showing only non-zero issue pills or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View.',
+                summary: 'Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), Global Active-Alarm Banner across every route with pulsing lane highlight, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View.',
             },
             {
                 title: 'Events (`/event-log`)',
@@ -167,7 +167,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Status of Health (`/health`)',
-                summary: 'Live connection state (Online, Offline, Waiting) and real-time faults (Gamma High/Low, Neutron High, Tamper, Extended Occupancy), plus Long-Term Status of Health (Predictive Subsystem Health): 19 built-in maintenance indicators with Smart Re-Arming, 14/30-day 50-Lane Fleet Health Matrix, correlated outages, Mobile & Host Hardware panels, Historical Rollup Backfill progress, Assessment Rules & Advisors, Fleet Reliability Export, and configured UPS battery status.',
+                summary: 'Summary-first 4-tab console (`Live Lanes`, `Maintenance Issues`, `Fleet Matrix & Mobile`, and `Host, Power & Rules`) backed by a compact top posture strip. Filter live lanes with clickable status ovals, search by lane/node, jump straight from a lane’s Maintenance badge to compact expandable/grouped diagnostics (19 built-in indicators with Smart Re-Arming), inspect the 14/30-day 50-Lane Fleet Health Matrix and mobile units, or review Host Hardware, UPS battery status, TLS certificate health, Historical Rollup Backfill, Assessment Rules & Advisors, and Fleet Reliability Export.',
             },
             {
                 title: 'Map (`/map`)',
@@ -404,7 +404,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Panel (`/`)',
-                summary: 'Mapa del sitio en vivo, flujo de alarmas, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas activas en primer plano en portales de 50 carriles, mostrando solo etiquetas con incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa.',
+                summary: 'Mapa del sitio en vivo, tabla de Alarmas sin adjudicar con Vista previa del evento (gráficos `Gamma (CPS)` / `Neutrones (CPS)` y selector de isótopos agrupado con `NORM` primero), banner global de alarma activa en todas las rutas con resalte pulsante del carril, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas en primer plano en 50 carriles, mostrando solo incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa.',
             },
             {
                 title: 'Eventos (`/event-log`)',
@@ -412,7 +412,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Estado de salud (`/health`)',
-                summary: 'Estado de conexión en vivo (En línea, Sin conexión, Esperando) y fallos actuales (Gamma alto/bajo, Neutrones altos, Manipulación, Ocupación prolongada), además de Salud a largo plazo (Salud predictiva de subsistemas): 19 indicadores integrados con reactivación inteligente, Matriz de salud de la flota de 14/30 días en 50 carriles, cortes correlacionados, paneles de unidades móviles y hardware del servidor, progreso de indexación histórica, Reglas de evaluación y asesores, Exportación de fiabilidad de flota y estado UPS configurado.',
+                summary: 'Consola de 4 pestañas orientada a resumen (`Carriles en vivo`, `Avisos de mantenimiento`, `Matriz de flota y móviles` y `Servidor, energía y reglas`) con una franja superior compacta de estado. Filtre carriles en vivo con etiquetas clicables y búsqueda, salte desde la insignia de mantenimiento de cada carril a avisos compactos desplegables/agrupados (19 indicadores integrados con reactivación inteligente), revise la Matriz de salud de la flota 14/30 días y unidades móviles, o consulte el hardware del servidor, estado UPS, certificado TLS, indexación histórica, Reglas de evaluación y asesores y Exportación de fiabilidad de flota.',
             },
             {
                 title: 'Mapa (`/map`)',
@@ -649,7 +649,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Tableau de bord (`/`)',
-                summary: 'Carte du site en temps réel, flux d’alarmes, personnalisation des cartes et tiroir d’adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau des alarmes actives d’emblée sur 50 voies, avec uniquement les indicateurs d’anomalies actifs ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle.',
+                summary: 'Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme active sur toutes les vues avec mise en évidence pulsante de la voie, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle.',
             },
             {
                 title: 'Événements (`/event-log`)',
@@ -657,7 +657,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'État de santé (`/health`)',
-                summary: 'État de connexion en direct (En ligne, Hors ligne, En attente) et défauts temps réel (Gamma haut/bas, Neutrons hauts, Sabotage, Occupation prolongée), ainsi que l’État de santé à long terme (Santé prédictive des sous-systèmes) : 19 indicateurs intégrés avec réarmement intelligent, Matrice de santé de la flotte 14/30 jours sur 50 voies, pannes corrélées, panneaux unités mobiles et matériel hôte, progression d’indexation historique, Règles d’évaluation et conseillers, Export fiabilité de flotte et état onduleur (UPS).',
+                summary: 'Console structurée en 4 onglets (`Voies en direct`, `Avis de maintenance`, `Matrice flotte et mobiles` et `Hôte, énergie et règles`) avec bandeau supérieur de synthèse compact. Filtrez les voies en direct à l’aide de pastilles cliquables et de la recherche, accédez directement depuis le badge Maintenance d’une voie aux avis compacts dépliables/groupés (19 indicateurs intégrés avec réarmement intelligent), consultez la Matrice de santé de la flotte 14/30 jours et les unités mobiles, ou vérifiez le matériel hôte, l’état onduleur (UPS), le certificat TLS, l’indexation historique, les Règles d’évaluation et conseillers et l’Export fiabilité de flotte.',
             },
             {
                 title: 'Carte (`/map`)',
@@ -894,7 +894,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         pages: [
             {
                 title: 'Πίνακας ελέγχου (`/`)',
-                summary: 'Ζωντανός χάρτης εγκατάστασης, ροή συναγερμών, προσαρμογή καρτών και γρήγορη αξιολόγηση. Η Κατάσταση λωρίδων ξεκινά συνεπτυγμένη ως λωρίδα εξαιρέσεων ώστε ο πίνακας ενεργών συναγερμών να εμφανίζεται σε πρώτο πλάνο σε 50 λωρίδες, δείχνοντας μόνο ενεργές εξαιρέσεις ή ένδειξη φυσιολογικής λειτουργίας με ανάπτυξη σε 1 κλικ. Οι μη αναγνωσμένοι συναγερμοί εμφανίζονται με έντονη γραφή και συγχρονίζονται μεταξύ σταθμών· φιλτράρετε με Μόνο μη αναγνωσμένοι ή γρήγορα χρονικά παράθυρα (`15λ`, `1ώ`, `24ώ`, `15η`) και επιβεβαιώστε μεμονωμένα, μαζικά ή σε όλη τη Λειτουργική προβολή.',
+                summary: 'Ζωντανός χάρτης εγκατάστασης, πίνακας Μη αξιολογημένων συναγερμών με Προεπισκόπηση συμβάντος (γραφήματα `Γάμμα (CPS)` / `Νετρόνια (CPS)` και ομαδοποιημένος επιλογέας ισοτόπων με `NORM` στην κορυφή), καθολική γραμμή ενεργού συναγερμού σε όλες τις σελίδες με παλλόμενη επισήμανση λωρίδας, προσαρμογή καρτών και γρήγορη αξιολόγηση. Η Κατάσταση λωρίδων ξεκινά συνεπτυγμένη ως λωρίδα εξαιρέσεων ώστε ο πίνακας συναγερμών να εμφανίζεται σε πρώτο πλάνο σε 50 λωρίδες, δείχνοντας μόνο ενεργές εξαιρέσεις ή φυσιολογική λειτουργία με ανάπτυξη σε 1 κλικ. Οι μη αναγνωσμένοι συναγερμοί εμφανίζονται με έντονη γραφή και συγχρονίζονται μεταξύ σταθμών· φιλτράρετε με Μόνο μη αναγνωσμένοι ή γρήγορα χρονικά παράθυρα (`15λ`, `1ώ`, `24ώ`, `15η`) και επιβεβαιώστε μεμονωμένα, μαζικά ή σε όλη τη Λειτουργική προβολή.',
             },
             {
                 title: 'Συμβάντα (`/event-log`)',
@@ -902,7 +902,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Κατάσταση υγείας (`/health`)',
-                summary: 'Ζωντανή κατάσταση σύνδεσης (Σε σύνδεση, Εκτός σύνδεσης, Αναμονή) και βλάβες πραγματικού χρόνου (Γάμμα υψηλό/χαμηλό, Νετρόνια υψηλά, Παραβίαση, Παρατεταμένη διέλευση), καθώς και Μακροχρόνια κατάσταση υγείας (Προγνωστική υγεία υποσυστημάτων): 19 ενσωματωμένοι δείκτες συντήρησης με έξυπνη επανενεργοποίηση, Πίνακας υγείας στόλου 14/30 ημερών για 50 λωρίδες, συσχετισμένες διακοπές, κάρτες κινητών μονάδων και υλικού διακομιστή, πρόοδος ιστορικής ευρετηρίασης, Κανόνες αξιολόγησης & σύμβουλοι, Εξαγωγή αξιοπιστίας στόλου και κατάσταση UPS.',
+                summary: 'Κονσόλα 4 καρτελών προσανατολισμένη στη σύνοψη (`Ζωντανές λωρίδες`, `Ζητήματα συντήρησης`, `Πίνακας στόλου & κινητά` και `Διακομιστής, ισχύς & κανόνες`) με συμπαγή επάνω λωρίδα συνολικής εικόνας. Φιλτράρετε τις ζωντανές λωρίδες με διαδραστικά φίλτρα και αναζήτηση, μεταβείτε από την ένδειξη Συντήρησης μιας λωρίδας στα συμπαγή αναπτυσσόμενα/ομαδοποιημένα διαγνωστικά (19 ενσωματωμένοι δείκτες με έξυπνη επανενεργοποίηση), επιθεωρήστε τον Πίνακα υγείας στόλου 14/30 ημερών και τις κινητές μονάδες, ή ελέγξτε το υλικό διακομιστή, την κατάσταση UPS, το πιστοποιητικό TLS, την ιστορική ευρετηρίαση, τους Κανόνες αξιολόγησης & συμβούλους και την Εξαγωγή αξιοπιστίας στόλου.',
             },
             {
                 title: 'Χάρτης (`/map`)',

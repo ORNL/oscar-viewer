@@ -3051,6 +3051,35 @@ export default function EventTable({
                     {ackStatusMessage}
                 </Box>
             )}
+            {isAlarmTable && !isWidgetMode && (
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    data-testid="dashboard-alarm-table-title"
+                    sx={{
+                        px: 1.5,
+                        py: 1,
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                    }}
+                >
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="h6" component="h2">
+                            {t("unadjudicatedAlarmsTitle")}
+                        </Typography>
+                        <Chip
+                            size="small"
+                            color={tableRowCount > 0 ? "error" : "default"}
+                            variant={tableRowCount > 0 ? "filled" : "outlined"}
+                            label={tableRowCount.toLocaleString(locale)}
+                            data-testid="dashboard-alarm-table-count"
+                            sx={{fontWeight: 700, fontVariantNumeric: "tabular-nums"}}
+                        />
+                    </Stack>
+                </Stack>
+            )}
             {isEventLog && (
                 <Box
                     component="search"

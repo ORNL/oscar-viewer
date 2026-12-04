@@ -26,17 +26,20 @@ import {
     ExpandMoreRounded,
     GppMaybeRounded,
     MonitorHeartRounded,
+    NotificationsActiveRounded,
     OpenInNewRounded,
     SensorsOffRounded,
     VideocamOffRounded,
 } from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
+import type {ActiveLiveAlarm} from "@/lib/state/EventDataSlice";
 import {
     type AffectedSummaryItem,
     type ExceptionStripSummary,
     fetchSubsystemDiagnosticsSafe,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import "@/app/_components/GlobalActiveAlarmBanner.css";
 
 type PillCategory = "cameras" | "rpms" | "tampers" | "maintenance";
 
@@ -46,6 +49,8 @@ export interface CollapsedLaneExceptionStripProps {
     exceptionStrip?: ExceptionStripSummary | null;
     /** Optional total lane count hint shown next to the Lane Status label. */
     laneCount?: number;
+    /** Optional active live radiation alarms surfaced ahead of subsystem exception pills. */
+    activeLiveAlarms?: ActiveLiveAlarm[];
     /** Optional callback invoked before navigating to a lane link (e.g. to sync Redux currentLane). */
     onSelectLane?: (laneName: string) => void;
     /** Controls whether internal polling is enabled when `exceptionStrip` prop is omitted. */
@@ -75,6 +80,7 @@ export default function CollapsedLaneExceptionStrip({
     onExpand,
     exceptionStrip: controlledStrip,
     laneCount,
+    activeLiveAlarms = [],
     onSelectLane,
     fetchEnabled = true,
 }: CollapsedLaneExceptionStripProps) {
@@ -148,7 +154,8 @@ export default function CollapsedLaneExceptionStrip({
     const tampersActive = strip?.tampersActive ?? 0;
     const activeMaintenanceCount = strip?.activeMaintenanceCount ?? 0;
     const criticalMaintenanceCount = strip?.criticalMaintenanceCount ?? 0;
-    const hasAnyIssue = camerasDown > 0 || rpmsOffline > 0 || tampersActive > 0 || activeMaintenanceCount > 0;
+    const hasActiveLiveAlarms = activeLiveAlarms.length > 0;
+    const hasAnyIssue = hasActiveLiveAlarms || camerasDown > 0 || rpmsOffline > 0 || tampersActive > 0 || activeMaintenanceCount > 0;
 
     const popoverItems = useMemo(() => {
         if (!activeCategory || !strip?.affectedSummary) {
@@ -182,7 +189,7 @@ export default function CollapsedLaneExceptionStrip({
         }
     }, [activeCategory, t]);
 
-    const healthHref = scopedHref("/health");
+    const healthHref = scopedHref("/health?tab=issues");
 
     const buildLaneHref = (label: string) => {
         const base = scopedHref("/lane-view");
@@ -222,7 +229,7 @@ export default function CollapsedLaneExceptionStrip({
             sx={{
                 px: 1.5,
                 py: 0.75,
-                borderColor: hasAnyIssue ? "warning.main" : "divider",
+                borderColor: hasActiveLiveAlarms ? "error.main" : hasAnyIssue ? "warning.main" : "divider",
                 borderInlineStartWidth: hasAnyIssue ? 4 : 1,
             }}
         >
@@ -244,6 +251,24 @@ export default function CollapsedLaneExceptionStrip({
                             {t("diagLaneCountCompact", {count: laneCount})}
                         </Typography>
                     )}
+
+                    {activeLiveAlarms.map((alarm) => (
+                        <Button
+                            key={`live-alarm-${alarm.laneName}`}
+                            component="a"
+                            href={buildLaneHref(alarm.laneName)}
+                            size="small"
+                            variant="contained"
+                            color="error"
+                            className="oscar-lane-alarm-pulsing"
+                            startIcon={<NotificationsActiveRounded fontSize="small" aria-hidden="true"/>}
+                            onClick={() => onSelectLane?.(alarm.laneName)}
+                            data-testid={`exception-pill-active-alarm-${alarm.laneName}`}
+                            sx={pillButtonSx}
+                        >
+                            {`${t("alarmBadgeShort")}: ${alarm.laneName}`}
+                        </Button>
+                    ))}
 
                     {strip && !hasAnyIssue && (
                         <Chip

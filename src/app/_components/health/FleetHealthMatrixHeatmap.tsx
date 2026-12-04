@@ -27,6 +27,8 @@ import type {
 
 export interface FleetHealthMatrixHeatmapProps {
     matrix: FleetHealthMatrix | null | undefined;
+    /** Optional callback to jump straight to Maintenance Issues filtered to a lane. */
+    onSelectLaneIssues?: (laneName: string) => void;
 }
 
 const STATE_SYMBOLS: Record<FleetMatrixDailyState, string> = {
@@ -67,7 +69,10 @@ function getStateColors(state: FleetMatrixDailyState, isDark: boolean): {bg: str
     }
 }
 
-export default function FleetHealthMatrixHeatmap({matrix}: FleetHealthMatrixHeatmapProps) {
+export default function FleetHealthMatrixHeatmap({
+    matrix,
+    onSelectLaneIssues,
+}: FleetHealthMatrixHeatmapProps) {
     const {t} = useLanguage();
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
@@ -279,35 +284,80 @@ export default function FleetHealthMatrixHeatmap({matrix}: FleetHealthMatrixHeat
                                         {visibleDays.map((day, dayIdx) => {
                                             const cellState = (rowStates[dayIdx] ?? "UNKNOWN") as FleetMatrixDailyState;
                                             const colors = getStateColors(cellState, isDark);
-                                            const tip = `${row.label} · ${day} · ${stateLabel(cellState)}`;
+                                            const isClickableIssueCell = Boolean(
+                                                onSelectLaneIssues
+                                                && (cellState === "ADVISORY" || cellState === "MAINTENANCE" || cellState === "CRITICAL"),
+                                            );
+                                            const tip = isClickableIssueCell
+                                                ? `${row.label} · ${day} · ${stateLabel(cellState)} — ${t("diagFleetMatrixOpenLaneIssues", {lane: row.label})}`
+                                                : `${row.label} · ${day} · ${stateLabel(cellState)}`;
                                             return (
                                                 <Box component="td" key={`${row.targetUid}-${day}`} sx={{p: 0}}>
                                                     <Tooltip title={tip} arrow>
-                                                        <Box
-                                                            role="img"
-                                                            aria-label={tip}
-                                                            sx={{
-                                                                display: "flex",
-                                                                alignItems: "center",
-                                                                justifyContent: "center",
-                                                                height: 18,
-                                                                minWidth: 16,
-                                                                borderRadius: 0.5,
-                                                                bgcolor: colors.bg,
-                                                                color: colors.fg,
-                                                                border: "1px solid",
-                                                                borderColor: colors.border,
-                                                                fontSize: "0.68rem",
-                                                                fontWeight: 700,
-                                                                lineHeight: 1,
-                                                                userSelect: "none",
-                                                                "@media (forced-colors: active)": {
-                                                                    border: "1px solid CanvasText",
-                                                                },
-                                                            }}
-                                                        >
-                                                            {STATE_SYMBOLS[cellState]}
-                                                        </Box>
+                                                        {isClickableIssueCell ? (
+                                                            <Box
+                                                                component="button"
+                                                                type="button"
+                                                                aria-label={tip}
+                                                                data-testid={`fleet-matrix-cell-${row.label}-${day}`}
+                                                                onClick={() => onSelectLaneIssues?.(row.label)}
+                                                                sx={{
+                                                                    display: "flex",
+                                                                    alignItems: "center",
+                                                                    justifyContent: "center",
+                                                                    width: "100%",
+                                                                    height: 18,
+                                                                    minWidth: 16,
+                                                                    p: 0,
+                                                                    cursor: "pointer",
+                                                                    borderRadius: 0.5,
+                                                                    bgcolor: colors.bg,
+                                                                    color: colors.fg,
+                                                                    border: "1px solid",
+                                                                    borderColor: colors.border,
+                                                                    fontSize: "0.68rem",
+                                                                    fontWeight: 700,
+                                                                    lineHeight: 1,
+                                                                    userSelect: "none",
+                                                                    "&:focus-visible": {
+                                                                        outline: "2px solid",
+                                                                        outlineColor: "primary.main",
+                                                                        outlineOffset: "1px",
+                                                                    },
+                                                                    "@media (forced-colors: active)": {
+                                                                        border: "1px solid CanvasText",
+                                                                    },
+                                                                }}
+                                                            >
+                                                                {STATE_SYMBOLS[cellState]}
+                                                            </Box>
+                                                        ) : (
+                                                            <Box
+                                                                role="img"
+                                                                aria-label={tip}
+                                                                sx={{
+                                                                    display: "flex",
+                                                                    alignItems: "center",
+                                                                    justifyContent: "center",
+                                                                    height: 18,
+                                                                    minWidth: 16,
+                                                                    borderRadius: 0.5,
+                                                                    bgcolor: colors.bg,
+                                                                    color: colors.fg,
+                                                                    border: "1px solid",
+                                                                    borderColor: colors.border,
+                                                                    fontSize: "0.68rem",
+                                                                    fontWeight: 700,
+                                                                    lineHeight: 1,
+                                                                    userSelect: "none",
+                                                                    "@media (forced-colors: active)": {
+                                                                        border: "1px solid CanvasText",
+                                                                    },
+                                                                }}
+                                                            >
+                                                                {STATE_SYMBOLS[cellState]}
+                                                            </Box>
+                                                        )}
                                                     </Tooltip>
                                                 </Box>
                                             );
