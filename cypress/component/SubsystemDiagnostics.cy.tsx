@@ -2395,4 +2395,110 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
         cy.get('[data-testid="dtc-card-DIAG-ACME-FLUX-Flux01"] [data-testid="dtc-observed-telemetry"]')
             .should("contain.text", "Acme custom flux telemetry 99.1 units");
     });
+
+    it("gates multi-condition telemetry and causes strictly on explicit boolean trigger flags so healthy contextual metrics are never reported as faults", () => {
+        const hostThermalOnly: DiagnosticIndicator = {
+            ...SAMPLE_DIAGNOSTICS.indicators[0],
+            indicatorId: "ind-host-thermal-only",
+            dtcCode: "DIAG-HOST-STORAGE-THERMAL",
+            domain: "HOST",
+            severity: "MAINTENANCE",
+            subsystemType: "STORAGE",
+            targetUid: "host:server",
+            targetLabel: "OSCAR Host Server",
+            equipmentFamily: "HOST",
+            ruleId: "oscar.builtin.host.storage-thermal",
+            ruleVersion: "4.1.0",
+            advisorId: "host-ups",
+            state: "ACTIVE",
+            observedText: "Host storage/thermal/maintenance warning: CPU thermal throttling recorded in 10 hours of the last 24h.",
+            metrics: {
+                smartWear: false,
+                thermalThrottle: true,
+                thermalThrottleHours24h: 10,
+                diskBurnRate: false,
+                diskUsedPct: 54.1,
+                staleBackup: false,
+                backupAgeHours: 0.2,
+                tlsExpiry: false,
+                tlsDaysRemaining: 803,
+            },
+            drilldownLinks: {laneView: null, eventLog: null},
+        };
+        const camOcrOnly: DiagnosticIndicator = {
+            ...SAMPLE_DIAGNOSTICS.indicators[0],
+            indicatorId: "ind-cam-ocr-only",
+            dtcCode: "DIAG-CAM-OPTICS-OCR",
+            domain: "SENSORS",
+            severity: "MAINTENANCE",
+            subsystemType: "CAMERA",
+            targetUid: "urn:osh:system:lane:lane-01",
+            targetLabel: "Lane01",
+            equipmentFamily: "CAMERA_RTSP",
+            ruleId: "oscar.builtin.camera.optics-rtsp-and-ocr",
+            ruleVersion: "4.1.0",
+            advisorId: "camera-ocr",
+            state: "ACTIVE",
+            observedText: "Camera/Optics/OCR degradation: OCR confidence P50 dropped 36.9%.",
+            metrics: {
+                rtspChurn: false,
+                nightLowLuma: false,
+                ocrConfidenceDrop: true,
+                webrelayErrors: false,
+                cameraDrops24h: 0,
+                cameraOfflineSec24h: 0,
+                nightLowLumaDays: 0,
+                ocrDropPct: 36.9,
+                ocrBaselineP50: 0.94,
+                ocrRecentP50: 0.59,
+                ocrAttempts: 22,
+                webrelayErrorCount24h: 0,
+            },
+            drilldownLinks: {laneView: "/lane-view?name=Lane01", eventLog: "/event-log?lane=Lane01"},
+        };
+
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/subsystems*", {
+            statusCode: 200,
+            body: {
+                ...SAMPLE_DIAGNOSTICS,
+                indicators: [hostThermalOnly, camOcrOnly],
+            },
+        }).as("diagTriggerGating");
+
+        cy.mount(wrapProviders(
+            <SubsystemDiagnosticsConsole enabled isAdmin/>,
+        ));
+        cy.wait("@diagTriggerGating");
+
+        cy.get('[data-testid="dtc-card-DIAG-HOST-STORAGE-THERMAL-OSCAR-Host-Server"]').within(() => {
+            cy.get("> summary").click();
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "CPU thermal throttling recorded in 10 hours")
+                .and("not.contain.text", "54.1%")
+                .and("not.contain.text", "at or above threshold")
+                .and("not.contain.text", "0.2h")
+                .and("not.contain.text", ">48h")
+                .and("not.contain.text", "803");
+            cy.get('[data-testid="dtc-possible-causes"]')
+                .should("contain.text", "CPU thermal throttling")
+                .and("not.contain.text", "85%")
+                .and("not.contain.text", "OSCAR_BACKUP")
+                .and("not.contain.text", "TLS certificate");
+            cy.get('[data-testid="dtc-recommended-checks"]')
+                .should("contain.text", "ventilation")
+                .and("not.contain.text", "OSCAR_BACKUP")
+                .and("not.contain.text", "TLS certificate");
+        });
+
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane01"]').within(() => {
+            cy.get("> summary").click();
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "36.9%")
+                .and("not.contain.text", "0 camera drop")
+                .and("not.contain.text", "WebRelay");
+            cy.get('[data-testid="dtc-possible-causes"]')
+                .should("contain.text", "OCR")
+                .and("not.contain.text", "PoE");
+        });
+    });
 });

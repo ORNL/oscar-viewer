@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file.
 - **In-UI Help & What's New Bulk-Triage & 4-Language Diagnostics Sync (`HelpDialog.tsx`, `WhatsNewCatalog.ts`):** Updated `Status of Health (/health)` and the `Maintenance Indicators (19 Built-In) & Smart Re-Arming` glossary across all 4 locales to document **Bulk Multi-Select Maintenance Triage** and **Universal 4-Language Maintenance Diagnostics**, updated the video guide summary to all `37` captioned recordings (refreshed manual/video visual sync), and added the `4.1.1 (Beignet)` highlight entry to `WhatsNewCatalog.ts`.
 - **Repository Security Workflow Integration (`#79`):** Integrated GitHub Actions **CodeQL Advanced** (`javascript-typescript` & `actions`), **Dependency Review**, and Dependabot security automation into the repository CI pipeline.
 
+### Fixed
+
+- **Multi-Condition Maintenance Telemetry Trigger-Flag Gating (`diagnosticsI18n.ts`):** Gated localized observed telemetry, possible causes, and recommended checks across multi-condition built-in indicators (`DIAG-HOST-STORAGE-THERMAL`, `DIAG-CAM-OPTICS-OCR`, `DIAG-NET-CORRELATED-DROP`, `DIAG-MOBILE-STAB-BATT`, `DIAG-OCC-SPEED-ANOMALY`, `DIAG-CONFIG-OR-REBOOT`, `DIAG-UPS-POWER-QUALITY`, and `DIAG-GAMMA-HV-SHORT`) strictly on explicit backend boolean trigger flags (`triggerActive`), preventing healthy contextual metrics (such as `54.1%` disk usage, `0.2 h` backup age, `803 d` TLS expiry, or `0` camera drops) from rendering as false secondary fault clauses.
+
 ### Changed
 
 - **OSCAR 4.1.1 (Beignet) Metadata Synchronization:** Synchronized `4.1.1` version labels and fallback metadata across `HelpDialog.tsx`, `WhatsNewCatalog.ts`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `README.md`, `changelog.md`, and `TrainingSandboxCoach.cy.tsx`.

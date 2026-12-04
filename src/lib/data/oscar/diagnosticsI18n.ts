@@ -389,6 +389,31 @@ function boolMetric(metrics: MetricsMap, key: string): boolean {
     return val === true || val === "true" || val === 1;
 }
 
+/**
+ * Evaluates a multi-condition rule trigger flag when present in `metrics`.
+ * When the backend explicitly provides the boolean trigger key (`true` or `false`),
+ * trust it strictly so healthy contextual telemetry numbers (such as `diskUsedPct: 54.1`,
+ * `backupAgeHours: 0.2`, `tlsDaysRemaining: 803`, or `cameraDrops24h: 0`) are never
+ * rendered as triggered faults. Only run `fallbackWhenAbsent` when the flag key is absent.
+ */
+function triggerActive(
+    metrics: MetricsMap,
+    flagKey: string,
+    fallbackWhenAbsent: () => boolean,
+): boolean {
+    const val = metrics[flagKey];
+    if (typeof val === "boolean") {
+        return val;
+    }
+    if (val === "true") {
+        return true;
+    }
+    if (val === "false") {
+        return false;
+    }
+    return fallbackWhenAbsent();
+}
+
 function strMetric(metrics: MetricsMap, key: string): string | null {
     const val = metrics[key];
     if (typeof val === "string") {
@@ -438,14 +463,14 @@ function buildObservedFromMetrics(
             const parts: string[] = [];
             const drops = numMetric(metrics, "cameraDrops24h");
             const offlineSec = numMetric(metrics, "cameraOfflineSec24h");
-            if (boolMetric(metrics, "rtspChurn") || drops !== null || offlineSec !== null) {
+            if (triggerActive(metrics, "rtspChurn", () => (drops !== null && drops > 0) || (offlineSec !== null && offlineSec > 0))) {
                 parts.push(t("diagObsCamRtspChurn", {
                     drops: drops !== null ? fmt0(drops) : "0",
                     offlineMin: offlineSec !== null ? fmt0(offlineSec / 60) : "0",
                 }));
             }
             const lowLumaDays = numMetric(metrics, "nightLowLumaDays");
-            if (boolMetric(metrics, "nightLowLuma") || (lowLumaDays !== null && lowLumaDays > 0)) {
+            if (triggerActive(metrics, "nightLowLuma", () => lowLumaDays !== null && lowLumaDays > 0)) {
                 parts.push(t("diagObsCamNightLowLuma", {
                     nights: lowLumaDays !== null ? fmt0(lowLumaDays) : "2",
                 }));
@@ -454,20 +479,22 @@ function buildObservedFromMetrics(
             const ocrBaseline = numMetric(metrics, "ocrBaselineP50");
             const ocrRecent = numMetric(metrics, "ocrRecentP50");
             const ocrAttempts = numMetric(metrics, "ocrAttempts");
-            if (ocrDropPct !== null && ocrBaseline !== null && ocrRecent !== null) {
-                parts.push(t("diagObsCamOcrDrop", {
-                    dropPct: fmt1(ocrDropPct),
-                    baseline: fmt2(ocrBaseline),
-                    recent: fmt2(ocrRecent),
-                    attempts: ocrAttempts !== null ? fmt0(ocrAttempts) : String(indicator.occurrenceCount || 0),
-                }));
-            } else if (boolMetric(metrics, "ocrConfidenceDrop") || ocrDropPct !== null) {
-                parts.push(ocrDropPct !== null
-                    ? t("diagObsCamOcrDropPctOnly", {dropPct: fmt1(ocrDropPct)})
-                    : t("diagObsCamOcrDropGeneric"));
+            if (triggerActive(metrics, "ocrConfidenceDrop", () => ocrDropPct !== null && ocrDropPct > 0)) {
+                if (ocrDropPct !== null && ocrBaseline !== null && ocrRecent !== null) {
+                    parts.push(t("diagObsCamOcrDrop", {
+                        dropPct: fmt1(ocrDropPct),
+                        baseline: fmt2(ocrBaseline),
+                        recent: fmt2(ocrRecent),
+                        attempts: ocrAttempts !== null ? fmt0(ocrAttempts) : String(indicator.occurrenceCount || 0),
+                    }));
+                } else {
+                    parts.push(ocrDropPct !== null
+                        ? t("diagObsCamOcrDropPctOnly", {dropPct: fmt1(ocrDropPct)})
+                        : t("diagObsCamOcrDropGeneric"));
+                }
             }
             const webrelayErr = numMetric(metrics, "webrelayErrorCount24h");
-            if (boolMetric(metrics, "webrelayErrors") || (webrelayErr !== null && webrelayErr > 0)) {
+            if (triggerActive(metrics, "webrelayErrors", () => webrelayErr !== null && webrelayErr > 0)) {
                 parts.push(t("diagObsCamWebrelayErrors", {
                     errors: webrelayErr !== null ? fmt0(webrelayErr) : "0",
                 }));
@@ -585,7 +612,7 @@ function buildObservedFromMetrics(
                     }));
                 }
             }
-            if (repeatedGl || (gl7d !== null && gl7d > 0) || (gl24h !== null && gl24h > 0)) {
+            if (triggerActive(metrics, "repeatedGammaLow", () => (gl7d !== null && gl7d > 0) || (gl24h !== null && gl24h > 0))) {
                 parts.push(t("diagObsGammaHvRepeatedGl", {
                     count7d: fmt0(gl7d ?? 0),
                     count24h: fmt0(gl24h ?? 0),
@@ -745,15 +772,15 @@ function buildObservedFromMetrics(
                 parts.push(t("diagObsOccStuckAlarming", {pct: pct !== null ? fmt0(pct) : "100"}));
             }
             const ghostCount = numMetric(metrics, "ghostCount24h");
-            if (boolMetric(metrics, "ghostOccupancy") || (ghostCount !== null && ghostCount > 0)) {
+            if (triggerActive(metrics, "ghostOccupancy", () => ghostCount !== null && ghostCount > 0)) {
                 parts.push(t("diagObsOccGhost", {count: fmt0(ghostCount ?? 0)}));
             }
             const missingSpeedPct = numMetric(metrics, "missingSpeedPct");
-            if (boolMetric(metrics, "missingSpeed") || (missingSpeedPct !== null && missingSpeedPct > 0)) {
+            if (triggerActive(metrics, "missingSpeed", () => missingSpeedPct !== null && missingSpeedPct > 0)) {
                 parts.push(t("diagObsOccMissingSpeed", {pct: fmt0(missingSpeedPct ?? 0)}));
             }
             const modalSpeed = numMetric(metrics, "modalSpeedKph");
-            if (boolMetric(metrics, "highModalSpeed") || (modalSpeed !== null && modalSpeed > 16)) {
+            if (triggerActive(metrics, "highModalSpeed", () => modalSpeed !== null && modalSpeed > 16)) {
                 parts.push(t("diagObsOccHighSpeed", {speed: fmt0(modalSpeed ?? 0)}));
             }
             const gammaAlarmRatePct = numMetric(metrics, "gammaAlarmRatePct");
@@ -767,7 +794,7 @@ function buildObservedFromMetrics(
         case "DIAG-CONFIG-OR-REBOOT": {
             const parts: string[] = [];
             const latestMask = strMetric(metrics, "latestDetectorMask");
-            if (boolMetric(metrics, "detectorMaskDisabled") || latestMask) {
+            if (triggerActive(metrics, "detectorMaskDisabled", () => Boolean(latestMask))) {
                 parts.push(latestMask
                     ? t("diagObsCfgMaskWithValue", {mask: latestMask})
                     : t("diagObsCfgMask"));
@@ -776,11 +803,11 @@ function buildObservedFromMetrics(
                 parts.push(t("diagObsCfgSetupChanged"));
             }
             const reboots = numMetric(metrics, "isolatedReboots7d");
-            if (boolMetric(metrics, "unexpectedPowerCycles") || (reboots !== null && reboots > 0)) {
+            if (triggerActive(metrics, "unexpectedPowerCycles", () => reboots !== null && reboots > 0)) {
                 parts.push(t("diagObsCfgReboots", {count: fmt0(reboots ?? 1)}));
             }
             const skewMin = numMetric(metrics, "clockSkewMin");
-            if (boolMetric(metrics, "clockSkew") || (skewMin !== null && skewMin > 0)) {
+            if (triggerActive(metrics, "clockSkew", () => skewMin !== null && skewMin > 0)) {
                 parts.push(t("diagObsCfgClockSkew", {minutes: fmt0(skewMin ?? 0)}));
             }
             if (parts.length === 0) return null;
@@ -791,7 +818,7 @@ function buildObservedFromMetrics(
             const parts: string[] = [];
             const runtimeMin = numMetric(metrics, "runtimeMin");
             const runtimeDecayPct = numMetric(metrics, "runtimeDecayPct");
-            if (boolMetric(metrics, "batteryDecay") || runtimeMin !== null || runtimeDecayPct !== null) {
+            if (triggerActive(metrics, "batteryDecay", () => runtimeMin !== null || (runtimeDecayPct !== null && runtimeDecayPct > 0))) {
                 parts.push(t("diagObsMobileBattery", {
                     runtimeMin: runtimeMin !== null ? fmt0(runtimeMin) : "—",
                     decayPct: fmt1(Math.max(0, runtimeDecayPct ?? 0)),
@@ -799,7 +826,7 @@ function buildObservedFromMetrics(
             }
             const stabP95Sec = numMetric(metrics, "stabP95Sec");
             const lockLosses = numMetric(metrics, "lockLosses");
-            if (boolMetric(metrics, "stabilizationIssue") || stabP95Sec !== null || (lockLosses !== null && lockLosses > 0)) {
+            if (triggerActive(metrics, "stabilizationIssue", () => stabP95Sec !== null || (lockLosses !== null && lockLosses > 0))) {
                 parts.push(t("diagObsMobileStab", {
                     p95Sec: stabP95Sec !== null ? fmt0(stabP95Sec) : "—",
                     lockLosses: fmt0(lockLosses ?? 0),
@@ -807,7 +834,7 @@ function buildObservedFromMetrics(
             }
             const k40DriftPct = numMetric(metrics, "k40DriftPct");
             const fwhmDeltaPp = numMetric(metrics, "fwhmDeltaPp");
-            if (boolMetric(metrics, "k40OrFwhmDrift") || k40DriftPct !== null || fwhmDeltaPp !== null) {
+            if (triggerActive(metrics, "k40OrFwhmDrift", () => k40DriftPct !== null || fwhmDeltaPp !== null)) {
                 parts.push(t("diagObsMobileK40Fwhm", {
                     k40Pct: k40DriftPct !== null ? fmt2(k40DriftPct) : "0.00",
                     fwhmDelta: fwhmDeltaPp !== null ? fmt2(fwhmDeltaPp) : "0.00",
@@ -815,7 +842,7 @@ function buildObservedFromMetrics(
             }
             const rtcSkewSec = numMetric(metrics, "rtcSkewSec");
             const gpsLossPct = numMetric(metrics, "gpsLossPct");
-            if (boolMetric(metrics, "rtcOrGpsIssue") || rtcSkewSec !== null || gpsLossPct !== null) {
+            if (triggerActive(metrics, "rtcOrGpsIssue", () => (rtcSkewSec !== null && rtcSkewSec > 0) || (gpsLossPct !== null && gpsLossPct > 0))) {
                 parts.push(t("diagObsMobileRtcGps", {
                     rtcSec: rtcSkewSec !== null ? fmt1(rtcSkewSec) : "0.0",
                     gpsPct: gpsLossPct !== null ? fmt1(gpsLossPct) : "0.0",
@@ -831,31 +858,31 @@ function buildObservedFromMetrics(
         case "DIAG-NET-CORRELATED-DROP": {
             const parts: string[] = [];
             const burstLanes = numMetric(metrics, "burstLanes");
-            if (boolMetric(metrics, "correlatedBurst") || (burstLanes !== null && burstLanes > 0)) {
+            if (triggerActive(metrics, "correlatedBurst", () => burstLanes !== null && burstLanes > 0)) {
                 parts.push(t("diagObsNetBurst", {lanes: fmt0(burstLanes ?? indicator.occurrenceCount)}));
             }
             const nicSpeed = numMetric(metrics, "nicSpeedMbps");
             const nicErrors = numMetric(metrics, "nicErrors24h");
-            if (boolMetric(metrics, "nicDegraded") || nicSpeed !== null || (nicErrors !== null && nicErrors > 0)) {
+            if (triggerActive(metrics, "nicDegraded", () => nicSpeed !== null || (nicErrors !== null && nicErrors > 0))) {
                 parts.push(t("diagObsNetNic", {
                     speedMbps: nicSpeed !== null ? fmt0(nicSpeed) : "—",
                     errors: fmt0(nicErrors ?? 0),
                 }));
             }
             const ntpOffsetMs = numMetric(metrics, "ntpOffsetMs");
-            if (boolMetric(metrics, "ntpDrift") || ntpOffsetMs !== null) {
+            if (triggerActive(metrics, "ntpDrift", () => ntpOffsetMs !== null && Math.abs(ntpOffsetMs) > 0)) {
                 parts.push(t("diagObsNetNtp", {offsetMs: fmt0(ntpOffsetMs ?? 0)}));
             }
             const uffErrors = numMetric(metrics, "uffErrors");
             const uffLatencyMs = numMetric(metrics, "uffLatencyMs");
-            if (boolMetric(metrics, "uffSmbIssue") || (uffErrors !== null && uffErrors > 0) || uffLatencyMs !== null) {
+            if (triggerActive(metrics, "uffSmbIssue", () => (uffErrors !== null && uffErrors > 0) || (uffLatencyMs !== null && uffLatencyMs > 0))) {
                 parts.push(t("diagObsNetUff", {
                     errors: fmt0(uffErrors ?? 0),
                     latencyMs: fmt0(uffLatencyMs ?? 0),
                 }));
             }
             const tunnelDrops = numMetric(metrics, "tunnelDrops24h");
-            if (boolMetric(metrics, "tunnelChurn") || (tunnelDrops !== null && tunnelDrops > 0)) {
+            if (triggerActive(metrics, "tunnelChurn", () => tunnelDrops !== null && tunnelDrops > 0)) {
                 parts.push(t("diagObsNetTunnel", {drops: fmt0(tunnelDrops ?? 0)}));
             }
             if (parts.length === 0) return null;
@@ -867,7 +894,7 @@ function buildObservedFromMetrics(
             const nvmeWear = numMetric(metrics, "nvmeWearPct");
             const nvmeSpare = numMetric(metrics, "nvmeSparePct");
             const nvmeMediaErr = numMetric(metrics, "nvmeMediaErrors");
-            if (boolMetric(metrics, "smartWear") || nvmeWear !== null || nvmeSpare !== null || (nvmeMediaErr !== null && nvmeMediaErr > 0)) {
+            if (triggerActive(metrics, "smartWear", () => nvmeWear !== null || nvmeSpare !== null || (nvmeMediaErr !== null && nvmeMediaErr > 0))) {
                 parts.push(t("diagObsHostSmart", {
                     wearPct: nvmeWear !== null ? fmt1(nvmeWear) : "—",
                     sparePct: nvmeSpare !== null ? fmt1(nvmeSpare) : "—",
@@ -875,12 +902,12 @@ function buildObservedFromMetrics(
                 }));
             }
             const throttleHours = numMetric(metrics, "thermalThrottleHours24h");
-            if (boolMetric(metrics, "thermalThrottle") || (throttleHours !== null && throttleHours > 0)) {
+            if (triggerActive(metrics, "thermalThrottle", () => throttleHours !== null && throttleHours > 0)) {
                 parts.push(t("diagObsHostThermal", {hours: fmt0(throttleHours ?? 0)}));
             }
             const diskUsedPct = numMetric(metrics, "diskUsedPct");
             const diskDaysTo85 = numMetric(metrics, "diskDaysTo85");
-            if (boolMetric(metrics, "diskBurnRate") || diskUsedPct !== null || diskDaysTo85 !== null) {
+            if (triggerActive(metrics, "diskBurnRate", () => (diskUsedPct !== null && diskUsedPct >= 85) || (diskDaysTo85 !== null && diskDaysTo85 <= 30))) {
                 if (diskDaysTo85 !== null && diskDaysTo85 > 0) {
                     parts.push(t("diagObsHostDiskProjected", {
                         usedPct: diskUsedPct !== null ? fmt1(diskUsedPct) : "—",
@@ -893,13 +920,13 @@ function buildObservedFromMetrics(
                 }
             }
             const backupAgeHours = numMetric(metrics, "backupAgeHours");
-            if (boolMetric(metrics, "staleBackup") || backupAgeHours !== null) {
+            if (triggerActive(metrics, "staleBackup", () => backupAgeHours !== null && backupAgeHours > 48)) {
                 parts.push(t("diagObsHostStaleBackup", {
                     hours: backupAgeHours !== null ? fmt1(backupAgeHours) : "48.0",
                 }));
             }
             const tlsDays = numMetric(metrics, "tlsDaysRemaining");
-            if (boolMetric(metrics, "tlsExpiry") || tlsDays !== null) {
+            if (triggerActive(metrics, "tlsExpiry", () => tlsDays !== null && tlsDays <= 30)) {
                 parts.push(t("diagObsHostTlsExpiry", {
                     days: fmt0(Math.max(0, tlsDays ?? 0)),
                 }));
@@ -914,19 +941,19 @@ function buildObservedFromMetrics(
                 parts.push(t("diagObsUpsReplaceBattery"));
             }
             const brownouts = numMetric(metrics, "brownouts30d");
-            if (boolMetric(metrics, "brownouts") || (brownouts !== null && brownouts > 0)) {
+            if (triggerActive(metrics, "brownouts", () => brownouts !== null && brownouts > 0)) {
                 parts.push(t("diagObsUpsBrownouts", {count: fmt0(brownouts ?? 0)}));
             }
             const outages7d = numMetric(metrics, "outages7d");
             const outages30d = numMetric(metrics, "outages30d");
-            if (boolMetric(metrics, "outageBursts") || (outages7d !== null && outages7d > 0) || (outages30d !== null && outages30d > 0)) {
+            if (triggerActive(metrics, "outageBursts", () => (outages7d !== null && outages7d > 0) || (outages30d !== null && outages30d > 0))) {
                 parts.push(t("diagObsUpsOutages", {
                     count7d: fmt0(outages7d ?? 0),
                     count30d: fmt0(outages30d ?? outages7d ?? 0),
                 }));
             }
             const decayPct = numMetric(metrics, "upsRuntimeDecayPct");
-            if (boolMetric(metrics, "runtimeDecay") || (decayPct !== null && decayPct > 0)) {
+            if (triggerActive(metrics, "runtimeDecay", () => decayPct !== null && decayPct > 0)) {
                 parts.push(t("diagObsUpsRuntimeDecay", {
                     decayPct: fmt1(decayPct ?? 0),
                 }));
@@ -1110,16 +1137,16 @@ function resolveRapiscanGuidance(
         case "DIAG-OCC-SPEED-ANOMALY": {
             const deadOcc = boolMetric(metrics, "deadOccupancySensor");
             const stuckAlarm = boolMetric(metrics, "stuckEveryOccAlarming");
-            const missingSpeed = boolMetric(metrics, "missingSpeed")
-                || (numMetric(metrics, "missingSpeedPct") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "OCCUPANCY-SENSORS"));
-            const highSpeed = boolMetric(metrics, "highModalSpeed")
-                || (numMetric(metrics, "modalSpeedKph") ?? 0) > 16
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "TRANSIT-SPEED"));
-            const highGammaRate = boolMetric(metrics, "highGammaAlarmRate")
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "ALARM-RATE-REVIEW"));
-            const ghostOcc = boolMetric(metrics, "ghostOccupancy")
-                || (numMetric(metrics, "ghostCount24h") ?? 0) > 0;
+            const missingSpeed = triggerActive(metrics, "missingSpeed", () =>
+                (numMetric(metrics, "missingSpeedPct") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "OCCUPANCY-SENSORS")));
+            const highSpeed = triggerActive(metrics, "highModalSpeed", () =>
+                (numMetric(metrics, "modalSpeedKph") ?? 0) > 16
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "TRANSIT-SPEED")));
+            const highGammaRate = triggerActive(metrics, "highGammaAlarmRate", () =>
+                !hasMetricsObject(indicator) && hasTag(indicator, "ALARM-RATE-REVIEW"));
+            const ghostOcc = triggerActive(metrics, "ghostOccupancy", () =>
+                (numMetric(metrics, "ghostCount24h") ?? 0) > 0);
 
             const causes: string[] = [];
             const checks: string[] = [];
@@ -1162,17 +1189,17 @@ function resolveRapiscanGuidance(
             };
         }
         case "DIAG-CONFIG-OR-REBOOT": {
-            const maskDisabled = boolMetric(metrics, "detectorMaskDisabled")
-                || Boolean(strMetric(metrics, "latestDetectorMask"))
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "DETECTOR-MASK"));
-            const configChanged = boolMetric(metrics, "setupConfigChanged")
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "CONFIG-AND-BASELINE"));
-            const reboots = boolMetric(metrics, "unexpectedPowerCycles")
-                || (numMetric(metrics, "isolatedReboots7d") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "POWER-AND-REBOOT"));
-            const clockSkew = boolMetric(metrics, "clockSkew")
-                || (numMetric(metrics, "clockSkewMin") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "CONTROLLER-CLOCK"));
+            const maskDisabled = triggerActive(metrics, "detectorMaskDisabled", () =>
+                Boolean(strMetric(metrics, "latestDetectorMask"))
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "DETECTOR-MASK")));
+            const configChanged = triggerActive(metrics, "setupConfigChanged", () =>
+                !hasMetricsObject(indicator) && hasTag(indicator, "CONFIG-AND-BASELINE"));
+            const reboots = triggerActive(metrics, "unexpectedPowerCycles", () =>
+                (numMetric(metrics, "isolatedReboots7d") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "POWER-AND-REBOOT")));
+            const clockSkew = triggerActive(metrics, "clockSkew", () =>
+                (numMetric(metrics, "clockSkewMin") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "CONTROLLER-CLOCK")));
 
             const causes: string[] = [];
             const checks: string[] = [t("diagAdvRapCfgCheckCommon")];
@@ -1309,21 +1336,21 @@ function resolveMobileGuidance(
     if (code !== "DIAG-MOBILE-STAB-BATT") {
         return null;
     }
-    const batt = boolMetric(metrics, "batteryDecay")
-        || numMetric(metrics, "runtimeMin") !== null
-        || numMetric(metrics, "runtimeDecayPct") !== null
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "POWER-AND-BATTERY"));
-    const stab = boolMetric(metrics, "stabilizationIssue")
-        || boolMetric(metrics, "k40OrFwhmDrift")
-        || numMetric(metrics, "stabP95Sec") !== null
+    const batt = triggerActive(metrics, "batteryDecay", () =>
+        numMetric(metrics, "runtimeMin") !== null
+        || (numMetric(metrics, "runtimeDecayPct") ?? 0) > 0
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "POWER-AND-BATTERY")));
+    const stab = triggerActive(metrics, "stabilizationIssue", () =>
+        numMetric(metrics, "stabP95Sec") !== null
         || (numMetric(metrics, "lockLosses") ?? 0) > 0
-        || numMetric(metrics, "k40DriftPct") !== null
-        || numMetric(metrics, "fwhmDeltaPp") !== null
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "STABILIZATION-AND-CALIBRATION"));
-    const rtcGps = boolMetric(metrics, "rtcOrGpsIssue")
-        || numMetric(metrics, "rtcSkewSec") !== null
-        || numMetric(metrics, "gpsLossPct") !== null
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "CLOCK-AND-GPS"));
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "STABILIZATION-AND-CALIBRATION")))
+        || triggerActive(metrics, "k40OrFwhmDrift", () =>
+            numMetric(metrics, "k40DriftPct") !== null
+            || numMetric(metrics, "fwhmDeltaPp") !== null);
+    const rtcGps = triggerActive(metrics, "rtcOrGpsIssue", () =>
+        (numMetric(metrics, "rtcSkewSec") ?? 0) > 0
+        || (numMetric(metrics, "gpsLossPct") ?? 0) > 0
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "CLOCK-AND-GPS")));
 
     const causes: string[] = [];
     const checks: string[] = [];
@@ -1359,18 +1386,19 @@ function resolveCameraOcrGuidance(
     if (code !== "DIAG-CAM-OPTICS-OCR" && String(indicator.subsystemType ?? "").toUpperCase() !== "CAMERA") {
         return null;
     }
-    const nightLowLuma = boolMetric(metrics, "nightLowLuma")
-        || (numMetric(metrics, "nightLowLumaDays") ?? 0) > 0
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "OPTICS-AND-ILLUMINATION", "CAMERA-OPTICS", "CAM-OPTICS"));
-    const ocrDrop = boolMetric(metrics, "ocrConfidenceDrop")
-        || numMetric(metrics, "ocrDropPct") !== null
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "VEHICLE-OCR"));
-    const rtspOrRelay = boolMetric(metrics, "rtspChurn")
-        || boolMetric(metrics, "webrelayErrors")
-        || (numMetric(metrics, "cameraDrops24h") ?? 0) > 0
+    const nightLowLuma = triggerActive(metrics, "nightLowLuma", () =>
+        (numMetric(metrics, "nightLowLumaDays") ?? 0) > 0
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "OPTICS-AND-ILLUMINATION", "CAMERA-OPTICS", "CAM-OPTICS")));
+    const ocrDrop = triggerActive(metrics, "ocrConfidenceDrop", () =>
+        (numMetric(metrics, "ocrDropPct") ?? 0) > 0
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "VEHICLE-OCR")));
+    const rtspOrRelay = triggerActive(metrics, "rtspChurn", () =>
+        (numMetric(metrics, "cameraDrops24h") ?? 0) > 0
         || (numMetric(metrics, "cameraOfflineSec24h") ?? 0) > 0
-        || (numMetric(metrics, "webrelayErrorCount24h") ?? 0) > 0
-        || (!hasMetricsObject(indicator) && hasTag(indicator, "CAMERA-LINK-AND-POWER", "RTSP-STREAM", "WEBRELAY", "WEBRELAY-STATUS"));
+        || (!hasMetricsObject(indicator) && hasTag(indicator, "CAMERA-LINK-AND-POWER", "RTSP-STREAM")))
+        || triggerActive(metrics, "webrelayErrors", () =>
+            (numMetric(metrics, "webrelayErrorCount24h") ?? 0) > 0
+            || (!hasMetricsObject(indicator) && hasTag(indicator, "WEBRELAY", "WEBRELAY-STATUS")));
 
     const causes: string[] = [];
     const checks: string[] = [];
@@ -1405,21 +1433,21 @@ function resolveHostUpsGuidance(
 ): LocalizedGuidance | null {
     switch (code) {
         case "DIAG-NET-CORRELATED-DROP": {
-            const burst = boolMetric(metrics, "correlatedBurst") || (numMetric(metrics, "burstLanes") ?? 0) > 0;
-            const nic = boolMetric(metrics, "nicDegraded")
-                || numMetric(metrics, "nicSpeedMbps") !== null
+            const burst = triggerActive(metrics, "correlatedBurst", () => (numMetric(metrics, "burstLanes") ?? 0) > 0);
+            const nic = triggerActive(metrics, "nicDegraded", () =>
+                numMetric(metrics, "nicSpeedMbps") !== null
                 || (numMetric(metrics, "nicErrors24h") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "NIC-LINK"));
-            const ntp = boolMetric(metrics, "ntpDrift")
-                || numMetric(metrics, "ntpOffsetMs") !== null
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "NTP-SYNC"));
-            const uff = boolMetric(metrics, "uffSmbIssue")
-                || (numMetric(metrics, "uffErrors") ?? 0) > 0
-                || numMetric(metrics, "uffLatencyMs") !== null
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "CARGO-UFF-SMB"));
-            const tunnel = boolMetric(metrics, "tunnelChurn")
-                || (numMetric(metrics, "tunnelDrops24h") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "FEDERATION-TUNNEL"));
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "NIC-LINK")));
+            const ntp = triggerActive(metrics, "ntpDrift", () =>
+                (numMetric(metrics, "ntpOffsetMs") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "NTP-SYNC")));
+            const uff = triggerActive(metrics, "uffSmbIssue", () =>
+                (numMetric(metrics, "uffErrors") ?? 0) > 0
+                || (numMetric(metrics, "uffLatencyMs") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "CARGO-UFF-SMB")));
+            const tunnel = triggerActive(metrics, "tunnelChurn", () =>
+                (numMetric(metrics, "tunnelDrops24h") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "FEDERATION-TUNNEL")));
 
             const causes: string[] = [];
             const checks: string[] = [];
@@ -1454,24 +1482,24 @@ function resolveHostUpsGuidance(
             };
         }
         case "DIAG-HOST-STORAGE-THERMAL": {
-            const smart = boolMetric(metrics, "smartWear")
-                || numMetric(metrics, "nvmeWearPct") !== null
+            const smart = triggerActive(metrics, "smartWear", () =>
+                numMetric(metrics, "nvmeWearPct") !== null
                 || numMetric(metrics, "nvmeSparePct") !== null
                 || (numMetric(metrics, "nvmeMediaErrors") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-HEALTH", "HOST-STORAGE", "SMART-WEAR"));
-            const thermal = boolMetric(metrics, "thermalThrottle")
-                || (numMetric(metrics, "thermalThrottleHours24h") ?? 0) > 0
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "HOST-THERMAL"));
-            const disk = boolMetric(metrics, "diskBurnRate")
-                || numMetric(metrics, "diskUsedPct") !== null
-                || numMetric(metrics, "diskDaysTo85") !== null
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-CAPACITY"));
-            const backup = boolMetric(metrics, "staleBackup")
-                || numMetric(metrics, "backupAgeHours") !== null
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-RECENCY", "BACKUP-HEALTH"));
-            const tls = boolMetric(metrics, "tlsExpiry")
-                || numMetric(metrics, "tlsDaysRemaining") !== null
-                || (!hasMetricsObject(indicator) && hasTag(indicator, "TLS-CERT", "TLS-CERT-EXPIRY"));
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-HEALTH", "HOST-STORAGE", "SMART-WEAR")));
+            const thermal = triggerActive(metrics, "thermalThrottle", () =>
+                (numMetric(metrics, "thermalThrottleHours24h") ?? 0) > 0
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "HOST-THERMAL")));
+            const disk = triggerActive(metrics, "diskBurnRate", () =>
+                (numMetric(metrics, "diskUsedPct") ?? 0) >= 85
+                || (numMetric(metrics, "diskDaysTo85") !== null && (numMetric(metrics, "diskDaysTo85") as number) <= 30)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "STORAGE-CAPACITY")));
+            const backup = triggerActive(metrics, "staleBackup", () =>
+                (numMetric(metrics, "backupAgeHours") ?? 0) > 48
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "BACKUP-RECENCY", "BACKUP-HEALTH")));
+            const tls = triggerActive(metrics, "tlsExpiry", () =>
+                (numMetric(metrics, "tlsDaysRemaining") !== null && (numMetric(metrics, "tlsDaysRemaining") as number) <= 30)
+                || (!hasMetricsObject(indicator) && hasTag(indicator, "TLS-CERT", "TLS-CERT-EXPIRY")));
 
             const causes: string[] = [];
             const checks: string[] = [];
@@ -1507,13 +1535,12 @@ function resolveHostUpsGuidance(
         }
         case "DIAG-UPS-POWER-QUALITY": {
             const replaceBatt = boolMetric(metrics, "replaceBattery");
-            const runtimeDecay = boolMetric(metrics, "runtimeDecay")
-                || (numMetric(metrics, "upsRuntimeDecayPct") ?? 0) > 0;
-            const utility = boolMetric(metrics, "brownouts")
-                || boolMetric(metrics, "outageBursts")
-                || (numMetric(metrics, "brownouts30d") ?? 0) > 0
-                || (numMetric(metrics, "outages7d") ?? 0) > 0
-                || (numMetric(metrics, "outages30d") ?? 0) > 0
+            const runtimeDecay = triggerActive(metrics, "runtimeDecay", () =>
+                (numMetric(metrics, "upsRuntimeDecayPct") ?? 0) > 0);
+            const utility = triggerActive(metrics, "brownouts", () => (numMetric(metrics, "brownouts30d") ?? 0) > 0)
+                || triggerActive(metrics, "outageBursts", () =>
+                    (numMetric(metrics, "outages7d") ?? 0) > 0
+                    || (numMetric(metrics, "outages30d") ?? 0) > 0)
                 || (!hasMetricsObject(indicator) && hasTag(indicator, "UTILITY-POWER-QUALITY"));
 
             const causes: string[] = [];
