@@ -1452,6 +1452,10 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
         cy.get('[data-testid="subsystem-health-advisors-list"]')
             .should("be.visible")
             .and("contain.text", "Rapiscan / TSA RPM Advisor");
+        cy.get('[data-testid="assessment-rules-manage-extensions-link"]')
+            .should("be.visible")
+            .and("contain.text", "Manage Rule Packs & Plugins in Extensions")
+            .and("have.attr", "href", "/extensions?tab=diagnostics");
 
         // Verify Built-In vs Plugin badges, Enabled vs Disabled status, and effective parameters
         cy.get('[data-testid="subsystem-health-rules-table"]').should("be.visible");
@@ -1506,6 +1510,10 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
         cy.get('[data-testid="subsystem-health-advisors-list"]')
             .should("be.visible")
             .and("contain.text", "Rapiscan / TSA RPM Advisor");
+        cy.get('[data-testid="assessment-rules-manage-extensions-link"]')
+            .should("be.visible")
+            .and("contain.text", "Manage Rule Packs & Plugins in Extensions")
+            .and("have.attr", "href", "/extensions?tab=diagnostics");
     });
 
     it("falls back to /oscar/diagnostics/rules on 404 and returns null when both bases 404 in fetchAssessmentRules", () => {

@@ -1195,6 +1195,7 @@
   "diagBackfillCompletedAnnouncement": "Η ευρετηρίαση του ιστορικού αρχείου ολοκληρώθηκε ({months} μήνες).",
   "diagRuleTagTooltip": "Κανόνας αξιολόγησης: {rule}",
   "diagRulesPanelTitle": "Κανόνες αξιολόγησης και σύμβουλοι",
+  "diagRulesManageExtensionsBtn": "Διαχείριση πακέτων κανόνων & προσθέτων στις Επεκτάσεις",
   "diagRulesCountCompact": "({count} κανόνες)",
   "diagRulesLoading": "Φόρτωση καταχωρημένων κανόνων αξιολόγησης…",
   "diagRulesUnavailable": "Η επιθεώρηση κανόνων αξιολόγησης δεν είναι διαθέσιμη σε αυτήν την έκδοση διακομιστή.",

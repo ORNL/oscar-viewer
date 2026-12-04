@@ -1195,6 +1195,7 @@
   "diagBackfillCompletedAnnouncement": "Historical archive indexing completed ({months} months).",
   "diagRuleTagTooltip": "Assessment rule: {rule}",
   "diagRulesPanelTitle": "Assessment Rules & Advisors",
+  "diagRulesManageExtensionsBtn": "Manage Rule Packs & Plugins in Extensions",
   "diagRulesCountCompact": "({count} rules)",
   "diagRulesLoading": "Loading registered assessment rules…",
   "diagRulesUnavailable": "Assessment rule introspection is not available on this server version.",

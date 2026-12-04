@@ -1,6 +1,17 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.1.2 (Beignet) 2026-12-04
+
+### Added & Improved
+
+- **Runtime Extension Domain #8 — Predictive Maintenance Rules & Advisors (`RuntimeExtensionsApi.ts`, `RuntimeExtensionsManager.tsx`, `RuntimeExtensionsManager.css`, `AssessmentRulesPanel.tsx`, `RuntimeExtensionsManager.cy.tsx`):** Added Tab #8 (`Predictive Maintenance` / `Mantenimiento predictivo` / `Maintenance prédictive` / `Προβλεπτική Συντήρηση`) on `/extensions` with full 4-language (`en`, `es`, `fr`, `el`) copy parity and `?tab=<domain>` query-parameter deep-linking (`/extensions?tab=diagnostics`). Displays `SHIPPED DEFAULT ACTIVE` vs. `CUSTOM OVERRIDE (UPGRADE-SAFE)` status badges, package kind chips (`json-pack` / `spi-jar` / `hybrid-zip`), SHA-256 fingerprint, a 4-card KPI grid (Active Assessment Rules built-in + custom, Active Equipment Advisors built-in + custom, Threshold Overrides, Disabled Rules), custom rule/advisor/override/disabled ID chip lists, drag-and-drop upload for `.json` / `.jar` / `.zip` packages persisted upgrade-safe under `/var/lib/oscar/extensions/diagnostics/`, starter pack download (`/templates/diagnostics-pack.json`), active config export (`/diagnostics/export`), direct link to `/health?tab=issues`, and native-dialog confirmed Reset to Shipped Default (`/diagnostics/action`). Added a localized **Manage Rule Packs & Plugins in Extensions** shortcut link inside the `Assessment Rules & Advisors` accordion (`AssessmentRulesPanel.tsx`) routing straight to `/extensions?tab=diagnostics`.
+- **In-UI Help, What's New & Training Academy Sync (`HelpDialog.tsx`, `WhatsNewCatalog.ts`, `supervisorLabs.ts`, `administratorLabs.ts`):** Added the `4.1.2 (Beignet)` What's New entry for Domain #8 Predictive Maintenance Extensions across all 4 locales, updated `HelpDialog.tsx` (`/extensions` page card and Runtime Extensions / Assessment Rules & Advisors glossary entries across `en`/`es`/`fr`/`el`), and enriched Supervisor Lab `2.6` (`sup-health`) and Administrator Lab `3.5` (`adm-4`) with Predictive Maintenance rule-pack & SPI plugin workflows while maintaining the 23-lab curriculum structure (`8` Operator / `6` Supervisor / `9` Administrator).
+
+### Changed
+
+- **OSCAR 4.1.2 (Beignet) Metadata Synchronization:** Synchronized `4.1.2` version labels and fallback metadata across `changelog.md`, `README.md`, `HelpDialog.tsx`, `WhatsNewCatalog.ts`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `src/locales/{en,es,fr,el}.json`, and Cypress component specs.
+
 ## 4.1.1 (Beignet) 2026-12-04
 
 ### Added & Improved

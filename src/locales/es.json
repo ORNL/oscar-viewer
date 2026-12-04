@@ -1195,6 +1195,7 @@
   "diagBackfillCompletedAnnouncement": "Indexación del archivo histórico completada ({months} meses).",
   "diagRuleTagTooltip": "Regla de evaluación: {rule}",
   "diagRulesPanelTitle": "Reglas de evaluación y asesores",
+  "diagRulesManageExtensionsBtn": "Gestionar paquetes de reglas y complementos en Extensiones",
   "diagRulesCountCompact": "({count} reglas)",
   "diagRulesLoading": "Cargando reglas de evaluación registradas…",
   "diagRulesUnavailable": "La introspección de reglas de evaluación no está disponible en esta versión del servidor.",

@@ -18,9 +18,11 @@ import {
 } from "@mui/material";
 import {
     ExtensionRounded,
+    OpenInNewRounded,
     RefreshRounded,
     TuneRounded,
 } from "@mui/icons-material";
+import Link from "next/link";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {
@@ -149,30 +151,53 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
 
             <div className="oscar-rules-panel-body">
                 <Stack spacing={1.5} sx={{pt: 1.25}}>
-                    {advisors.length > 0 && (
-                        <Stack
-                            direction="row"
-                            spacing={0.75}
-                            alignItems="center"
-                            flexWrap="wrap"
-                            useFlexGap
-                            data-testid="subsystem-health-advisors-list"
+                    <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        flexWrap="wrap"
+                        useFlexGap
+                        spacing={1}
+                    >
+                        {advisors.length > 0 ? (
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                alignItems="center"
+                                flexWrap="wrap"
+                                useFlexGap
+                                data-testid="subsystem-health-advisors-list"
+                            >
+                                <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                                    {t("diagRulesAdvisorsHeading")}:
+                                </Typography>
+                                {advisors.map((adv) => (
+                                    <Chip
+                                        key={adv.advisorId}
+                                        size="small"
+                                        variant="outlined"
+                                        icon={<ExtensionRounded fontSize="small" aria-hidden="true"/>}
+                                        label={formatAdvisorName(adv.advisorId, adv.displayName, t)}
+                                        sx={{height: 22, fontSize: "0.72rem"}}
+                                    />
+                                ))}
+                            </Stack>
+                        ) : (
+                            <Box/>
+                        )}
+                        <Button
+                            component={Link}
+                            href="/extensions?tab=diagnostics"
+                            size="small"
+                            variant="text"
+                            startIcon={<ExtensionRounded fontSize="small" aria-hidden="true"/>}
+                            endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
+                            data-testid="assessment-rules-manage-extensions-link"
+                            sx={{textTransform: "none", py: 0.25, px: 0.75, minBlockSize: 28}}
                         >
-                            <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                                {t("diagRulesAdvisorsHeading")}:
-                            </Typography>
-                            {advisors.map((adv) => (
-                                <Chip
-                                    key={adv.advisorId}
-                                    size="small"
-                                    variant="outlined"
-                                    icon={<ExtensionRounded fontSize="small" aria-hidden="true"/>}
-                                    label={formatAdvisorName(adv.advisorId, adv.displayName, t)}
-                                    sx={{height: 22, fontSize: "0.72rem"}}
-                                />
-                            ))}
-                        </Stack>
-                    )}
+                            {t("diagRulesManageExtensionsBtn")}
+                        </Button>
+                    </Stack>
 
                     {loading ? (
                         <Stack
