@@ -5,7 +5,7 @@
 
 import React, {useState} from "react";
 import {ThemeProvider} from "@mui/material";
-import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
+import {LanguageProvider, useLanguage} from "../../src/app/contexts/LanguageContext";
 import {getTheme} from "../../src/app/style/theme";
 import {
     DASHBOARD_WIDGETS_STORAGE_KEY,
@@ -477,7 +477,7 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
 
         cy.get('[data-testid="collapsed-lane-exception-popover"]').should("be.visible").within(() => {
             cy.contains("Lane07").should("be.visible");
-            cy.contains("DIAG-GAMMA-DIURNAL").should("be.visible");
+            cy.contains("Daily Gamma Background Swing").should("be.visible");
             cy.get('[data-testid="exception-popover-lane-link-Lane07"]')
                 .should("have.attr", "href")
                 .and("include", "/lane-view?name=Lane07");
@@ -492,6 +492,65 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
         cy.then(() => {
             expect(getStoredDashboardWidgetVisibility().laneStatus).to.equal(true);
         });
+
+        // Non-lane maintenance targets (HOST, MOBILE, SITE) route to /health tabs (NEVER /lane-view) and format nanosecond timestamps
+        cy.mount(wrapProviders(
+            <CollapsedLaneExceptionStrip
+                exceptionStrip={{
+                    ...SAMPLE_EXCEPTION_STRIP,
+                    activeMaintenanceCount: 3,
+                    affectedSummary: [
+                        {
+                            type: "MAINTENANCE_DTC",
+                            targetUid: "host:server",
+                            label: "OSCAR Host Server",
+                            severity: "CRITICAL",
+                            dtcCode: "DIAG-HOST-STORAGE-THERMAL",
+                            since: "2026-12-04T01:09:35.250711101Z",
+                        },
+                        {
+                            type: "MAINTENANCE_DTC",
+                            targetUid: "urn:osh:mobile:rs350-01",
+                            label: "RS350-Unit01",
+                            severity: "MAINTENANCE",
+                            dtcCode: "DIAG-MOBILE-STAB-BATT",
+                            since: "2026-12-04T01:00:00Z",
+                        },
+                        {
+                            type: "MAINTENANCE_DTC",
+                            targetUid: "site:weather",
+                            label: "Site Weather (Rainfall Washout)",
+                            severity: "MAINTENANCE",
+                            dtcCode: "DIAG-WEATHER-RAINFALL",
+                            since: "2026-12-04T01:05:00Z",
+                        },
+                    ],
+                }}
+                laneCount={50}
+                onExpand={cy.stub()}
+            />,
+        ));
+        cy.get('[data-testid="exception-pill-maintenance"]').click();
+        cy.get('[data-testid="collapsed-lane-exception-popover"]').should("be.visible").within(() => {
+            cy.contains("OSCAR Host Server").should("be.visible");
+            cy.contains("Host Server Storage, Cooling, Backup or TLS Alert").should("be.visible");
+            cy.contains("DIAG-HOST-STORAGE-THERMAL").should("not.exist");
+            cy.contains(".250711101Z").should("not.exist");
+            cy.get('[data-testid="exception-popover-infra-link-OSCAR-Host-Server"]')
+                .should("be.visible")
+                .and("contain.text", "Host & Power")
+                .and("have.attr", "href", "/health?tab=infrastructure");
+            cy.get('[data-testid="exception-popover-fleet-link-RS350-Unit01"]')
+                .should("be.visible")
+                .and("contain.text", "Fleet & Mobile")
+                .and("have.attr", "href", "/health?tab=fleet");
+            cy.get('[data-testid="exception-popover-issues-link-Site-Weather-Rainfall-Washout"]')
+                .should("be.visible")
+                .and("contain.text", "Maintenance Issues")
+                .and("have.attr", "href", "/health?tab=issues");
+            cy.get('a[href*="/lane-view"]').should("not.exist");
+        });
+        cy.get("body").type("{esc}");
 
         // Nominal strip renders muted green badge and hides all issue pills
         cy.mount(wrapProviders(
@@ -552,10 +611,13 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             .and("contain.text", "Lane01")
             .and("contain.text", "Lane03");
 
-        // Verify evidence-first DTC card content and modular advisor chip
+        // Verify evidence-first DTC card content, plain-language headline, technical footer, and modular advisor chip
         cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').should("be.visible").within(() => {
-            cy.contains("Maintenance").should("be.visible");
-            cy.contains("RAPISCAN_RPM").should("be.visible");
+            cy.get("> summary")
+                .should("contain.text", "Maintenance")
+                .and("contain.text", "Daily Gamma Background Swing")
+                .and("not.contain.text", "DIAG-GAMMA-DIURNAL");
+            cy.get('[data-testid="dtc-equipment-family"]').should("contain.text", "Radiation Portal (Rapiscan/TSA)");
             cy.get('[data-testid="dtc-advisor-rapiscan-rpm"]').should("contain.text", "Rapiscan / TSA RPM Advisor");
             cy.contains("Observed Telemetry").should("be.visible");
             cy.contains("3.4x site median").should("be.visible");
@@ -563,7 +625,8 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             cy.contains("Possible Causes").should("be.visible");
             cy.contains("Recommended Checks").should("be.visible");
             cy.contains("qualified maintenance").should("be.visible");
-            cy.contains("THERMAL-SWING").should("be.visible");
+            cy.contains("Thermal Swing").should("be.visible");
+            cy.get('[data-testid="dtc-technical-code"]').should("be.visible").and("contain.text", "Code: DIAG-GAMMA-DIURNAL");
             cy.get('[data-testid="dtc-sparkline-Lane07"]').should("exist");
             cy.get('[data-testid="dtc-acknowledge-btn"]').should("be.visible");
         });
@@ -2045,5 +2108,291 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
                 "/oscar/diagnostics/subsystems/acknowledge-batch",
             ]);
         });
+    });
+
+    it("universally localizes maintenance headlines, structured metrics, guidance, tags, advisors, ack actions, weather/outages in Greek (el) & Spanish (es) while preserving custom plugin text", () => {
+        const localizedPayload: SubsystemDiagnosticsResponse = {
+            ...SAMPLE_DIAGNOSTICS,
+            activeWeatherNotice: {
+                dtcCode: "DIAG-WEATHER-RAINFALL",
+                affectedLanesCount: 4,
+                peakRisePct: 18,
+                decayHours: 3.0,
+                summary: "All gamma detectors across 4 lane(s) rose in concert.",
+            },
+            correlatedOutageGroups: [
+                {
+                    groupId: "burst-i18n-1",
+                    occurredAt: "2026-12-03T12:00:00Z",
+                    affectedLaneUids: ["urn:osh:system:lane:lane-01", "urn:osh:system:lane:lane-02", "urn:osh:system:lane:lane-03"],
+                    affectedLaneLabels: ["Lane01", "Lane02", "Lane03"],
+                    durationSeconds: 18,
+                    windowSeconds: 3,
+                    summary: "3 lanes dropped offline within <=3s — inspect shared Ethernet switch.",
+                },
+            ],
+            indicators: [
+                {
+                    indicatorId: "ind-i18n-cam-01",
+                    dtcCode: "DIAG-CAM-OPTICS-OCR",
+                    domain: "SENSORS",
+                    severity: "MAINTENANCE",
+                    subsystemType: "CAMERA",
+                    targetUid: "urn:osh:system:lane:lane-01",
+                    targetLabel: "Lane01",
+                    equipmentFamily: "CAMERA_RTSP",
+                    advisorId: "camera-ocr",
+                    ruleId: "oscar.builtin.camera.optics-rtsp-and-ocr",
+                    ruleVersion: "4.1.0",
+                    state: "ACTIVE",
+                    firstSeenAt: "2026-12-01T08:00:00Z",
+                    lastSeenAt: "2026-12-03T11:30:00Z",
+                    resolvedAt: null,
+                    occurrenceCount: 1,
+                    windowDays: 7,
+                    observedText: "Camera/Optics/OCR degradation: OCR confidence P50 dropped 37.2% (0.94 -> 0.59 across 20 attempts).",
+                    operatorImpact: "Raw English camera impact that must not leak in Greek or Spanish.",
+                    possibleCauses: ["Raw English camera cause"],
+                    recommendedChecks: ["Raw English camera check"],
+                    reachbackNotes: "Raw English camera reachback",
+                    referenceTags: ["VEHICLE-OCR"],
+                    metrics: {
+                        ocrConfidenceDrop: true,
+                        ocrDropPct: 37.2,
+                        ocrBaselineP50: 0.94,
+                        ocrRecentP50: 0.59,
+                        ocrAttempts: 20,
+                    },
+                    ack: {
+                        action: "REOPEN",
+                        byUser: "admin",
+                        at: "2026-12-03T11:45:00Z",
+                        until: null,
+                        note: null,
+                        baselineRate: null,
+                        rearmCount: 0,
+                    },
+                },
+                {
+                    indicatorId: "ind-i18n-diurnal-07",
+                    dtcCode: "DIAG-GAMMA-DIURNAL",
+                    domain: "SENSORS",
+                    severity: "MAINTENANCE",
+                    subsystemType: "GAMMA",
+                    targetUid: "urn:osh:system:lane:lane-07",
+                    targetLabel: "Lane07",
+                    equipmentFamily: "RAPISCAN_RPM",
+                    advisorId: "rapiscan-rpm",
+                    ruleId: "oscar.builtin.gamma.diurnal-oscillation",
+                    ruleVersion: "4.1.0",
+                    state: "ACTIVE",
+                    firstSeenAt: "2026-11-26T09:14:22Z",
+                    lastSeenAt: "2026-12-02T15:41:08Z",
+                    resolvedAt: null,
+                    occurrenceCount: 6,
+                    windowDays: 7,
+                    observedText: "Raw English diurnal text",
+                    operatorImpact: "Raw English diurnal impact",
+                    possibleCauses: ["Raw English diurnal cause"],
+                    recommendedChecks: ["Raw English diurnal check"],
+                    reachbackNotes: "Raw English diurnal reachback",
+                    referenceTags: ["THERMAL-SWING", "QUALIFIED-TECH-REVIEW"],
+                    metrics: {
+                        maxSwingPct: 34.0,
+                        peerRatio: 3.4,
+                        flaggedDays: 6,
+                        peakWindowUtc: "15:00-17:00 UTC",
+                        affectedChannelIds: "g2, g4",
+                    },
+                },
+                {
+                    indicatorId: "ind-i18n-host-01",
+                    dtcCode: "DIAG-HOST-STORAGE-THERMAL",
+                    domain: "HOST",
+                    severity: "CRITICAL",
+                    subsystemType: "STORAGE",
+                    targetUid: "host:server",
+                    targetLabel: "OSCAR Host Server",
+                    equipmentFamily: "HOST_SERVER",
+                    advisorId: "host-ups",
+                    ruleId: "oscar.builtin.host.storage-thermal-and-tls",
+                    ruleVersion: "4.1.0",
+                    state: "ACTIVE",
+                    firstSeenAt: "2026-12-01T08:00:00Z",
+                    lastSeenAt: "2026-12-03T10:00:00Z",
+                    resolvedAt: null,
+                    occurrenceCount: 2,
+                    windowDays: 30,
+                    observedText: "Raw English host storage warning",
+                    operatorImpact: "Raw English host impact",
+                    possibleCauses: ["Raw English host cause"],
+                    recommendedChecks: ["Raw English host check"],
+                    reachbackNotes: "Raw English host reachback",
+                    referenceTags: ["HOST-STORAGE", "TLS-CERT"],
+                    metrics: {
+                        smartWear: true,
+                        nvmeWearPct: 84.0,
+                        nvmeSparePct: 12.0,
+                        nvmeMediaErrors: 2,
+                        tlsExpiry: true,
+                        tlsDaysRemaining: 14,
+                    },
+                },
+                {
+                    indicatorId: "ind-i18n-acme-01",
+                    dtcCode: "DIAG-ACME-FLUX",
+                    domain: "SENSORS",
+                    severity: "ADVISORY",
+                    subsystemType: "GAMMA",
+                    targetUid: "urn:acme:sensor:flux-01",
+                    targetLabel: "Flux01",
+                    equipmentFamily: "ACME_SENSOR_X",
+                    advisorId: "acme-custom",
+                    ruleId: "acme.custom.rule",
+                    ruleVersion: "2.0.1",
+                    state: "ACTIVE",
+                    firstSeenAt: "2026-12-02T08:00:00Z",
+                    lastSeenAt: "2026-12-03T08:00:00Z",
+                    resolvedAt: null,
+                    occurrenceCount: 1,
+                    windowDays: 7,
+                    observedText: "Acme custom flux telemetry 99.1 units",
+                    operatorImpact: "Acme custom operator impact notice",
+                    possibleCauses: ["Acme proprietary cause"],
+                    recommendedChecks: ["Acme proprietary check"],
+                    reachbackNotes: "Acme proprietary reachback note",
+                    referenceTags: ["ACME-TAG"],
+                },
+            ],
+            advisors: [
+                ...SAMPLE_DIAGNOSTICS.advisors,
+                {advisorId: "acme-custom", displayName: "Acme Flux Advisor", supportedFamilies: ["ACME_SENSOR_X"]},
+            ],
+        };
+
+        function I18nHarness() {
+            const {setLanguage} = useLanguage();
+            return (
+                <div>
+                    <button type="button" data-testid="switch-lang-el" onClick={() => setLanguage("el")}>EL</button>
+                    <button type="button" data-testid="switch-lang-es" onClick={() => setLanguage("es")}>ES</button>
+                    <SubsystemDiagnosticsConsole
+                        initialData={localizedPayload}
+                        sectionMode="issues"
+                        hideBackfillBanner
+                        canAcknowledge
+                    />
+                </div>
+            );
+        }
+
+        window.localStorage.setItem("language", "el");
+        cy.mount(wrapProviders(<I18nHarness/>));
+
+        // 4 indicators -> expand all to inspect expanded body + technical footer
+        cy.get('[data-testid="diagnostics-toggle-expand-all"]').click();
+
+        // Weather banner & correlated outage localized in Greek
+        cy.get('[data-testid="diagnostics-weather-notice"]')
+            .should("contain.text", "Ενεργό πλαίσιο έκπλυσης από βροχόπτωση (Pb-214)")
+            .and("contain.text", "+18%")
+            .and("not.contain.text", "All gamma detectors");
+        cy.get('[data-testid="correlated-outage-card"]')
+            .should("contain.text", "3 λωρίδες αποσυνδέθηκαν εντός ≤3 δευτ.")
+            .and("not.contain.text", "inspect shared Ethernet switch");
+
+        // 1. Camera/OCR card in Greek: plain-language headline (no DIAG-* in summary), interpolated metrics, Greek guidance, REOPEN -> Επαναφορά
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane01"]').within(() => {
+            cy.get("> summary")
+                .should("contain.text", "Υποβάθμιση κάμερας, οπτικών ή OCR")
+                .and("not.contain.text", "DIAG-CAM-OPTICS-OCR");
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "37.2%")
+                .and("contain.text", "0.94")
+                .and("contain.text", "0.59")
+                .and("contain.text", "20")
+                .and("contain.text", "εμπιστοσύνη OCR")
+                .and("not.contain.text", "Camera/Optics/OCR degradation");
+            cy.get('[data-testid="dtc-operator-impact"]')
+                .should("contain.text", "ανίχνευση ακτινοβολίας παραμένει ανεξάρτητη")
+                .and("not.contain.text", "Raw English");
+            cy.get('[data-testid="dtc-possible-causes"]')
+                .should("contain.text", "βάσης κάμερας")
+                .and("not.contain.text", "Raw English");
+            cy.get('[data-testid="dtc-recommended-checks"]')
+                .should("contain.text", "εμπορευματοκιβωτίων/πινακίδων")
+                .and("not.contain.text", "Raw English");
+            cy.get('[data-testid="dtc-equipment-family"]').should("contain.text", "Κάμερα λωρίδας / OCR");
+            cy.get('[data-testid="dtc-advisor-camera-ocr"]').should("contain.text", "Σύμβουλος κάμερας, οπτικών, OCR & WebRelay");
+            cy.contains("OCR οχημάτων").should("be.visible");
+            cy.get('[data-testid="dtc-ack-status-summary"]')
+                .should("contain.text", "Ενημέρωση κατάστασης (Επαναφορά) από admin")
+                .and("not.contain.text", "REOPEN");
+            cy.get('[data-testid="dtc-technical-code"]')
+                .should("contain.text", "Κωδικός: DIAG-CAM-OPTICS-OCR");
+        });
+
+        // 2. Gamma diurnal card in Greek
+        cy.get('[data-testid="dtc-card-DIAG-GAMMA-DIURNAL-Lane07"]').within(() => {
+            cy.get("> summary")
+                .should("contain.text", "Ημερήσια διακύμανση υποβάθρου γάμμα")
+                .and("not.contain.text", "DIAG-GAMMA-DIURNAL");
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "34.0%")
+                .and("contain.text", "3.4×")
+                .and("contain.text", "g2, g4");
+            cy.get('[data-testid="dtc-equipment-family"]').should("contain.text", "Πύλη ακτινοβολίας (Rapiscan/TSA)");
+            cy.contains("Θερμική διακύμανση").should("be.visible");
+            cy.get('[data-testid="dtc-technical-code"]').should("contain.text", "Κωδικός: DIAG-GAMMA-DIURNAL");
+        });
+
+        // 3. Host storage/TLS card in Greek (routes to Host & Power, NEVER Lane View)
+        cy.get('[data-testid="dtc-card-DIAG-HOST-STORAGE-THERMAL-OSCAR-Host-Server"]').within(() => {
+            cy.get("> summary")
+                .should("contain.text", "Διακομιστής OSCAR")
+                .and("contain.text", "Ειδοποίηση αποθήκευσης, ψύξης, αντιγράφων ή TLS διακομιστή")
+                .and("not.contain.text", "DIAG-HOST-STORAGE-THERMAL");
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "84.0%")
+                .and("contain.text", "12.0%")
+                .and("contain.text", "14");
+            cy.contains("Διακομιστής & τροφοδοσία").should("have.attr", "href", "/health?tab=infrastructure");
+            cy.get('a[href*="/lane-view"]').should("not.exist");
+        });
+
+        // 4. External third-party plugin preserves its own supplied text verbatim even in Greek
+        cy.get('[data-testid="dtc-card-DIAG-ACME-FLUX-Flux01"]').within(() => {
+            cy.get('[data-testid="dtc-equipment-family"]').should("contain.text", "ACME_SENSOR_X");
+            cy.get('[data-testid="dtc-advisor-acme-custom"]').should("contain.text", "Acme Flux Advisor");
+            cy.get('[data-testid="dtc-observed-telemetry"]').should("contain.text", "Acme custom flux telemetry 99.1 units");
+            cy.get('[data-testid="dtc-operator-impact"]').should("contain.text", "Acme custom operator impact notice");
+            cy.get('[data-testid="dtc-possible-causes"]').should("contain.text", "Acme proprietary cause");
+            cy.get('[data-testid="dtc-recommended-checks"]').should("contain.text", "Acme proprietary check");
+            cy.get('[data-testid="dtc-reachback-notes"]').should("contain.text", "Acme proprietary reachback note");
+            cy.contains("ACME-TAG").should("be.visible");
+        });
+
+        // Switch live to Spanish (es) and verify full Spanish rendering
+        cy.get('[data-testid="switch-lang-es"]').click();
+        cy.get('[data-testid="dtc-card-DIAG-CAM-OPTICS-OCR-Lane01"]').within(() => {
+            cy.get("> summary")
+                .should("contain.text", "Degradación de cámara, óptica u OCR")
+                .and("not.contain.text", "DIAG-CAM-OPTICS-OCR");
+            cy.get('[data-testid="dtc-observed-telemetry"]')
+                .should("contain.text", "la confianza OCR P50 cayó un 37.2%")
+                .and("contain.text", "0.94")
+                .and("contain.text", "0.59")
+                .and("contain.text", "20");
+            cy.get('[data-testid="dtc-equipment-family"]').should("contain.text", "Cámara de carril / OCR");
+            cy.get('[data-testid="dtc-advisor-camera-ocr"]').should("contain.text", "Asesor de cámara, óptica, OCR y WebRelay");
+            cy.contains("OCR vehicular").should("be.visible");
+            cy.get('[data-testid="dtc-ack-status-summary"]')
+                .should("contain.text", "Actualización de estado (Reabierto) por admin")
+                .and("not.contain.text", "REOPEN");
+            cy.get('[data-testid="dtc-technical-code"]')
+                .should("contain.text", "Código: DIAG-CAM-OPTICS-OCR");
+        });
+        cy.get('[data-testid="dtc-card-DIAG-ACME-FLUX-Flux01"] [data-testid="dtc-observed-telemetry"]')
+            .should("contain.text", "Acme custom flux telemetry 99.1 units");
     });
 });

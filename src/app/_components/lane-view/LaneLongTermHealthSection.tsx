@@ -25,6 +25,7 @@ import {
     TextField,
     ToggleButton,
     ToggleButtonGroup,
+    Tooltip,
     Typography,
 } from "@mui/material";
 import {
@@ -44,6 +45,10 @@ import {
     type LaneHealthTrendsResponse,
     type ServiceAnnotationCategory,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    formatDtcTitle,
+    formatEquipmentFamily,
+} from "@/lib/data/oscar/diagnosticsI18n";
 import LanePeerEnvelopeChart from "./LanePeerEnvelopeChart";
 import DiurnalClockHeatmap from "./DiurnalClockHeatmap";
 import EventBurstBarcode from "./EventBurstBarcode";
@@ -206,16 +211,18 @@ export default function LaneLongTermHealthSection({
                             {t("diagLaneLongTermHealthTitle")}
                         </Typography>
                         {trends.equipmentFamily && (
-                            <Chip size="small" variant="outlined" label={trends.equipmentFamily}/>
+                            <Chip size="small" variant="outlined" label={formatEquipmentFamily(trends.equipmentFamily, t)}/>
                         )}
                         {(trends.indicators ?? []).map((ind) => (
-                            <Chip
-                                key={ind.indicatorId}
-                                size="small"
-                                color={ind.severity === "CRITICAL" ? "error" : ind.severity === "MAINTENANCE" ? "warning" : "info"}
-                                label={ind.dtcCode}
-                                sx={{fontFamily: "monospace", fontWeight: 700}}
-                            />
+                            <Tooltip key={ind.indicatorId} title={ind.dtcCode} arrow>
+                                <Chip
+                                    size="small"
+                                    color={ind.severity === "CRITICAL" ? "error" : ind.severity === "MAINTENANCE" ? "warning" : "info"}
+                                    label={formatDtcTitle(ind.dtcCode, t)}
+                                    data-dtc-code={ind.dtcCode}
+                                    sx={{fontWeight: 700}}
+                                />
+                            </Tooltip>
                         ))}
                     </Stack>
 

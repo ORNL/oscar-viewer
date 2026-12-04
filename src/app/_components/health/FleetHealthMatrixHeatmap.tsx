@@ -24,6 +24,10 @@ import type {
     FleetHealthMatrix,
     FleetMatrixDailyState,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    classifyDiagnosticTarget,
+    formatTargetLabel,
+} from "@/lib/data/oscar/diagnosticsI18n";
 
 export interface FleetHealthMatrixHeatmapProps {
     matrix: FleetHealthMatrix | null | undefined;
@@ -260,6 +264,18 @@ export default function FleetHealthMatrixHeatmap({
                         <tbody>
                             {rows.map((row) => {
                                 const rowStates = row.dailyStates.slice(offset, offset + visibleDays.length);
+                                const rowDisplayLabel = formatTargetLabel(row.targetUid, row.label, t);
+                                const rowDest = classifyDiagnosticTarget({
+                                    targetUid: row.targetUid,
+                                    targetLabel: row.label,
+                                    domain: row.domain,
+                                    equipmentFamily: row.equipmentFamily,
+                                });
+                                const rowHref = rowDest === "lane"
+                                    ? buildLaneHref(row.label)
+                                    : rowDest === "infrastructure"
+                                        ? scopedHref("/health?tab=infrastructure")
+                                        : null;
                                 return (
                                     <tr key={row.targetUid}>
                                         <Box
@@ -273,13 +289,17 @@ export default function FleetHealthMatrixHeatmap({
                                                 whiteSpace: "nowrap",
                                             }}
                                         >
-                                            <MuiLink
-                                                href={buildLaneHref(row.label)}
-                                                underline="hover"
-                                                color="inherit"
-                                            >
-                                                {row.label}
-                                            </MuiLink>
+                                            {rowHref ? (
+                                                <MuiLink
+                                                    href={rowHref}
+                                                    underline="hover"
+                                                    color="inherit"
+                                                >
+                                                    {rowDisplayLabel}
+                                                </MuiLink>
+                                            ) : (
+                                                rowDisplayLabel
+                                            )}
                                         </Box>
                                         {visibleDays.map((day, dayIdx) => {
                                             const cellState = (rowStates[dayIdx] ?? "UNKNOWN") as FleetMatrixDailyState;
@@ -289,8 +309,8 @@ export default function FleetHealthMatrixHeatmap({
                                                 && (cellState === "ADVISORY" || cellState === "MAINTENANCE" || cellState === "CRITICAL"),
                                             );
                                             const tip = isClickableIssueCell
-                                                ? `${row.label} · ${day} · ${stateLabel(cellState)} — ${t("diagFleetMatrixOpenLaneIssues", {lane: row.label})}`
-                                                : `${row.label} · ${day} · ${stateLabel(cellState)}`;
+                                                ? `${rowDisplayLabel} · ${day} · ${stateLabel(cellState)} — ${t("diagFleetMatrixOpenLaneIssues", {lane: rowDisplayLabel})}`
+                                                : `${rowDisplayLabel} · ${day} · ${stateLabel(cellState)}`;
                                             return (
                                                 <Box component="td" key={`${row.targetUid}-${day}`} sx={{p: 0}}>
                                                     <Tooltip title={tip} arrow>

@@ -18,6 +18,7 @@ import {
     Paper,
     Popover,
     Stack,
+    Tooltip,
     Typography,
 } from "@mui/material";
 import {
@@ -32,13 +33,21 @@ import {
     VideocamOffRounded,
 } from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
+import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import type {ActiveLiveAlarm} from "@/lib/state/EventDataSlice";
 import {
     type AffectedSummaryItem,
     type ExceptionStripSummary,
     fetchSubsystemDiagnosticsSafe,
+    sanitizeTargetForTestId,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    classifyDiagnosticTarget,
+    formatDiagnosticTimestamp,
+    formatDtcTitle,
+    formatTargetLabel,
+} from "@/lib/data/oscar/diagnosticsI18n";
 import "@/app/_components/GlobalActiveAlarmBanner.css";
 
 type PillCategory = "cameras" | "rpms" | "tampers" | "maintenance";
@@ -84,7 +93,8 @@ export default function CollapsedLaneExceptionStrip({
     onSelectLane,
     fetchEnabled = true,
 }: CollapsedLaneExceptionStripProps) {
-    const {t} = useLanguage();
+    const {language, t} = useLanguage();
+    const intlLocale = getIntlLocale(language);
     const dataSourceCtx = useContext(DataSourceContext);
     const activeViewKey = dataSourceCtx?.activeViewKey ?? null;
     const scopedHref = dataSourceCtx?.scopedHref ?? ((path: string) => path);
@@ -119,7 +129,26 @@ export default function CollapsedLaneExceptionStrip({
                 priority: "low",
             });
             if (active && !controller.signal.aborted) {
-                setFetchedStrip(payload?.exceptionStrip ?? null);
+                const rawStrip = payload?.exceptionStrip ?? null;
+                if (rawStrip && Array.isArray(payload?.indicators) && payload.indicators.length > 0) {
+                    const indByKey = new Map(
+                        payload.indicators.map((ind) => [`${ind.targetUid}|${ind.dtcCode}`, ind]),
+                    );
+                    const enrichedSummary = (rawStrip.affectedSummary ?? []).map((item) => {
+                        const match = item.dtcCode ? indByKey.get(`${item.targetUid}|${item.dtcCode}`) : undefined;
+                        if (!match) return item;
+                        return {
+                            ...item,
+                            domain: item.domain ?? match.domain,
+                            subsystemType: item.subsystemType ?? match.subsystemType,
+                            equipmentFamily: item.equipmentFamily ?? match.equipmentFamily,
+                            drilldownLinks: item.drilldownLinks ?? match.drilldownLinks,
+                        };
+                    });
+                    setFetchedStrip({...rawStrip, affectedSummary: enrichedSummary});
+                } else {
+                    setFetchedStrip(rawStrip);
+                }
             }
         };
 
@@ -416,49 +445,89 @@ export default function CollapsedLaneExceptionStrip({
                     {popoverItems.length > 0 ? (
                         <List dense disablePadding sx={{maxHeight: 260, overflowY: "auto"}}>
                             {popoverItems.map((item, idx) => {
-                                const laneHref = buildLaneHref(item.label);
+                                const displayLabel = formatTargetLabel(item.targetUid, item.label, t);
+                                const issueTitle = item.dtcCode ? formatDtcTitle(item.dtcCode, t) : null;
+                                const formattedSince = item.since
+                                    ? formatDiagnosticTimestamp(item.since, intlLocale)
+                                    : null;
+                                const dest = classifyDiagnosticTarget({
+                                    targetUid: item.targetUid,
+                                    targetLabel: item.label,
+                                    domain: item.domain,
+                                    subsystemType: item.subsystemType,
+                                    equipmentFamily: item.equipmentFamily,
+                                    dtcCode: item.dtcCode,
+                                    drilldownLinks: item.drilldownLinks,
+                                });
+                                const targetSlug = sanitizeTargetForTestId(item.label || item.targetUid);
+                                const linkHref = dest === "lane"
+                                    ? (item.drilldownLinks?.laneView
+                                        ? scopedHref(item.drilldownLinks.laneView)
+                                        : buildLaneHref(item.label))
+                                    : dest === "infrastructure"
+                                        ? scopedHref("/health?tab=infrastructure")
+                                        : dest === "fleet"
+                                            ? scopedHref("/health?tab=fleet")
+                                            : scopedHref("/health?tab=issues");
+                                const linkText = dest === "lane"
+                                    ? t("laneView")
+                                    : dest === "infrastructure"
+                                        ? t("diagLinkHostAndPower")
+                                        : dest === "fleet"
+                                            ? t("diagLinkFleetAndMobile")
+                                            : t("diagLinkMaintenanceIssues");
+                                const linkTestId = dest === "lane"
+                                    ? `exception-popover-lane-link-${item.label}`
+                                    : dest === "infrastructure"
+                                        ? `exception-popover-infra-link-${targetSlug}`
+                                        : dest === "fleet"
+                                            ? `exception-popover-fleet-link-${targetSlug}`
+                                            : `exception-popover-issues-link-${targetSlug}`;
                                 return (
                                     <ListItem
                                         key={`${item.targetUid}-${item.dtcCode ?? item.type}-${idx}`}
                                         disableGutters
-                                        secondaryAction={
-                                            <Stack direction="row" spacing={0.75} alignItems="center">
-                                                <MuiLink
-                                                    href={laneHref}
-                                                    underline="hover"
-                                                    variant="caption"
-                                                    fontWeight={600}
-                                                    onClick={() => {
-                                                        onSelectLane?.(item.label);
-                                                        closePopover();
-                                                    }}
-                                                    data-testid={`exception-popover-lane-link-${item.label}`}
-                                                >
-                                                    {t("laneView")}
-                                                </MuiLink>
-                                            </Stack>
-                                        }
-                                        sx={{pr: 9}}
+                                        sx={{alignItems: "flex-start", gap: 1.25}}
                                     >
                                         <ListItemText
+                                            sx={{minInlineSize: 0}}
                                             primary={
-                                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap">
+                                                <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
                                                     <Typography variant="body2" fontWeight={600} component="span">
-                                                        {item.label}
+                                                        {displayLabel}
                                                     </Typography>
-                                                    {item.dtcCode && (
-                                                        <Chip
-                                                            size="small"
-                                                            variant="outlined"
-                                                            color={item.severity === "CRITICAL" ? "error" : "warning"}
-                                                            label={item.dtcCode}
-                                                            sx={{height: 20, fontSize: "0.7rem", fontFamily: "monospace"}}
-                                                        />
+                                                    {item.dtcCode && issueTitle && (
+                                                        <Tooltip title={item.dtcCode} arrow>
+                                                            <Chip
+                                                                size="small"
+                                                                variant="outlined"
+                                                                color={item.severity === "CRITICAL" ? "error" : "warning"}
+                                                                label={issueTitle}
+                                                                data-dtc-code={item.dtcCode}
+                                                                sx={{height: 22, fontSize: "0.72rem", maxWidth: "100%"}}
+                                                            />
+                                                        </Tooltip>
                                                     )}
                                                 </Stack>
                                             }
-                                            secondary={item.since ? t("diagSinceLabel", {time: item.since}) : undefined}
+                                            secondary={formattedSince ? t("diagSinceLabel", {time: formattedSince}) : undefined}
                                         />
+                                        <MuiLink
+                                            href={linkHref}
+                                            underline="hover"
+                                            variant="caption"
+                                            fontWeight={600}
+                                            onClick={() => {
+                                                if (dest === "lane") {
+                                                    onSelectLane?.(item.label);
+                                                }
+                                                closePopover();
+                                            }}
+                                            data-testid={linkTestId}
+                                            sx={{whiteSpace: "nowrap", flexShrink: 0, pt: 0.5}}
+                                        >
+                                            {linkText}
+                                        </MuiLink>
                                     </ListItem>
                                 );
                             })}

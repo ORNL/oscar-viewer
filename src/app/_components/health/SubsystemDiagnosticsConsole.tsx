@@ -59,7 +59,6 @@ import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {
     acknowledgeDiagnosticIndicator,
     acknowledgeSubsystemsBatch,
-    type ActiveWeatherNotice,
     type DiagnosticAckAction,
     type DiagnosticDomain,
     type DiagnosticIndicator,
@@ -70,6 +69,19 @@ import {
     type ServiceAnnotationCategory,
     type SubsystemDiagnosticsResponse,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    classifyDiagnosticTarget,
+    formatAckAction,
+    formatAdvisorName,
+    formatDiagnosticTimestamp,
+    formatDtcTitle,
+    formatEquipmentFamily,
+    formatObservedTelemetry,
+    formatReferenceTag,
+    formatTargetLabel,
+    formatWeatherNotice,
+    resolveLocalizedGuidance,
+} from "@/lib/data/oscar/diagnosticsI18n";
 import CorrelatedOutageCard from "./CorrelatedOutageCard";
 import FleetHealthMatrixHeatmap from "./FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "./MobileHealthStrip";
@@ -159,28 +171,6 @@ function highestSeverity(items: DiagnosticIndicator[]): DiagnosticSeverity {
         }
     }
     return best;
-}
-
-function formatTimestamp(raw: string | null | undefined, locale: string): string {
-    if (!raw) return "—";
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) return raw;
-    return parsed.toLocaleString(locale);
-}
-
-function renderWeatherNoticeText(notice: ActiveWeatherNotice): {title?: string; body: string; impact?: string} | null {
-    if (!notice) return null;
-    if (typeof notice === "string") {
-        const trimmed = notice.trim();
-        return trimmed ? {body: trimmed} : null;
-    }
-    const body = notice.message || notice.summary || notice.observedText || "";
-    if (!body && !notice.title) return null;
-    return {
-        title: notice.title,
-        body: body || notice.title || "",
-        impact: notice.operatorImpact,
-    };
 }
 
 function computeSparklinePoints(
@@ -515,9 +505,12 @@ export default function SubsystemDiagnosticsConsole({
         const map = new Map<string, {key: string; label: string; items: DiagnosticIndicator[]}>();
         for (const ind of visibleIndicators) {
             const key = effectiveGroupMode === "by_type" ? ind.dtcCode : (ind.targetLabel || ind.targetUid);
+            const label = effectiveGroupMode === "by_type"
+                ? formatDtcTitle(ind.dtcCode, t)
+                : formatTargetLabel(ind.targetUid, ind.targetLabel, t);
             let bucket = map.get(key);
             if (!bucket) {
-                bucket = {key, label: key, items: []};
+                bucket = {key, label, items: []};
                 map.set(key, bucket);
             }
             bucket.items.push(ind);
@@ -526,9 +519,9 @@ export default function SubsystemDiagnosticsConsole({
             const sevDiff = (SEVERITY_RANK[highestSeverity(b.items)] ?? 0) - (SEVERITY_RANK[highestSeverity(a.items)] ?? 0);
             if (sevDiff !== 0) return sevDiff;
             if (b.items.length !== a.items.length) return b.items.length - a.items.length;
-            return a.label.localeCompare(b.label, undefined, {numeric: true});
+            return a.label.localeCompare(b.label, intlLocale, {numeric: true});
         });
-    }, [effectiveGroupMode, visibleIndicators]);
+    }, [effectiveGroupMode, intlLocale, t, visibleIndicators]);
 
     const visibleIndicatorIdSet = useMemo(
         () => new Set(visibleIndicators.map((ind) => ind.indicatorId)),
@@ -677,7 +670,7 @@ export default function SubsystemDiagnosticsConsole({
         }
     };
 
-    const weatherNotice = renderWeatherNoticeText(data.activeWeatherNotice);
+    const weatherNotice = formatWeatherNotice(data.activeWeatherNotice, t, language);
 
     const openAckDialog = (indicator: DiagnosticIndicator) => {
         setAckTarget(indicator);
@@ -936,13 +929,16 @@ export default function SubsystemDiagnosticsConsole({
     const renderIndicatorRow = (ind: DiagnosticIndicator) => {
         const sev = severityMeta(ind.severity);
         const targetSlug = sanitizeTargetForTestId(ind.targetLabel || ind.targetUid);
+        const issueTitle = formatDtcTitle(ind.dtcCode, t);
+        const displayTarget = formatTargetLabel(ind.targetUid, ind.targetLabel, t);
+        const observedText = formatObservedTelemetry(ind, t, language);
+        const guidance = resolveLocalizedGuidance(ind, t, language);
+        const equipmentLabel = formatEquipmentFamily(ind.equipmentFamily, t);
         const advisorLabel = ind.advisorId
-            ? (advisorNames.get(ind.advisorId) ?? ind.advisorId)
+            ? formatAdvisorName(ind.advisorId, advisorNames.get(ind.advisorId), t)
             : null;
-        const isLaneScopedTarget = ind.domain === "SENSORS" &&
-            ind.subsystemType !== "MOBILE" &&
-            Boolean(ind.targetLabel) &&
-            !ind.targetLabel.startsWith("Site ");
+        const targetDest = classifyDiagnosticTarget(ind);
+        const isLaneScopedTarget = targetDest === "lane" && Boolean(ind.targetLabel);
         const laneFallbackLabel = !ind.drilldownLinks && isLaneScopedTarget
             ? ind.targetLabel
             : undefined;
@@ -952,6 +948,18 @@ export default function SubsystemDiagnosticsConsole({
         const eventLogHref = isLaneScopedTarget
             ? buildDrilldownHref(ind.drilldownLinks?.eventLog)
             : null;
+        const nonLaneHref = !isLaneScopedTarget && isIssuesOnly
+            ? (targetDest === "infrastructure"
+                ? scopedHref("/health?tab=infrastructure")
+                : targetDest === "fleet"
+                    ? scopedHref("/health?tab=fleet")
+                    : null)
+            : null;
+        const nonLaneLabel = targetDest === "infrastructure"
+            ? t("diagLinkHostAndPower")
+            : targetDest === "fleet"
+                ? t("diagLinkFleetAndMobile")
+                : null;
         const trimmedRuleId = ind.ruleId?.trim() || "";
         const trimmedRuleVersion = ind.ruleVersion?.trim() || "";
         const ruleTagText = trimmedRuleId
@@ -1019,8 +1027,8 @@ export default function SubsystemDiagnosticsConsole({
                             onChange={() => toggleIndicatorSelection(ind.indicatorId)}
                             inputProps={{
                                 "aria-label": t("diagBulkSelectRowAria", {
-                                    code: ind.dtcCode,
-                                    target: ind.targetLabel,
+                                    code: issueTitle,
+                                    target: displayTarget,
                                 }),
                             }}
                             data-testid={`dtc-select-${ind.dtcCode}-${targetSlug}`}
@@ -1055,14 +1063,17 @@ export default function SubsystemDiagnosticsConsole({
                             fontWeight={700}
                             sx={{whiteSpace: "nowrap", flexShrink: 0}}
                         >
-                            {ind.targetLabel}
+                            {displayTarget}
                         </Typography>
-                        <Chip
-                            size="small"
-                            variant="outlined"
-                            label={ind.dtcCode}
-                            sx={{fontFamily: "monospace", fontWeight: 700, flexShrink: 0}}
-                        />
+                        <Typography
+                            variant="subtitle2"
+                            component="span"
+                            fontWeight={700}
+                            data-testid="dtc-issue-title"
+                            sx={{flexShrink: 0}}
+                        >
+                            {`· ${issueTitle}`}
+                        </Typography>
                         {!isActive && (
                             <Chip
                                 size="small"
@@ -1086,7 +1097,7 @@ export default function SubsystemDiagnosticsConsole({
                                 whiteSpace: "nowrap",
                             }}
                         >
-                            {ind.observedText}
+                            {observedText}
                         </Typography>
                     </Stack>
 
@@ -1111,7 +1122,7 @@ export default function SubsystemDiagnosticsConsole({
                                     }
                                 }}
                                 data-testid="dtc-acknowledge-btn"
-                                aria-label={`${t("diagAcknowledgeActionBtn")} — ${ind.dtcCode} ${ind.targetLabel}`}
+                                aria-label={`${t("diagAcknowledgeActionBtn")} — ${issueTitle} ${displayTarget}`}
                                 sx={{
                                     textTransform: "none",
                                     whiteSpace: "nowrap",
@@ -1132,7 +1143,7 @@ export default function SubsystemDiagnosticsConsole({
 
                 <div className="oscar-dtc-body">
                     <Stack spacing={1.25}>
-                        {/* Metadata, advisor/family chips, rule tag, and full comparison sparkline */}
+                        {/* Metadata, advisor/family chips, and full comparison sparkline */}
                         <Stack
                             direction={{xs: "column", md: "row"}}
                             spacing={1.25}
@@ -1141,11 +1152,12 @@ export default function SubsystemDiagnosticsConsole({
                         >
                             <Stack spacing={0.75} sx={{minInlineSize: 0, flexGrow: 1}}>
                                 <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-                                    {ind.equipmentFamily && (
+                                    {equipmentLabel && (
                                         <Chip
                                             size="small"
                                             variant="outlined"
-                                            label={ind.equipmentFamily}
+                                            label={equipmentLabel}
+                                            data-testid="dtc-equipment-family"
                                         />
                                     )}
                                     {advisorLabel && (
@@ -1158,35 +1170,14 @@ export default function SubsystemDiagnosticsConsole({
                                             data-testid={`dtc-advisor-${ind.advisorId}`}
                                         />
                                     )}
-                                    {ruleTagText && (
-                                        <Tooltip
-                                            title={t("diagRuleTagTooltip", {rule: ruleTagText})}
-                                            arrow
-                                        >
-                                            <Chip
-                                                size="small"
-                                                variant="outlined"
-                                                label={ruleTagText}
-                                                data-testid="dtc-rule-tag"
-                                                sx={{
-                                                    height: 20,
-                                                    fontSize: "0.68rem",
-                                                    fontFamily: "monospace",
-                                                    color: "text.secondary",
-                                                    borderColor: "divider",
-                                                    "& .MuiChip-label": {px: 0.75},
-                                                }}
-                                            />
-                                        </Tooltip>
-                                    )}
                                 </Stack>
 
                                 <Typography variant="caption" color="text.secondary">
                                     {t("diagIndicatorMetaLine", {
                                         count: ind.occurrenceCount,
                                         days: ind.windowDays,
-                                        first: formatTimestamp(ind.firstSeenAt, intlLocale),
-                                        last: formatTimestamp(ind.lastSeenAt, intlLocale),
+                                        first: formatDiagnosticTimestamp(ind.firstSeenAt, intlLocale),
+                                        last: formatDiagnosticTimestamp(ind.lastSeenAt, intlLocale),
                                     })}
                                 </Typography>
                             </Stack>
@@ -1195,11 +1186,11 @@ export default function SubsystemDiagnosticsConsole({
                                 <IndicatorComparisonSparkline
                                     sparkline={ind.sparkline}
                                     targetLabel={ind.targetLabel}
-                                    laneLegend={ind.targetLabel}
+                                    laneLegend={displayTarget}
                                     medianLegend={t("diagSiteMedianLabel")}
                                     ariaLabel={t("diagSparklineAria", {
-                                        target: ind.targetLabel,
-                                        code: ind.dtcCode,
+                                        target: displayTarget,
+                                        code: issueTitle,
                                     })}
                                 />
                             )}
@@ -1213,8 +1204,8 @@ export default function SubsystemDiagnosticsConsole({
                                 <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
                                     {t("diagObservedTelemetryHeading")}
                                 </Typography>
-                                <Typography variant="body2">
-                                    {ind.observedText}
+                                <Typography variant="body2" data-testid="dtc-observed-telemetry">
+                                    {observedText}
                                 </Typography>
                             </Box>
 
@@ -1222,8 +1213,8 @@ export default function SubsystemDiagnosticsConsole({
                                 <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
                                     {t("diagOperatorImpactHeading")}
                                 </Typography>
-                                <Typography variant="body2">
-                                    {ind.operatorImpact}
+                                <Typography variant="body2" data-testid="dtc-operator-impact">
+                                    {guidance.operatorImpact}
                                 </Typography>
                             </Box>
 
@@ -1235,26 +1226,26 @@ export default function SubsystemDiagnosticsConsole({
                                         gap: 1.5,
                                     }}
                                 >
-                                    {Array.isArray(ind.possibleCauses) && ind.possibleCauses.length > 0 && (
+                                    {guidance.possibleCauses.length > 0 && (
                                         <Box>
                                             <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
                                                 {t("diagPossibleCausesHeading")}
                                             </Typography>
-                                            <Box component="ul" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}}>
-                                                {ind.possibleCauses.map((cause, idx) => (
+                                            <Box component="ul" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}} data-testid="dtc-possible-causes">
+                                                {guidance.possibleCauses.map((cause, idx) => (
                                                     <li key={idx}>{cause}</li>
                                                 ))}
                                             </Box>
                                         </Box>
                                     )}
 
-                                    {Array.isArray(ind.recommendedChecks) && ind.recommendedChecks.length > 0 && (
+                                    {guidance.recommendedChecks.length > 0 && (
                                         <Box>
                                             <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
                                                 {t("diagRecommendedChecksHeading")}
                                             </Typography>
-                                            <Box component="ol" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}}>
-                                                {ind.recommendedChecks.map((check, idx) => (
+                                            <Box component="ol" sx={{m: 0, mt: 0.5, pl: 2.25, typography: "body2"}} data-testid="dtc-recommended-checks">
+                                                {guidance.recommendedChecks.map((check, idx) => (
                                                     <li key={idx}>{check}</li>
                                                 ))}
                                             </Box>
@@ -1263,7 +1254,7 @@ export default function SubsystemDiagnosticsConsole({
                                 </Box>
                             )}
 
-                            {!compact && (ind.reachbackNotes || (ind.referenceTags && ind.referenceTags.length > 0)) && (
+                            {!compact && (guidance.reachbackNotes || (ind.referenceTags && ind.referenceTags.length > 0)) && (
                                 <Box
                                     sx={{
                                         p: 1,
@@ -1274,9 +1265,9 @@ export default function SubsystemDiagnosticsConsole({
                                     <Typography variant="caption" color="text.secondary" fontWeight={700} display="block">
                                         {t("diagReachbackNotesHeading")}
                                     </Typography>
-                                    {ind.reachbackNotes && (
-                                        <Typography variant="body2" sx={{mt: 0.25}}>
-                                            {ind.reachbackNotes}
+                                    {guidance.reachbackNotes && (
+                                        <Typography variant="body2" sx={{mt: 0.25}} data-testid="dtc-reachback-notes">
+                                            {guidance.reachbackNotes}
                                         </Typography>
                                     )}
                                     {Array.isArray(ind.referenceTags) && ind.referenceTags.length > 0 && (
@@ -1286,8 +1277,8 @@ export default function SubsystemDiagnosticsConsole({
                                                     key={tag}
                                                     size="small"
                                                     variant="outlined"
-                                                    label={tag}
-                                                    sx={{height: 20, fontSize: "0.7rem", fontFamily: "monospace"}}
+                                                    label={formatReferenceTag(tag, t)}
+                                                    sx={{height: 22, fontSize: "0.72rem"}}
                                                 />
                                             ))}
                                         </Stack>
@@ -1296,18 +1287,65 @@ export default function SubsystemDiagnosticsConsole({
                             )}
 
                             {ind.ack?.action && (
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" color="text.secondary" data-testid="dtc-ack-status-summary">
                                     {t("diagAckStatusSummary", {
-                                        action: ind.ack.action,
+                                        action: formatAckAction(ind.ack.action, t),
                                         user: ind.ack.byUser || t("unknown"),
                                         note: ind.ack.note ? ` — ${ind.ack.note}` : "",
                                     })}
                                 </Typography>
                             )}
+
+                            {/* Subtle technical reference footer for reachback engineers */}
+                            <Stack
+                                direction="row"
+                                spacing={0.75}
+                                alignItems="center"
+                                flexWrap="wrap"
+                                useFlexGap
+                                data-testid="dtc-technical-footer"
+                                sx={{pt: 0.25}}
+                            >
+                                <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    label={`${t("diagTechnicalCodeLabel")}: ${ind.dtcCode}`}
+                                    data-testid="dtc-technical-code"
+                                    sx={{
+                                        height: 20,
+                                        fontSize: "0.68rem",
+                                        fontFamily: "monospace",
+                                        color: "text.secondary",
+                                        borderColor: "divider",
+                                        "& .MuiChip-label": {px: 0.75},
+                                    }}
+                                />
+                                {ruleTagText && (
+                                    <Tooltip
+                                        title={t("diagRuleTagTooltip", {rule: ruleTagText})}
+                                        arrow
+                                    >
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            label={ruleTagText}
+                                            data-testid="dtc-rule-tag"
+                                            sx={{
+                                                height: 20,
+                                                fontSize: "0.68rem",
+                                                fontFamily: "monospace",
+                                                color: "text.secondary",
+                                                borderColor: "divider",
+                                                "& .MuiChip-label": {px: 0.75},
+                                            }}
+                                        />
+                                    </Tooltip>
+                                )}
+                            </Stack>
                         </Stack>
 
                         {/* Footer links */}
-                        {(laneHref || eventLogHref) && (
+                        {(laneHref || eventLogHref || (nonLaneHref && nonLaneLabel)) && (
                             <Stack
                                 direction="row"
                                 spacing={1}
@@ -1338,6 +1376,18 @@ export default function SubsystemDiagnosticsConsole({
                                         sx={{textTransform: "none"}}
                                     >
                                         {t("diagOpenEventLog")}
+                                    </Button>
+                                )}
+                                {nonLaneHref && nonLaneLabel && (
+                                    <Button
+                                        component="a"
+                                        href={nonLaneHref}
+                                        size="small"
+                                        variant="text"
+                                        endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
+                                        sx={{textTransform: "none"}}
+                                    >
+                                        {nonLaneLabel}
                                     </Button>
                                 )}
                             </Stack>
@@ -1928,7 +1978,6 @@ export default function SubsystemDiagnosticsConsole({
                                                 component="span"
                                                 variant="subtitle2"
                                                 fontWeight={700}
-                                                sx={effectiveGroupMode === "by_type" ? {fontFamily: "monospace"} : undefined}
                                             >
                                                 {group.label}
                                             </Typography>
@@ -2016,7 +2065,7 @@ export default function SubsystemDiagnosticsConsole({
             >
                 <DialogTitle id={ackDialogTitleId}>
                     {ackTarget
-                        ? `${t("diagAckDialogTitle")} — ${ackTarget.dtcCode} (${ackTarget.targetLabel})`
+                        ? `${t("diagAckDialogTitle")} — ${formatDtcTitle(ackTarget.dtcCode, t)} (${formatTargetLabel(ackTarget.targetUid, ackTarget.targetLabel, t)})`
                         : t("diagAckDialogTitle")}
                 </DialogTitle>
                 <DialogContent dividers>
@@ -2143,8 +2192,8 @@ export default function SubsystemDiagnosticsConsole({
                                             key={ind.indicatorId}
                                             size="small"
                                             variant="outlined"
-                                            label={`${ind.targetLabel} · ${ind.dtcCode}`}
-                                            sx={{fontFamily: "monospace", fontSize: "0.75rem"}}
+                                            label={`${formatTargetLabel(ind.targetUid, ind.targetLabel, t)} · ${formatDtcTitle(ind.dtcCode, t)}`}
+                                            sx={{fontSize: "0.75rem"}}
                                         />
                                     ))}
                                     {selectedIndicators.length > 6 && (

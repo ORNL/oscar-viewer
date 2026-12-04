@@ -30,6 +30,14 @@ import {
     type RuleParameterInfo,
     sanitizeTargetForTestId,
 } from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    formatAdvisorName,
+    formatDiagnosticTimestamp,
+    formatDtcTitle,
+    formatEquipmentFamily,
+    formatRuleDescription,
+    formatRuleDisplayName,
+} from "@/lib/data/oscar/diagnosticsI18n";
 import "./AssessmentRulesPanel.css";
 
 export interface AssessmentRulesPanelProps {
@@ -91,10 +99,7 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
 
     const rules = response?.rules ?? [];
     const generatedLabel = response?.generatedAt
-        ? (() => {
-            const parsed = new Date(response.generatedAt);
-            return Number.isNaN(parsed.getTime()) ? response.generatedAt : parsed.toLocaleString(intlLocale);
-        })()
+        ? formatDiagnosticTimestamp(response.generatedAt, intlLocale)
         : null;
 
     const headerBg = theme.palette.mode === "dark"
@@ -162,7 +167,7 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                     size="small"
                                     variant="outlined"
                                     icon={<ExtensionRounded fontSize="small" aria-hidden="true"/>}
-                                    label={adv.displayName}
+                                    label={formatAdvisorName(adv.advisorId, adv.displayName, t)}
                                     sx={{height: 22, fontSize: "0.72rem"}}
                                 />
                             ))}
@@ -262,6 +267,10 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                 ? rule.supportedFamilies
                                                 : [];
 
+                                            const ruleTitle = formatRuleDisplayName(rule, t, language);
+                                            const ruleDescription = formatRuleDescription(rule, t, language);
+                                            const targetDtcTitle = formatDtcTitle(rule.targetDtc, t);
+
                                             return (
                                                 <tr
                                                     key={rule.ruleId}
@@ -271,7 +280,7 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                     <th scope="row">
                                                         <Stack spacing={0.35}>
                                                             <Typography variant="body2" fontWeight={700}>
-                                                                {rule.displayName}
+                                                                {ruleTitle}
                                                             </Typography>
                                                             <Typography
                                                                 variant="caption"
@@ -280,9 +289,9 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                             >
                                                                 {versionedId}
                                                             </Typography>
-                                                            {rule.description && (
+                                                            {ruleDescription && (
                                                                 <Typography variant="caption" color="text.secondary">
-                                                                    {rule.description}
+                                                                    {ruleDescription}
                                                                 </Typography>
                                                             )}
                                                             {families.length > 0 && (
@@ -292,7 +301,7 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
                                                                             key={fam}
                                                                             size="small"
                                                                             variant="outlined"
-                                                                            label={fam}
+                                                                            label={formatEquipmentFamily(fam, t)}
                                                                             sx={{height: 18, fontSize: "0.65rem"}}
                                                                         />
                                                                     ))}
@@ -340,15 +349,20 @@ export default function AssessmentRulesPanel({advisors = []}: AssessmentRulesPan
 
                                                     <td>
                                                         <Stack spacing={0.35} alignItems="flex-start">
+                                                            {targetDtcTitle && targetDtcTitle !== rule.targetDtc && (
+                                                                <Typography variant="caption" fontWeight={600}>
+                                                                    {targetDtcTitle}
+                                                                </Typography>
+                                                            )}
                                                             <Chip
                                                                 size="small"
                                                                 variant="outlined"
                                                                 label={rule.targetDtc}
                                                                 sx={{
-                                                                    height: 22,
-                                                                    fontSize: "0.72rem",
+                                                                    height: 20,
+                                                                    fontSize: "0.68rem",
                                                                     fontFamily: "monospace",
-                                                                    fontWeight: 600,
+                                                                    color: "text.secondary",
                                                                 }}
                                                             />
                                                             <Typography variant="caption" color="text.secondary" sx={{fontSize: "0.7rem"}}>
