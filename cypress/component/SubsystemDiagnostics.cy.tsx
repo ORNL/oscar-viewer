@@ -219,11 +219,11 @@ const SAMPLE_DIAGNOSTICS: SubsystemDiagnosticsResponse = {
                 "Possible cabinet thermal insulation or ventilation degradation",
             ],
             recommendedChecks: [
-                "Perform an MCA electronic alignment (e.g., MCA8000D / DET-RPM-RAP-CM01) on the affected gamma detector(s) during the next service visit.",
-                "Verify cabinet ventilation and sun-shielding; review whether the Gamma High fault threshold needs temporary margin.",
+                "Perform an external visual check of cabinet sun-shielding, ventilation openings, and door seals for heat buildup or obstruction.",
+                "Coordinate with qualified maintenance or reachback personnel to evaluate detector gain stability and whether an alignment check is warranted before adjusting internal electronics.",
             ],
             reachbackNotes: "Detector g2 (38% swing) and g4 (29% swing) show asymmetric thermal tracking compared to site peer median.",
-            referenceTags: ["DET-RPM-RAP-CM01", "MCA-ALIGNMENT"],
+            referenceTags: ["THERMAL-SWING", "CABINET-ENVIRONMENT", "QUALIFIED-TECH-REVIEW"],
             ack: {
                 action: null,
                 byUser: null,
@@ -560,8 +560,8 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
             cy.contains("Operator Impact").should("be.visible");
             cy.contains("Possible Causes").should("be.visible");
             cy.contains("Recommended Checks").should("be.visible");
-            cy.contains("MCA8000D").should("be.visible");
-            cy.contains("DET-RPM-RAP-CM01").should("be.visible");
+            cy.contains("qualified maintenance").should("be.visible");
+            cy.contains("THERMAL-SWING").should("be.visible");
             cy.get('[data-testid="dtc-sparkline-Lane07"]').should("exist");
             cy.get('[data-testid="dtc-acknowledge-btn"]').should("be.visible");
         });
