@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.0';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.1';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -131,20 +131,46 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
     {
-        version: '4.1.0',
+        version: '4.1.1',
+        codename: 'Beignet',
         titles: {
-            en: 'OSCAR 4.1.0 — Predictive Subsystem Health & Collapsed Exception Strip',
-            es: 'OSCAR 4.1.0 — Salud predictiva de subsistemas y franja de excepciones',
-            fr: 'OSCAR 4.1.0 — Santé prédictive des sous-systèmes et bandeau d’exceptions',
-            el: 'OSCAR 4.1.0 — Προγνωστική υγεία υποσυστημάτων & σύνοψη εξαιρέσεων',
+            en: 'OSCAR 4.1.1 (Beignet) — Predictive Subsystem Health, Bulk Triage & 4-Language Diagnostics',
+            es: 'OSCAR 4.1.1 (Beignet) — Salud predictiva, triaje masivo y diagnósticos en 4 idiomas',
+            fr: 'OSCAR 4.1.1 (Beignet) — Santé prédictive, tri groupé et diagnostics en 4 langues',
+            el: 'OSCAR 4.1.1 (Beignet) — Προγνωστική υγεία, μαζική διαλογή & διαγνωστικά σε 4 γλώσσες',
         },
         subtitles: {
-            en: 'Long-Term Status of Health across 50 lanes, Collapsed Dashboard Exception Strip, Lane Trend Drawer, Assessment Rules & Advisors, Historical Backfill, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.',
-            es: 'Estado de salud a largo plazo en 50 carriles, franja contraída de excepciones en el Panel, tendencias por carril, reglas y asesores, indexación histórica, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.',
-            fr: 'État de santé à long terme sur 50 voies, bandeau d’exceptions réduit sur le Tableau de bord, tendances par voie, règles et conseillers, indexation historique, rapports SUBSYSTEM_HEALTH et export fiabilité de flotte.',
-            el: 'Μακροχρόνια κατάσταση υγείας σε 50 λωρίδες, συνεπτυγμένη λωρίδα εξαιρέσεων στον Πίνακα ελέγχου, τάσεις λωρίδας, κανόνες & σύμβουλοι, ιστορική ευρετηρίαση, αναφορές SUBSYSTEM_HEALTH και εξαγωγή αξιοπιστίας στόλου.',
+            en: 'Bulk multi-select maintenance triage, universal 4-language diagnostics, Predictive Subsystem Health Training Academy Lab (2.6), refreshed 37-video / 64-screenshot guides, Collapsed Dashboard Exception Strip, Lane Trend Drawer, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.',
+            es: 'Triaje masivo de avisos de mantenimiento, diagnósticos completos en 4 idiomas, laboratorio de Salud predictiva (2.6), 37 videoguías y 64 capturas actualizadas, franja de excepciones, tendencias por carril, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.',
+            fr: 'Tri groupé des avis de maintenance, diagnostics complets en 4 langues, atelier Santé prédictive (2.6), 37 guides vidéo et 64 captures synchronisés, bandeau d’exceptions, tendances par voie, rapports SUBSYSTEM_HEALTH et export fiabilité de flotte.',
+            el: 'Μαζική διαλογή ζητημάτων συντήρησης, πλήρη διαγνωστικά σε 4 γλώσσες, εργαστήριο Προγνωστικής υγείας (2.6), ενημερωμένοι 37 βιντεοοδηγοί & 64 στιγμιότυπα, λωρίδα εξαιρέσεων, τάσεις λωρίδας, αναφορές SUBSYSTEM_HEALTH και εξαγωγή αξιοπιστίας στόλου.',
         },
         items: [
+            {
+                id: 'bulk-maintenance-triage-and-4lang-diagnostics',
+                audience: 'all',
+                titles: {
+                    en: 'Bulk Multi-Select Maintenance Triage, Universal 4-Language Diagnostics & Training Lab 2.6 (/health)',
+                    es: 'Triaje masivo de mantenimiento, diagnósticos en 4 idiomas y laboratorio de formación 2.6 (/health)',
+                    fr: 'Tri groupé de maintenance, diagnostics en 4 langues et atelier de formation 2.6 (/health)',
+                    el: 'Μαζική διαλογή συντήρησης, διαγνωστικά σε 4 γλώσσες & εκπαιδευτική άσκηση 2.6 (/health)',
+                },
+                summaries: {
+                    en: 'Select individual issue checkboxes or group-header select-all checkboxes on /health?tab=issues to open the sticky Bulk Triage toolbar (Defer to Maintenance, Snooze, Dismiss at Baseline, Resolve, Reopen) with a shared note and optional grouped per-target service annotations for up to 100 indicators at once. Every issue card now displays plain-language localized titles, observed telemetry, possible causes, recommended checks, and advisor text across en, es, fr, and el with a subtle technical code footer chip — paired with new Supervisor Lab 2.6 and Video Guide #37.',
+                    es: 'Marque casillas por fila o por cabecera de grupo en /health?tab=issues para abrir la barra fija de Triaje masivo (Diferir a mantenimiento, Posponer, Descartar en la línea base, Resolver, Reabrir) con nota compartida y anotaciones de servicio agrupadas por objetivo para hasta 100 avisos a la vez. Cada tarjeta ofrece títulos en lenguaje claro, telemetría observada, posibles causas, comprobaciones y texto de asesores en en, es, fr y el con una etiqueta discreta de código técnico — junto con el nuevo ejercicio de supervisor 2.6 y la Videoguía #37.',
+                    fr: 'Cochez des lignes ou la case d’en-tête d’un groupe sur /health?tab=issues pour ouvrir la barre fixe de Tri groupé (Différer en maintenance, Reporter, Ignorer au niveau actuel, Résoudre, Rouvrir) avec note partagée et marqueurs d’intervention par cible jusqu’à 100 avis simultanément. Chaque fiche affiche intitulés en langage clair, télémétrie observée, causes possibles, vérifications recommandées et textes conseillers en en, es, fr et el avec une puce discrète de code technique — accompagnés du nouvel atelier superviseur 2.6 et du Guide vidéo #37.',
+                    el: 'Επιλέξτε πλαίσια γραμμών ή επικεφαλίδας ομάδας στο /health?tab=issues για τη σταθερή γραμμή Μαζικής διαλογής (Αναβολή για συντήρηση, Προσωρινή αναβολή, Απόρριψη στο τρέχον επίπεδο, Επίλυση, Επανάνοιγμα) με κοινή σημείωση και προαιρετικές σημειώσεις συντήρησης ανά στόχο για έως 100 δείκτες ταυτόχρονα. Κάθε κάρτα εμφανίζει τίτλους σε απλή γλώσσα, παρατηρούμενη τηλεμετρία, πιθανές αιτίες, ελέγχους και οδηγίες συμβούλων σε en, es, fr και el με διακριτική ετικέτα τεχνικού κωδικού — μαζί με τη νέα άσκηση επόπτη 2.6 και τον Βιντεοοδηγό #37.',
+                },
+                helpTab: 0,
+                route: '/health',
+                routeLabels: {
+                    en: 'Open Status of Health',
+                    es: 'Abrir Estado de salud',
+                    fr: 'Ouvrir État de santé',
+                    el: 'Άνοιγμα Κατάστασης υγείας',
+                },
+                videoGuideSlug: '37-predictive-subsystem-health',
+            },
             {
                 id: 'predictive-subsystem-health',
                 audience: 'all',

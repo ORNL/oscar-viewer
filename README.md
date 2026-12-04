@@ -1,6 +1,6 @@
 # OSCAR Viewer
 
-OSCAR Viewer (`4.1.0`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, Predictive Subsystem Health ("Long-Term Status of Health"), alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
+OSCAR Viewer (`4.1.1`) is the web operator and administration interface for [ORNL/oscar](https://github.com/ORNL/oscar), supporting real-time radiation portal and mobile detector monitoring, Predictive Subsystem Health ("Long-Term Status of Health"), alarm adjudication, fail-closed Operational Views, multi-format reports, Cargo NII (WCO UFF) radiograph inspection, UPS power visibility, and administration across four languages (`en`, `es`, `fr`, `el`).
 
 ## Architecture & Toolchain
 
@@ -27,7 +27,7 @@ Cypress component tests run on Vite and headless Chromium (defaulting to `chrome
 ## Predictive Subsystem Health & Collapsed Exception Strip
 
 - **Collapsed Dashboard Exception Strip (`/`):** Lane Status defaults to collapsed on `/` to place the Active Alarm Table above the fold on 50-lane portals, displaying only non-zero issue pills (`Cameras down`, `RPMs offline`, `Tampers active`, `Maintenance`) with quick-jump popovers or an `All subsystems nominal` badge and 1-click expand.
-- **Long-Term Status of Health (`/health` & `/lane-view`):** Surfaces 19 built-in evidence-first maintenance indicators with Smart Re-Arming (`Snooze`, `Dismiss at current baseline`, `Resolve`, `Reopen`), a 14/30-day 50-Lane Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units and read-only Host Hardware cards, the collapsible **Assessment Rules & Advisors** SPI table, the newest-first **Historical Rollup Backfill** banner, and per-lane 7/30/90-day baseline envelopes, UTC diurnal heatmaps, fault burst timelines, and technician service annotations.
+- **Long-Term Status of Health (`/health` & `/lane-view`):** Surfaces 19 built-in evidence-first maintenance indicators with universal 4-language (`en`, `es`, `fr`, `el`) plain-language titles, telemetry, causes, checks, advisors, and subtle technical code chips, grouping (`Flat`, `By Issue Type`, `By Lane`), atomic **Bulk Multi-Select Maintenance Triage** (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, shared note, and optional per-target service annotations for up to 100 indicators) with Smart Re-Arming, a 14/30-day 50-Lane Fleet Health Matrix, correlated multi-lane outages, Mobile Spectroscopic Units and read-only Host Hardware cards, the collapsible **Assessment Rules & Advisors** SPI table, the newest-first **Historical Rollup Backfill** banner, and per-lane 7/30/90-day baseline envelopes, UTC diurnal heatmaps, fault burst timelines, and technician service annotations.
 - **Fleet Reliability Export & `SUBSYSTEM_HEALTH` Reports:** Generates streaming **Subsystem Health & Maintenance History** (`SUBSYSTEM_HEALTH`) reports in `PDF`, `CSV`, `JSON`, and `Excel (.xlsx)` from `/report`, and lets administrators preview and download air-gap-safe, de-identified Fleet Reliability JSON packages from `/health`.
 
 ## Reports, Cap Transparency & Localization

@@ -749,10 +749,10 @@ export const VIDEO_GUIDES_CATALOG: readonly VideoGuideEntry[] = [
             el: 'Εκκίνηση Περιβάλλοντος Εκπαίδευσης & έναρξη του πρώτου καθοδηγούμενου εργαστηρίου',
         },
         {
-            en: 'First-time quick start: open Help (?) → Manual & Video Guides, launch the isolated Hands-On Training Sandbox (:8444 or remote tunnel subdomain) with zero impact on live data, open Training Coach to review the 3 role tracks (22 labs) and Role Permissions, and practice safely in Lab 1.2 (Health & Faults).',
-            es: 'Inicio rápido: abra Ayuda (?) → Manual y videoguías, inicie el Entorno práctico de formación (:8444 o subdominio de túnel remoto) sin impacto en datos reales, abra Guía de Práctica para revisar los 3 itinerarios (22 laboratorios) y Permisos por rol, y practique con seguridad en el Lab 1.2 (Salud y fallos).',
-            fr: 'Démarrage rapide : ouvrez Aide (?) → Manuel et guides vidéo, lancez le Bac à sable de formation isolé (:8444 ou sous-domaine de tunnel distant) sans impact réel, ouvrez Coach Formation pour voir les 3 parcours (22 ateliers) et Droits par rôle, puis pratiquez en sécurité dans l’atelier 1.2 (Santé et défauts).',
-            el: 'Γρήγορη εκκίνηση: ανοίξτε Βοήθεια (?) → Εγχειρίδιο & βιντεοοδηγοί, εκκινήστε το απομονωμένο Περιβάλλον Εκπαίδευσης (:8444 ή απομακρυσμένη σήραγγα) χωρίς επίδραση σε πραγματικά δεδομένα, ανοίξτε τον Οδηγό Εκπαίδευσης (3 διαδρομές, 22 εργαστήρια) και εξασκηθείτε με ασφάλεια στο Εργ. 1.2 (Υγεία & σφάλματα).',
+            en: 'First-time quick start: open Help (?) → Manual & Video Guides, launch the isolated Hands-On Training Sandbox (:8444 or remote tunnel subdomain) with zero impact on live data, open Training Coach to review the 3 role tracks (23 labs) and Role Permissions, and practice safely in Lab 1.2 (Health & Faults).',
+            es: 'Inicio rápido: abra Ayuda (?) → Manual y videoguías, inicie el Entorno práctico de formación (:8444 o subdominio de túnel remoto) sin impacto en datos reales, abra Guía de Práctica para revisar los 3 itinerarios (23 laboratorios) y Permisos por rol, y practique con seguridad en el Lab 1.2 (Salud y fallos).',
+            fr: 'Démarrage rapide : ouvrez Aide (?) → Manuel et guides vidéo, lancez le Bac à sable de formation isolé (:8444 ou sous-domaine de tunnel distant) sans impact réel, ouvrez Coach Formation pour voir les 3 parcours (23 ateliers) et Droits par rôle, puis pratiquez en sécurité dans l’atelier 1.2 (Santé et défauts).',
+            el: 'Γρήγορη εκκίνηση: ανοίξτε Βοήθεια (?) → Εγχειρίδιο & βιντεοοδηγοί, εκκινήστε το απομονωμένο Περιβάλλον Εκπαίδευσης (:8444 ή απομακρυσμένη σήραγγα) χωρίς επίδραση σε πραγματικά δεδομένα, ανοίξτε τον Οδηγό Εκπαίδευσης (3 διαδρομές, 23 εργαστήρια) και εξασκηθείτε με ασφάλεια στο Εργ. 1.2 (Υγεία & σφάλματα).',
         },
     ),
     makeGuide(
