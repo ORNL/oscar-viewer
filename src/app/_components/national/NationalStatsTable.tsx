@@ -5,6 +5,7 @@ import {BuildRounded, CheckCircleOutlineRounded, SensorsOffRounded} from "@mui/i
 import CustomToolbar from "@/app/_components/CustomToolbar";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 import {getDataGridLocaleText} from '@/app/utils/LocaleUtils';
+import {formatDtcTitle} from '@/lib/data/oscar/diagnosticsI18n';
 
 
 export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCounts: INationalTableData[]}){
@@ -48,7 +49,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                     />
                 );
                 return topCodes.length > 0 ? (
-                    <Tooltip title={topCodes.join(', ')} arrow>{chip}</Tooltip>
+                    <Tooltip title={topCodes.map((code) => formatDtcTitle(code, t)).join(', ')} arrow>{chip}</Tooltip>
                 ) : chip;
             },
         },

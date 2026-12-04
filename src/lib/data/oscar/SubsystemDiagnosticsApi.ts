@@ -49,6 +49,10 @@ export interface AffectedSummaryItem {
     severity: DiagnosticSeverity | string;
     dtcCode?: string | null;
     since?: string | null;
+    domain?: string | null;
+    subsystemType?: string | null;
+    equipmentFamily?: string | null;
+    drilldownLinks?: IndicatorDrilldownLinks | null;
 }
 
 export interface ExceptionStripSummary {
@@ -83,6 +87,7 @@ export interface CorrelatedOutageGroup {
     affectedLaneUids: string[];
     affectedLaneLabels: string[];
     durationSeconds: number;
+    windowSeconds?: number;
     summary: string;
 }
 
@@ -169,6 +174,7 @@ export interface DiagnosticIndicator {
     recommendedChecks: string[];
     reachbackNotes?: string | null;
     referenceTags?: string[];
+    metrics?: Record<string, string | number | boolean | null>;
     ack?: IndicatorAckState | null;
     sparkline?: IndicatorSparkline | null;
     recentFaultTimestamps?: string[];
@@ -229,7 +235,12 @@ export interface ActiveWeatherNoticeObject {
     summary?: string;
     observedText?: string;
     operatorImpact?: string;
+    secondaryInspectionNote?: string;
+    affectedLanesCount?: number;
+    peakRisePct?: number;
+    decayHours?: number;
     startedAt?: string;
+    lastSeenAt?: string;
     since?: string;
     activeUntil?: string;
 }

@@ -12,17 +12,13 @@ import {useLanguage} from "@/app/contexts/LanguageContext";
 import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import type {CorrelatedOutageGroup} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
+import {
+    formatCorrelatedOutageSummary,
+    formatDiagnosticTimestamp,
+} from "@/lib/data/oscar/diagnosticsI18n";
 
 export interface CorrelatedOutageCardProps {
     groups: CorrelatedOutageGroup[];
-}
-
-function formatUtcOrLocal(raw: string, locale: string): string {
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) {
-        return raw;
-    }
-    return parsed.toLocaleString(locale);
 }
 
 export default function CorrelatedOutageCard({groups}: CorrelatedOutageCardProps) {
@@ -83,12 +79,12 @@ export default function CorrelatedOutageCard({groups}: CorrelatedOutageCardProps
                                 />
                             </Stack>
                             <Typography variant="caption" color="text.secondary">
-                                {formatUtcOrLocal(group.occurredAt, intlLocale)}
+                                {formatDiagnosticTimestamp(group.occurredAt, intlLocale)}
                             </Typography>
                         </Stack>
 
                         <Typography variant="body2">
-                            {group.summary}
+                            {formatCorrelatedOutageSummary(group, t, language)}
                         </Typography>
 
                         {group.affectedLaneLabels.length > 0 && (

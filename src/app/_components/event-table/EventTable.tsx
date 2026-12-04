@@ -1317,13 +1317,14 @@ export default function EventTable({
         void uffLookupPromise.then(outcome => {
             if (!controller.signal.aborted) {
                 setUffOmniboxMatches(outcome.matches);
+                const isInitialUffIndexing = outcome.indexing && (outcome.totalIndexed ?? 0) === 0;
                 if (
                     outcome.enabled
                     && Boolean(omniboxUffUuid)
-                    && (outcome.indexing || outcome.truncated || Boolean(outcome.lastError))
+                    && (isInitialUffIndexing || outcome.truncated || Boolean(outcome.lastError))
                 ) {
                     setUffOmniboxStatus({
-                        indexing: outcome.indexing,
+                        indexing: isInitialUffIndexing,
                         truncated: outcome.truncated,
                         lastError: outcome.lastError,
                         totalIndexed: outcome.totalIndexed,
@@ -3279,12 +3280,12 @@ export default function EventTable({
                             })}
                         </Alert>
                     )}
-                    {isVehicleSearchMode && uffOmniboxStatus && (
+                    {isVehicleSearchMode && uffOmniboxStatus && ((uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0) || uffOmniboxStatus.truncated || Boolean(uffOmniboxStatus.lastError)) && (
                         <Alert
                             severity={uffOmniboxStatus.lastError || uffOmniboxStatus.truncated ? "warning" : "info"}
                             role="status"
                             icon={
-                                uffOmniboxStatus.indexing && !uffOmniboxStatus.lastError && !uffOmniboxStatus.truncated
+                                uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0 && !uffOmniboxStatus.lastError && !uffOmniboxStatus.truncated
                                     ? <CircularProgress size={14} aria-label={t("uffIndexingInProgress")} />
                                     : undefined
                             }
@@ -3292,7 +3293,7 @@ export default function EventTable({
                             sx={{mt: 1, "& .MuiAlert-message": {textWrap: "pretty"}}}
                         >
                             <Stack spacing={0.5}>
-                                {uffOmniboxStatus.indexing && (
+                                {uffOmniboxStatus.indexing && (uffOmniboxStatus.totalIndexed ?? 0) === 0 && (
                                     <span>{t("eventTableUffIndexingNotice")}</span>
                                 )}
                                 {uffOmniboxStatus.truncated && (
