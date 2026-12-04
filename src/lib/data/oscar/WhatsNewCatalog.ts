@@ -168,6 +168,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                     fr: 'Ouvrir État de santé',
                     el: 'Άνοιγμα Κατάστασης υγείας',
                 },
+                videoGuideSlug: '37-predictive-subsystem-health',
             },
             {
                 id: 'collapsed-dashboard-exception-strip',
@@ -192,6 +193,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                     fr: 'Ouvrir Tableau de bord',
                     el: 'Άνοιγμα Πίνακα ελέγχου',
                 },
+                videoGuideSlug: '09-dashboard-monitoring-and-quick-adjudication',
             },
             {
                 id: 'lane-long-term-trends-and-backfill',
