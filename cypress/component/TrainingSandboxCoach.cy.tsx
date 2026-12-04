@@ -32,7 +32,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 22 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 37-guide entries", () => {
+    it("maps all 23 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 37-guide entries", () => {
         expect(VIDEO_GUIDES_CATALOG.length).to.equal(37);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
@@ -54,10 +54,30 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             "supervisor",
             "administrator",
         ]);
-        expect(TRAINING_LABS.length).to.equal(22);
+        expect(TRAINING_LABS.length).to.equal(23);
         expect(TRAINING_LABS.filter((l) => l.trackId === "operator").length).to.equal(8);
-        expect(TRAINING_LABS.filter((l) => l.trackId === "supervisor").length).to.equal(5);
+        expect(TRAINING_LABS.filter((l) => l.trackId === "supervisor").length).to.equal(6);
         expect(TRAINING_LABS.filter((l) => l.trackId === "administrator").length).to.equal(9);
+
+        const supHealth = TRAINING_LABS.find((l) => l.id === "sup-health");
+        expect(supHealth, "Supervisor Lab 2.6 sup-health").to.not.equal(undefined);
+        expect(supHealth?.badge).to.equal("2.6");
+        expect(supHealth?.route).to.equal("/health");
+        expect(supHealth?.videoGuideSlug).to.equal("37-predictive-subsystem-health");
+        expect(supHealth?.screenshotFile).to.equal("62-predictive-subsystem-health-issues.png");
+        for (const loc of VIDEO_GUIDE_CAPTION_LOCALES) {
+            const localizedHealth = getLocalizedTrainingLab(supHealth!, loc);
+            expect(localizedHealth.steps.length, `sup-health steps (${loc})`).to.be.at.least(4);
+            expect(localizedHealth.keyTerms.length, `sup-health keyTerms (${loc})`).to.equal(4);
+            expect(localizedHealth.commonPitfalls.length, `sup-health pitfalls (${loc})`).to.be.at.least(2);
+        }
+
+        const op1 = TRAINING_LABS.find((l) => l.id === "op-1");
+        expect(op1, "Operator Lab 1.2 op-1").to.not.equal(undefined);
+        for (const loc of VIDEO_GUIDE_CAPTION_LOCALES) {
+            const localizedOp1 = getLocalizedTrainingLab(op1!, loc);
+            expect(localizedOp1.steps.length, `op-1 steps (${loc})`).to.be.at.least(4);
+        }
 
         for (const lab of TRAINING_LABS) {
             const matchedGuide = getVideoGuideBySlug(lab.videoGuideSlug);
@@ -314,7 +334,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.1.1 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -694,11 +714,15 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.0");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.1");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
-        cy.get('[data-testid="whats-new-release-4.1.0"]')
+        cy.get('[data-testid="whats-new-release-4.1.1"]')
             .should("be.visible")
+            .and("contain.text", "Beignet")
             .and("contain.text", "Predictive Subsystem Health");
+        cy.get('[data-testid="whats-new-item-bulk-maintenance-triage-and-4lang-diagnostics"]')
+            .should("contain.text", "Bulk Multi-Select Maintenance Triage")
+            .and("contain.text", "Lab 2.6");
         cy.get('[data-testid="whats-new-item-predictive-subsystem-health"]')
             .should("contain.text", "19 built-in");
         cy.get('[data-testid="whats-new-item-collapsed-dashboard-exception-strip"]')
@@ -723,7 +747,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
     });
 
-    it("surfaces v4.1.0 SUBSYSTEM_HEALTH report card and 4-locale Predictive Subsystem Health glossary in HelpDialog", () => {
+    it("surfaces v4.1.1 SUBSYSTEM_HEALTH report card, Bulk Triage & 4-language diagnostics Help copy, and 4-locale glossary in HelpDialog", () => {
         const HelpLocaleHarness = () => {
             const { setLanguage } = useLanguage();
             return (
@@ -732,7 +756,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
                         <button
                             key={loc}
                             type="button"
-                            data-testid={`set-v410-help-locale-${loc}`}
+                            data-testid={`set-v411-help-locale-${loc}`}
                             onClick={() => setLanguage(loc)}
                         >
                             {loc}
@@ -749,7 +773,10 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.1.1 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("Bulk Triage toolbar").should("be.visible");
+        cy.contains("technical code footer chip").should("be.visible");
+
         cy.get('[role="tab"]').eq(1).click();
         cy.contains("SUBSYSTEM_HEALTH").should("be.visible");
 
@@ -760,16 +787,112 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Historical Rollup Backfill (/health)").should("be.visible");
         cy.contains("Fleet Reliability Export (/health, Administrators)").should("be.visible");
 
-        cy.get('[data-testid="set-v410-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.0").should("be.visible");
+        cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.1").should("be.visible");
         cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
+        cy.get('[role="tab"]').eq(0).click();
+        cy.contains("Triaje masivo").should("be.visible");
 
-        cy.get('[data-testid="set-v410-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.0").should("be.visible");
+        cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.1").should("be.visible");
+        cy.contains("Tri groupé").should("be.visible");
+        cy.get('[role="tab"]').eq(2).click();
         cy.contains("Indicateurs de maintenance (19 intégrés) et réarmement intelligent").should("be.visible");
 
-        cy.get('[data-testid="set-v410-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.0").should("be.visible");
+        cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.1").should("be.visible");
         cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
+        cy.get('[role="tab"]').eq(0).click();
+        cy.contains("Μαζικής διαλογής").should("be.visible");
+    });
+
+    it("renders Supervisor Lab 2.6 (sup-health) Predictive Subsystem Health & Bulk Maintenance Triage with 4-locale copy, video #37, and screenshot #62", () => {
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/host", {
+            statusCode: 200,
+            body: {
+                agentActive: false,
+                sandboxRunning: false,
+                httpsPort: 8444,
+                ttlMinutes: 120,
+                linuxStartCommand: "sudo bash oscar.sh sandbox start --port 8444",
+                linuxStopCommand: "sudo bash oscar.sh sandbox stop",
+                linuxEnableBridgeCommand: "sudo bash oscar.sh sandbox enable-ui-bridge",
+                windowsStartCommand: ".\\oscar.bat sandbox start --port 8444",
+                windowsStopCommand: ".\\oscar.bat sandbox stop",
+                windowsEnableBridgeCommand: ".\\oscar.bat sandbox enable-ui-bridge",
+            },
+        });
+
+        const SupHealthHarness = () => {
+            const { setLanguage } = useLanguage();
+            return (
+                <div>
+                    {(["en", "es", "fr", "el"] as Locale[]).map((loc) => (
+                        <button
+                            key={loc}
+                            type="button"
+                            data-testid={`set-sup-health-locale-${loc}`}
+                            onClick={() => setLanguage(loc)}
+                        >
+                            {loc}
+                        </button>
+                    ))}
+                    <TrainingCoachDock
+                        status={{ sandboxMode: false }}
+                        onStatusUpdated={() => {}}
+                        onRefreshRequested={() => {}}
+                        onNavigateRoute={() => {}}
+                        splitAdminOpen={false}
+                        onToggleSplitAdmin={() => {}}
+                        onMinimize={() => {}}
+                    />
+                </div>
+            );
+        };
+
+        cy.mount(
+            <LanguageProvider>
+                <SupHealthHarness />
+            </LanguageProvider>,
+        );
+
+        cy.get('[data-testid="training-track-btn-supervisor"]').click();
+        cy.get('[data-testid="training-track-progress"] progress').should("have.attr", "max", "6");
+        cy.get('[data-testid="training-lab-chip-sup-health"]').should("be.visible").click();
+        cy.get('[data-testid="training-coach-dock"]')
+            .should("contain.text", "Predictive Subsystem Health, Bulk Maintenance Triage & Fleet Diagnostics")
+            .and("contain.text", "Bulk Triage toolbar")
+            .and("contain.text", "Fleet Reliability Export");
+
+        cy.get('[data-testid="training-coach-key-terms"] > summary').click();
+        cy.get('[data-testid="training-coach-key-terms"]')
+            .should("contain.text", "Predictive Subsystem Health")
+            .and("contain.text", "Bulk Maintenance Triage")
+            .and("contain.text", "Defer to Maintenance")
+            .and("contain.text", "Fleet Health Matrix");
+
+        cy.get(".oscar-coach-accordion").eq(2).find("summary").click();
+        cy.get(".oscar-coach-accordion").eq(3).find("summary").click();
+        cy.get('[data-testid="training-coach-video"] track[srclang="en"]')
+            .should("have.attr", "src", "/video-guides/captions/37-predictive-subsystem-health.vtt");
+        cy.get('[data-testid="training-coach-video"] track[srclang="es"]')
+            .should("have.attr", "src", "/video-guides/captions/es/37-predictive-subsystem-health.vtt");
+        cy.get('[data-testid="training-coach-screenshot"]')
+            .should("have.attr", "src", "/manual-screenshots/62-predictive-subsystem-health-issues.png");
+
+        cy.get('[data-testid="set-sup-health-locale-es"]').click({ force: true });
+        cy.get('[data-testid="training-coach-dock"]')
+            .should("contain.text", "Salud predictiva de subsistemas")
+            .and("contain.text", "Triaje masivo de mantenimiento");
+
+        cy.get('[data-testid="set-sup-health-locale-fr"]').click({ force: true });
+        cy.get('[data-testid="training-coach-dock"]')
+            .should("contain.text", "Santé prédictive des sous-systèmes")
+            .and("contain.text", "Tri groupé de maintenance");
+
+        cy.get('[data-testid="set-sup-health-locale-el"]').click({ force: true });
+        cy.get('[data-testid="training-coach-dock"]')
+            .should("contain.text", "Προγνωστική υγεία υποσυστημάτων")
+            .and("contain.text", "Μαζική διαλογή συντήρησης");
     });
 });

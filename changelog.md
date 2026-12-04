@@ -1,6 +1,18 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.1.1 (Beignet) 2026-12-04
+
+### Added & Improved
+
+- **Predictive Subsystem Health & Bulk Maintenance Triage Training Academy Lab (`supervisorLabs.ts`, `operatorLabs.ts`, `TrainingCurriculum.ts`, `VideoGuidesCatalog.ts`):** Added dedicated Supervisor Lab `2.6` (`sup-health`, linked to `62-predictive-subsystem-health-issues.png` and Video Guide `#37`) across all 4 locales (`en`, `es`, `fr`, `el`) covering the 4-card `/health` posture strip (`Live Lanes`, `Maintenance Issues`, `Fleet & Mobile`, `Host & Power`), issue grouping (`Flat`, `By Issue Type`, `By Lane`), plain-language localized diagnostics with subtle technical code footer chips, sticky **Bulk Triage** controls (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`, shared note, and grouped per-target service annotations), 14-day **Fleet Health Matrix** + `/lane-view` Trend Drawer, and **Host, Power & Rules** + privacy-checked **Fleet Reliability Export** (bringing the Training Academy curriculum to `23` labs across `3` tracks). Added a 4-locale Maintenance Issues quick-guidance step to Operator Lab `1.2` (`op-1`).
+- **In-UI Help & What's New Bulk-Triage & 4-Language Diagnostics Sync (`HelpDialog.tsx`, `WhatsNewCatalog.ts`):** Updated `Status of Health (/health)` and the `Maintenance Indicators (19 Built-In) & Smart Re-Arming` glossary across all 4 locales to document **Bulk Multi-Select Maintenance Triage** and **Universal 4-Language Maintenance Diagnostics**, updated the video guide summary to all `37` captioned recordings (refreshed manual/video visual sync), and added the `4.1.1 (Beignet)` highlight entry to `WhatsNewCatalog.ts`.
+- **Repository Security Workflow Integration (`#79`):** Integrated GitHub Actions **CodeQL Advanced** (`javascript-typescript` & `actions`), **Dependency Review**, and Dependabot security automation into the repository CI pipeline.
+
+### Changed
+
+- **OSCAR 4.1.1 (Beignet) Metadata Synchronization:** Synchronized `4.1.1` version labels and fallback metadata across `HelpDialog.tsx`, `WhatsNewCatalog.ts`, `SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `README.md`, `changelog.md`, and `TrainingSandboxCoach.cy.tsx`.
+
 ## 4.1.0
 
 ### Added & Improved

@@ -379,7 +379,7 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         id: "sup-2",
         trackId: "supervisor",
         badge: "2.3",
-        chipLabel: "6 Reports & UpSet",
+        chipLabel: "7 Reports & UpSet",
         route: "/report",
         pageIconKey: "report",
         videoGuideSlug: "16-national-statistics-and-reports",
@@ -911,6 +911,245 @@ export const SUPERVISOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="nav-item-national"]',
         spotlightLabel: "Highlight National Icon",
         objectiveSummary: "Supervisor 2-lane node healthy (`onlineLaneCount >= 2`).",
+        isAutoVerified: (v) => v.onlineLaneCount >= 2,
+    },
+    {
+        id: "sup-health",
+        trackId: "supervisor",
+        badge: "2.6",
+        chipLabel: "Subsystem Health",
+        route: "/health",
+        pageIconKey: "health",
+        videoGuideSlug: "37-predictive-subsystem-health",
+        screenshotFile: "62-predictive-subsystem-health-issues.png",
+        screenshotCaption: "Status of Health (/health) 4-card posture strip, Maintenance Issues tab with grouping controls, plain-language localized diagnostics, and sticky Bulk Triage bar.",
+        title: "Predictive Subsystem Health, Bulk Maintenance Triage & Fleet Diagnostics",
+        durationEstimate: "5 min",
+        whyItMatters:
+            "Early detector drift, failing camera optics, battery decay, and host disk wear appear in Status of Health {{icon:health}} (`/health`) days or weeks before an unplanned lane outage. Grouping issues, bulk-triaging related lanes, and reviewing 14-day fleet trends lets supervisors coordinate maintenance without cluttering the gatehouse Dashboard.",
+        steps: [
+            "Open Status of Health {{icon:health}} (`/health`), scan the top 4-card posture strip (`Live Lanes`, `Maintenance Issues`, `Fleet & Mobile`, `Host & Power`), and click the `Maintenance Issues` posture card or tab (`/health?tab=issues`) to review active subsystem advisories.",
+            "Switch grouping modes (`Flat`, `By Issue Type`, `By Lane`) and expand an issue card to read its plain-language localized title, Observed Telemetry, Possible Causes, Recommended Checks, and the subtle technical code footer chip used when escalating to reachback engineers.",
+            "Select individual row checkboxes or a group-header select-all checkbox to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`), add a shared technician/operator note, and optionally log grouped per-target service annotations across up to 100 indicators at once.",
+            "Open `Fleet Matrix & Mobile` (`/health?tab=fleet`) to inspect the 14-day Fleet Health Matrix and jump into any lane's Long-Term Baseline & Diagnostics trend drawer on `/lane-view`, then open `Host, Power & Rules` (`/health?tab=infrastructure`) to review Host Hardware, UPS, TLS, Historical Rollup Backfill, Assessment Rules & Advisors, and the privacy-checked Fleet Reliability Export.",
+        ],
+        keyTerms: [
+            {
+                term: "Predictive Subsystem Health",
+                meaning: "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 19 built-in indicators across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability.",
+            },
+            {
+                term: "Bulk Maintenance Triage",
+                meaning: "Multi-select workflow using row or group-header checkboxes and the sticky action bar to Defer, Snooze, Dismiss, Resolve, or Reopen up to 100 indicators atomically with a shared note and optional per-target service annotations.",
+            },
+            {
+                term: "Defer to Maintenance",
+                meaning: "Hides a known pending-repair issue from the main Dashboard indefinitely while keeping it open on `/health` (and automatically re-arming if severity escalates).",
+            },
+            {
+                term: "Fleet Health Matrix",
+                meaning: "Interactive 14/30-day color- and symbol-coded heatmap of all lanes on `/health?tab=fleet` with direct drilldowns to `/lane-view` baseline envelopes and per-lane Maintenance Issues.",
+            },
+        ],
+        commonPitfalls: [
+            "Using `Mark Resolved` instead of `Defer to Maintenance` before a technician physically repairs the lane: `Mark Resolved` resets the watch clock to post-repair data only, whereas `Defer to Maintenance` keeps the pending repair visible on `/health` while silencing Dashboard noise.",
+            "Expecting site names, IPs, usernames, or free-text notes inside `Fleet Reliability Export`: the export is strictly allowlist-only and de-identified, with a mandatory privacy checklist and read-only JSON preview before download.",
+        ],
+        translations: {
+            en: {
+                chipLabel: "Subsystem Health",
+                title: "Predictive Subsystem Health, Bulk Maintenance Triage & Fleet Diagnostics",
+                screenshotCaption: "Status of Health (/health) 4-card posture strip, Maintenance Issues tab with grouping controls, plain-language localized diagnostics, and sticky Bulk Triage bar.",
+                whyItMatters:
+                    "Early detector drift, failing camera optics, battery decay, and host disk wear appear in Status of Health {{icon:health}} (`/health`) days or weeks before an unplanned lane outage. Grouping issues, bulk-triaging related lanes, and reviewing 14-day fleet trends lets supervisors coordinate maintenance without cluttering the gatehouse Dashboard.",
+                steps: [
+                    "Open Status of Health {{icon:health}} (`/health`), scan the top 4-card posture strip (`Live Lanes`, `Maintenance Issues`, `Fleet & Mobile`, `Host & Power`), and click the `Maintenance Issues` posture card or tab (`/health?tab=issues`) to review active subsystem advisories.",
+                    "Switch grouping modes (`Flat`, `By Issue Type`, `By Lane`) and expand an issue card to read its plain-language localized title, Observed Telemetry, Possible Causes, Recommended Checks, and the subtle technical code footer chip used when escalating to reachback engineers.",
+                    "Select individual row checkboxes or a group-header select-all checkbox to open the sticky Bulk Triage toolbar (`Defer to Maintenance`, `Snooze`, `Dismiss at Baseline`, `Resolve`, `Reopen`), add a shared technician/operator note, and optionally log grouped per-target service annotations across up to 100 indicators at once.",
+                    "Open `Fleet Matrix & Mobile` (`/health?tab=fleet`) to inspect the 14-day Fleet Health Matrix and jump into any lane's Long-Term Baseline & Diagnostics trend drawer on `/lane-view`, then open `Host, Power & Rules` (`/health?tab=infrastructure`) to review Host Hardware, UPS, TLS, Historical Rollup Backfill, Assessment Rules & Advisors, and the privacy-checked Fleet Reliability Export.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Predictive Subsystem Health",
+                        meaning: "Evidence-first long-term diagnostics on `/health` and `/lane-view` covering 19 built-in indicators across detectors, motion, cameras/OCR, mobile units, host hardware, and operational stability.",
+                    },
+                    {
+                        term: "Bulk Maintenance Triage",
+                        meaning: "Multi-select workflow using row or group-header checkboxes and the sticky action bar to Defer, Snooze, Dismiss, Resolve, or Reopen up to 100 indicators atomically with a shared note and optional per-target service annotations.",
+                    },
+                    {
+                        term: "Defer to Maintenance",
+                        meaning: "Hides a known pending-repair issue from the main Dashboard indefinitely while keeping it open on `/health` (and automatically re-arming if severity escalates).",
+                    },
+                    {
+                        term: "Fleet Health Matrix",
+                        meaning: "Interactive 14/30-day color- and symbol-coded heatmap of all lanes on `/health?tab=fleet` with direct drilldowns to `/lane-view` baseline envelopes and per-lane Maintenance Issues.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Using `Mark Resolved` instead of `Defer to Maintenance` before a technician physically repairs the lane: `Mark Resolved` resets the watch clock to post-repair data only, whereas `Defer to Maintenance` keeps the pending repair visible on `/health` while silencing Dashboard noise.",
+                    "Expecting site names, IPs, usernames, or free-text notes inside `Fleet Reliability Export`: the export is strictly allowlist-only and de-identified, with a mandatory privacy checklist and read-only JSON preview before download.",
+                ],
+                objectiveSummary: "Review Status of Health (`/health`) posture strip, grouped Bulk Triage, Fleet Matrix, and Host/Power diagnostics (`onlineLaneCount >= 2`).",
+            },
+            es: {
+                chipLabel: "Salud predictiva",
+                title: "Salud predictiva de subsistemas, triaje masivo y diagnóstico de flota",
+                screenshotCaption: "Estado de salud (/health) con franja superior de 4 tarjetas, Avisos de mantenimiento agrupados, diagnósticos claros y barra fija de triaje masivo.",
+                whyItMatters:
+                    "La deriva temprana de detectores, el deterioro óptico de cámaras, el desgaste de baterías y del disco aparecen en Estado de salud {{icon:health}} (`/health`) días o semanas antes de una caída inesperada. Agrupar avisos, gestionar lotes y revisar la flota de 14 días permite coordinar el mantenimiento sin saturar el Panel de garita.",
+                steps: [
+                    "Abra Estado de salud {{icon:health}} (`/health`), revise la franja superior de 4 tarjetas (`Carriles en vivo`, `Mantenimiento`, `Flota y móviles`, `Servidor y energía`) y entre en `Avisos de mantenimiento` (`/health?tab=issues`).",
+                    "Alterne el agrupamiento (`Lista`, `Por tipo de aviso`, `Por carril`) y despliegue una tarjeta para leer el título en lenguaje claro, telemetría observada, posibles causas, comprobaciones recomendadas y la etiqueta discreta de código técnico al pie para soporte especializado.",
+                    "Marque casillas por fila o la casilla de cabecera de grupo para abrir la barra fija de **Triaje masivo** (`Diferir a mantenimiento`, `Posponer`, `Descartar en la línea base`, `Resolver`, `Reabrir`), añada una nota compartida y active opcionalmente la anotación de servicio agrupada por carril/objetivo (hasta 100 avisos por lote).",
+                    "Consulte `Matriz de flota y móviles` (`/health?tab=fleet`) para revisar la Matriz de salud de la flota de 14 días y abrir el panel de tendencias en `/lane-view`; luego visite `Servidor, energía y reglas` (`/health?tab=infrastructure`) para comprobar hardware, UPS, TLS, indexación histórica, Reglas y asesores y la Exportación de fiabilidad de flota verificada.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Salud predictiva de subsistemas",
+                        meaning: "Diagnóstico continuo basado en evidencia en `/health` y `/lane-view` con 19 indicadores integrados para detectores, movimiento, cámaras/OCR, unidades móviles, servidor y estabilidad.",
+                    },
+                    {
+                        term: "Triaje masivo de mantenimiento",
+                        meaning: "Selección múltiple por fila o grupo con barra fija para diferir, posponer, descartar, resolver o reabrir hasta 100 avisos en un lote con nota compartida y anotaciones de servicio opcionales.",
+                    },
+                    {
+                        term: "Diferir a mantenimiento",
+                        meaning: "Oculta un aviso pendiente de reparación del Panel principal de forma indefinida mientras sigue abierto en `/health` (reactivándose automáticamente si la gravedad empeora).",
+                    },
+                    {
+                        term: "Matriz de salud de la flota",
+                        meaning: "Mapa de calor interactivo de 14/30 días codificado por color y símbolo en `/health?tab=fleet` con acceso directo a tendencias `/lane-view` y avisos por carril.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Marcar `Resolver` antes de reparar físicamente el equipo: `Resolver` reinicia la vigilancia solo para datos nuevos tras la reparación; use `Diferir a mantenimiento` mientras el equipo espera intervención.",
+                    "Esperar nombres de sitio, IP, usuarios o texto libre en la `Exportación de fiabilidad de flota`: se rige por lista permitida anónima con verificación de privacidad y vista previa JSON obligatoria.",
+                ],
+                objectiveSummary: "Revisar la franja de estado en `/health`, el triaje masivo agrupado, la Matriz de flota y los diagnósticos de servidor y energía (`onlineLaneCount >= 2`).",
+            },
+            fr: {
+                chipLabel: "Santé prédictive",
+                title: "Santé prédictive des sous-systèmes, tri groupé et diagnostic de flotte",
+                screenshotCaption: "État de santé (/health) : bandeau de synthèse à 4 cartes, Avis de maintenance groupés, diagnostics en langage clair et barre d’actions groupées.",
+                whyItMatters:
+                    "Dérive détecteur, dégradation optique caméra, usure batterie et disque apparaissent dans État de santé {{icon:health}} (`/health`) plusieurs jours ou semaines avant une panne. Regrouper les avis, les traiter par lot et suivre la matrice 14 jours évite d’encombrer le Tableau de bord.",
+                steps: [
+                    "Ouvrez État de santé {{icon:health}} (`/health`), parcourez le bandeau à 4 cartes (`Voies en direct`, `Maintenance`, `Flotte et mobiles`, `Hôte et énergie`) et basculez sur `Avis de maintenance` (`/health?tab=issues`).",
+                    "Changez de regroupement (`Liste`, `Par type d’avis`, `Par voie`) et dépliez une fiche pour lire son intitulé en langage clair, la télémétrie observée, les causes possibles, les vérifications recommandées et la puce discrète de code technique en pied de carte pour l’assistance experte.",
+                    "Cochez des lignes ou la case d’en-tête d’un groupe pour ouvrir la barre fixe de **Tri groupé** (`Différer en maintenance`, `Reporter`, `Ignorer au niveau actuel`, `Résoudre`, `Rouvrir`), saisissez une note partagée et enregistrez si souhaité un marqueur d’intervention par voie/cible (jusqu’à 100 avis par lot).",
+                    "Ouvrez `Matrice flotte et mobiles` (`/health?tab=fleet`) pour inspecter la Matrice de santé de la flotte sur 14 jours et accéder au tiroir de tendances `/lane-view`, puis ouvrez `Hôte, énergie et règles` (`/health?tab=infrastructure`) pour consulter le matériel hôte, l’onduleur (UPS), TLS, l’indexation historique, les Règles et l’Export fiabilité de flotte vérifié.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Santé prédictive des sous-systèmes",
+                        meaning: "Diagnostic continu fondé sur les preuves sur `/health` et `/lane-view` couvrant 19 indicateurs intégrés (détecteurs, mouvement, caméras/OCR, mobiles, hôte et stabilité).",
+                    },
+                    {
+                        term: "Tri groupé de maintenance",
+                        meaning: "Sélection multiple par ligne ou par groupe avec barre fixe pour différer, reporter, ignorer, résoudre ou rouvrir jusqu’à 100 avis d’un coup avec note partagée et marqueurs d’intervention.",
+                    },
+                    {
+                        term: "Différer en maintenance",
+                        meaning: "Masque durablement un avis en attente de réparation sur le Tableau de bord tout en le gardant ouvert dans `/health` (réarmement automatique si la gravité augmente).",
+                    },
+                    {
+                        term: "Matrice de santé de la flotte",
+                        meaning: "Carte thermique interactive 14/30 jours par couleur et symbole sur `/health?tab=fleet` avec accès direct aux courbes `/lane-view` et aux avis par voie.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Cliquer sur `Résoudre` au lieu de `Différer en maintenance` avant l’intervention physique : `Résoudre` remet la surveillance à zéro sur les nouvelles données, alors que `Différer en maintenance` maintient le suivi ouvert sur `/health`.",
+                    "Chercher des noms de site, adresses IP ou notes libres dans l’`Export fiabilité de flotte` : cet export repose strictement sur liste blanche anonymisée avec contrôle de confidentialité et aperçu JSON en lecture seule.",
+                ],
+                objectiveSummary: "Examiner le bandeau `/health`, le tri groupé, la Matrice de flotte et les diagnostics Hôte/Énergie (`onlineLaneCount >= 2`).",
+            },
+            el: {
+                chipLabel: "Προγνωστική υγεία",
+                title: "Προγνωστική υγεία υποσυστημάτων, μαζική διαλογή & διαγνωστικά στόλου",
+                screenshotCaption: "Κατάσταση υγείας (/health) με λωρίδα 4 καρτών, ομαδοποιημένα Ζητήματα συντήρησης, διαγνωστικά σε απλή γλώσσα και σταθερή γραμμή μαζικών ενεργειών.",
+                whyItMatters:
+                    "Η πρώιμη απόκλιση ανιχνευτών, η φθορά καμερών, μπαταριών και δίσκου εμφανίζονται στην Κατάσταση υγείας {{icon:health}} (`/health`) ημέρες ή εβδομάδες πριν από απρογραμμάτιστη διακοπή. Η ομαδοποίηση, η μαζική διαλογή και ο πίνακας στόλου 14 ημερών συντονίζουν τη συντήρηση χωρίς να επιβαρύνουν τον Πίνακα ελέγχου.",
+                steps: [
+                    "Ανοίξτε την Κατάσταση υγείας {{icon:health}} (`/health`), ελέγξτε την επάνω λωρίδα 4 καρτών (`Ζωντανές λωρίδες`, `Συντήρηση`, `Στόλος & κινητά`, `Διακομιστής & ισχύς`) και μεταβείτε στην καρτέλα `Ζητήματα συντήρησης` (`/health?tab=issues`).",
+                    "Εναλλάξτε την ομαδοποίηση (`Λίστα`, `Κατά τύπο ζητήματος`, `Κατά λωρίδα`) και αναπτύξτε μια κάρτα για να δείτε τον τίτλο σε απλή γλώσσα, την παρατηρούμενη τηλεμετρία, τις πιθανές αιτίες, τους προτεινόμενους ελέγχους και τη διακριτική ετικέτα τεχνικού κωδικού στο υποσέλιδο για τεχνική κλιμάκωση.",
+                    "Επιλέξτε πλαίσια γραμμών ή το πλαίσιο επιλογής όλων σε μια ομάδα για να εμφανιστεί η σταθερή γραμμή **Μαζικής διαλογής** (`Αναβολή για συντήρηση`, `Προσωρινή αναβολή`, `Απόρριψη στο τρέχον επίπεδο`, `Επίλυση`, `Επανάνοιγμα`), προσθέστε κοινή σημείωση και καταγράψτε προαιρετικά ομαδοποιημένες σημειώσεις συντήρησης ανά στόχο (έως 100 δείκτες ανά δέσμη).",
+                    "Επισκεφθείτε `Πίνακας στόλου & κινητά` (`/health?tab=fleet`) για τον Πίνακα υγείας στόλου 14 ημερών και τη συρταρωτή ενότητα τάσεων στο `/lane-view`, και έπειτα `Διακομιστής, ισχύς & κανόνες` (`/health?tab=infrastructure`) για το υλικό, UPS, TLS, ιστορική ευρετηρίαση, Κανόνες αξιολόγησης και την ελεγμένη για απόρρητο Εξαγωγή αξιοπιστίας στόλου.",
+                ],
+                keyTerms: [
+                    {
+                        term: "Προγνωστική υγεία υποσυστημάτων",
+                        meaning: "Τεκμηριωμένα μακροπρόθεσμα διαγνωστικά σε `/health` και `/lane-view` με 19 ενσωματωμένους δείκτες για ανιχνευτές, κίνηση, κάμερες/OCR, κινητές μονάδες, διακομιστή και σταθερότητα.",
+                    },
+                    {
+                        term: "Μαζική διαλογή συντήρησης",
+                        meaning: "Πολλαπλή επιλογή ανά γραμμή ή ομάδα με σταθερή γραμμή ενεργειών για μαζική αναβολή, απόρριψη, επίλυση ή επανάνοιγμα έως 100 δεικτών με κοινή σημείωση και προαιρετικές καταχωρίσεις συντήρησης.",
+                    },
+                    {
+                        term: "Αναβολή για συντήρηση",
+                        meaning: "Αποκρύπτει επ’ αόριστον ένα γνωστό θέμα σε αναμονή επισκευής από τον Πίνακα ελέγχου, κρατώντας το ανοικτό στο `/health` (με αυτόματη επανενεργοποίηση αν επιδεινωθεί).",
+                    },
+                    {
+                        term: "Πίνακας υγείας στόλου",
+                        meaning: "Διαδραστικός θερμικός χάρτης 14/30 ημερών με χρώματα και σύμβολα στο `/health?tab=fleet` και άμεση μετάβαση στις τάσεις `/lane-view` και στα ζητήματα ανά λωρίδα.",
+                    },
+                ],
+                commonPitfalls: [
+                    "Χρήση `Επίλυση` αντί `Αναβολή για συντήρηση` πριν από την πραγματική επισκευή: η `Επίλυση` μηδενίζει την παρακολούθηση μόνο για νέα δεδομένα, ενώ η `Αναβολή για συντήρηση` διατηρεί την εκκρεμότητα ορατή στο `/health`.",
+                    "Αναζήτηση ονομάτων εγκατάστασης, IP ή ελεύθερου κειμένου στην `Εξαγωγή αξιοπιστίας στόλου`: εξάγει αυστηρά ανωνυμοποιημένα πεδία με λίστα ελέγχου απορρήτου και προεπισκόπηση JSON πριν τη λήψη.",
+                ],
+                objectiveSummary: "Έλεγχος της λωρίδας `/health`, της ομαδοποιημένης μαζικής διαλογής, του Πίνακα στόλου και των διαγνωστικών διακομιστή/ισχύος (`onlineLaneCount >= 2`).",
+            },
+        },
+        spotlights: [
+            {
+                id: "health",
+                selector: '[data-testid="nav-item-health"]',
+                label: "Highlight Status of Health Icon",
+                labels: {
+                    es: "Resaltar icono de Estado de salud",
+                    fr: "Mettre en évidence l’icône État de santé",
+                    el: "Επισήμανση εικονιδίου Κατάστασης υγείας",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-issues",
+                selector: '[data-testid="health-posture-issues"], [data-testid="health-tab-issues"]',
+                label: "Highlight Maintenance Issues Tab",
+                labels: {
+                    es: "Resaltar pestaña Avisos de mantenimiento",
+                    fr: "Mettre en évidence l’onglet Avis de maintenance",
+                    el: "Επισήμανση καρτέλας Ζητήματα συντήρησης",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-fleet",
+                selector: '[data-testid="health-posture-fleet"], [data-testid="health-tab-fleet"]',
+                label: "Highlight Fleet & Mobile Tab",
+                labels: {
+                    es: "Resaltar pestaña Flota y móviles",
+                    fr: "Mettre en évidence l’onglet Flotte et mobiles",
+                    el: "Επισήμανση καρτέλας Στόλος & κινητά",
+                },
+                iconKey: "health",
+            },
+            {
+                id: "health-posture-infrastructure",
+                selector: '[data-testid="health-posture-infrastructure"], [data-testid="health-tab-infrastructure"]',
+                label: "Highlight Host, Power & Rules Tab",
+                labels: {
+                    es: "Resaltar pestaña Servidor, energía y reglas",
+                    fr: "Mettre en évidence l’onglet Hôte, énergie et règles",
+                    el: "Επισήμανση καρτέλας Διακομιστής, ισχύς & κανόνες",
+                },
+                iconKey: "health",
+            },
+        ],
+        spotlightSelector: '[data-testid="nav-item-health"]',
+        spotlightLabel: "Highlight Status of Health Icon",
+        objectiveSummary: "Review Status of Health (`/health`) posture strip, grouped Bulk Triage, Fleet Matrix, and Host/Power diagnostics (`onlineLaneCount >= 2`).",
         isAutoVerified: (v) => v.onlineLaneCount >= 2,
     },
 ];
