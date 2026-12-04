@@ -44,6 +44,7 @@ import {
     InfoRounded,
     OpenInNewRounded,
     PrivacyTipRounded,
+    QrCode2Rounded,
     RefreshRounded,
     ScheduleRounded,
     TaskAltRounded,
@@ -87,6 +88,7 @@ import FleetHealthMatrixHeatmap from "./FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "./MobileHealthStrip";
 import HostHardwareHealthCard from "./HostHardwareHealthCard";
 import FleetReliabilityExportDialog from "./FleetReliabilityExportDialog";
+import MaintenanceHandoffDialog from "./MaintenanceHandoffDialog";
 import HistoricalBackfillBanner, {HistoricalBackfillFooter} from "./HistoricalBackfillBanner";
 import AssessmentRulesPanel from "./AssessmentRulesPanel";
 import {useSubsystemDiagnostics} from "./useSubsystemDiagnostics";
@@ -391,6 +393,13 @@ export default function SubsystemDiagnosticsConsole({
     };
 
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
+    const [handoffDialogOpen, setHandoffDialogOpen] = useState(false);
+    const [handoffDefaultSelected, setHandoffDefaultSelected] = useState(false);
+
+    const openHandoffDialog = (defaultSelected: boolean) => {
+        setHandoffDefaultSelected(defaultSelected);
+        setHandoffDialogOpen(true);
+    };
 
     // Grouping & disclosure state for compact triage rows
     const [userGroupMode, setUserGroupMode] = useState<DiagnosticsGroupMode | null>(null);
@@ -1456,6 +1465,20 @@ export default function SubsystemDiagnosticsConsole({
                                 </Button>
                             )}
 
+                            {!compact && (
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<QrCode2Rounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openHandoffDialog(false)}
+                                    data-testid="open-maintenance-handoff-btn"
+                                    sx={{textTransform: "none"}}
+                                >
+                                    {t("diagHandoffOpenBtn")}
+                                </Button>
+                            )}
+
                             {isAdmin && (
                                 <Button
                                     type="button"
@@ -1796,6 +1819,22 @@ export default function SubsystemDiagnosticsConsole({
                                     }}
                                 >
                                     {t("diagBulkMoreActionsBtn")}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<QrCode2Rounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openHandoffDialog(true)}
+                                    data-testid="diagnostics-bulk-handoff-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkExportHandoffBtn")}
                                 </Button>
                                 <span
                                     role="separator"
@@ -2324,6 +2363,23 @@ export default function SubsystemDiagnosticsConsole({
                     onClose={() => setExportDialogOpen(false)}
                 />
             )}
+
+            {/* Offline Maintenance Handoff (NMT) QR / JSON / CSV & Service Receipt Dialog */}
+            <MaintenanceHandoffDialog
+                open={handoffDialogOpen}
+                onClose={() => setHandoffDialogOpen(false)}
+                selectedIndicatorIds={selectedIndicators.map((ind) => ind.indicatorId)}
+                defaultToSelectedScope={handoffDefaultSelected}
+                activeViewKey={effectiveViewKey}
+                canAcknowledge={canAcknowledge}
+                onImported={() => {
+                    if (isExternallyControlled) {
+                        void onRequestRefresh?.();
+                    } else if (!hasControlledInitial) {
+                        void internalHook.refresh();
+                    }
+                }}
+            />
         </Box>
     );
 }
