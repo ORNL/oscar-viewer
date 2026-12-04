@@ -382,6 +382,28 @@ export interface AcknowledgeIndicatorResponse {
     serviceAnnotation?: ServiceAnnotation | null;
 }
 
+export const MAX_BULK_ACK_BATCH_SIZE = 100;
+
+export type SubsystemAckAction = DiagnosticAckAction;
+export type SubsystemIndicator = DiagnosticIndicator;
+
+export interface BatchAcknowledgeSubsystemRequest {
+    indicatorIds: string[];
+    action: DiagnosticAckAction;
+    note?: string;
+    createServiceAnnotation?: boolean;
+    serviceCategory?: ServiceAnnotationCategory;
+}
+
+export interface BatchAcknowledgeSubsystemResponse {
+    requestedCount: number;
+    updatedCount: number;
+    notFoundCount: number;
+    indicators: DiagnosticIndicator[];
+    serviceAnnotations: ServiceAnnotation[];
+    notFoundIds: string[];
+}
+
 export interface CreateServiceAnnotationRequest {
     scopeType: ServiceAnnotationScope;
     targetUid: string;
@@ -480,11 +502,13 @@ function buildPostInit(
     url: string,
     body: unknown,
     signal?: AbortSignal,
+    extraHeaders?: Record<string, string>,
 ): RequestInit {
     const headers: Record<string, string> = {
         Accept: "application/json",
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
+        ...(extraHeaders ?? {}),
     };
     return {
         method: "POST",
@@ -730,6 +754,75 @@ export async function acknowledgeDiagnosticIndicator(
             return data as AcknowledgeIndicatorResponse;
         }
         return {indicator: data as DiagnosticIndicator, serviceAnnotation: null};
+    }
+    throw new Error(lastError);
+}
+
+export async function acknowledgeSubsystemsBatch(
+    payload: BatchAcknowledgeSubsystemRequest,
+    options?: {signal?: AbortSignal; node?: INode | null},
+): Promise<BatchAcknowledgeSubsystemResponse>;
+export async function acknowledgeSubsystemsBatch(
+    node: INode | null | undefined,
+    payload: BatchAcknowledgeSubsystemRequest,
+    options?: {signal?: AbortSignal},
+): Promise<BatchAcknowledgeSubsystemResponse>;
+export async function acknowledgeSubsystemsBatch(
+    nodeOrPayload: INode | BatchAcknowledgeSubsystemRequest | null | undefined,
+    payloadOrOptions?: BatchAcknowledgeSubsystemRequest | {signal?: AbortSignal; node?: INode | null},
+    maybeOptions?: {signal?: AbortSignal},
+): Promise<BatchAcknowledgeSubsystemResponse> {
+    const isDirectPayload = Boolean(
+        nodeOrPayload &&
+        typeof nodeOrPayload === "object" &&
+        "indicatorIds" in nodeOrPayload &&
+        Array.isArray((nodeOrPayload as BatchAcknowledgeSubsystemRequest).indicatorIds),
+    );
+    const payload = isDirectPayload
+        ? (nodeOrPayload as BatchAcknowledgeSubsystemRequest)
+        : (payloadOrOptions as BatchAcknowledgeSubsystemRequest);
+    const directOptions = isDirectPayload
+        ? (payloadOrOptions as {signal?: AbortSignal; node?: INode | null} | undefined)
+        : undefined;
+    const signal = isDirectPayload ? directOptions?.signal : maybeOptions?.signal;
+    const node = isDirectPayload
+        ? directOptions?.node
+        : (nodeOrPayload as INode | null | undefined);
+
+    const bases = resolveNodeDiagnosticsBases(node);
+    const authHeaders: Record<string, string> =
+        node && typeof node.getBasicAuthHeader === "function"
+            ? {...node.getBasicAuthHeader()}
+            : {};
+    let lastError = "Diagnostics endpoint unavailable";
+    for (const base of bases) {
+        const url = `${base}/subsystems/acknowledge-batch`;
+        const res = await fetch(url, buildPostInit(url, payload, signal, authHeaders));
+        if (res.status === 404) {
+            lastError = await parseErrorMessage(res);
+            continue;
+        }
+        if (!res.ok) {
+            throw new Error(await parseErrorMessage(res));
+        }
+        const data = await res.json();
+        const indicators = Array.isArray(data?.indicators)
+            ? (data.indicators as DiagnosticIndicator[])
+            : [];
+        const serviceAnnotations = Array.isArray(data?.serviceAnnotations)
+            ? (data.serviceAnnotations as ServiceAnnotation[])
+            : [];
+        const notFoundIds = Array.isArray(data?.notFoundIds)
+            ? data.notFoundIds.map((id: unknown) => String(id))
+            : [];
+        return {
+            requestedCount: typeof data?.requestedCount === "number" ? data.requestedCount : payload.indicatorIds.length,
+            updatedCount: typeof data?.updatedCount === "number" ? data.updatedCount : indicators.length,
+            notFoundCount: typeof data?.notFoundCount === "number" ? data.notFoundCount : notFoundIds.length,
+            indicators,
+            serviceAnnotations,
+            notFoundIds,
+        };
     }
     throw new Error(lastError);
 }

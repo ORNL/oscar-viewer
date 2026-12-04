@@ -5,7 +5,7 @@
  * All Rights Reserved
  */
 
-import React, {useContext, useId, useMemo, useState} from "react";
+import React, {useContext, useEffect, useId, useMemo, useRef, useState} from "react";
 import {
     Alert,
     Box,
@@ -38,12 +38,15 @@ import {
 import {
     BuildCircleRounded,
     CheckCircleOutlineRounded,
+    CloseRounded,
     ErrorRounded,
     ExtensionRounded,
     InfoRounded,
     OpenInNewRounded,
     PrivacyTipRounded,
     RefreshRounded,
+    ScheduleRounded,
+    TaskAltRounded,
     TuneRounded,
     UnfoldLessRounded,
     UnfoldMoreRounded,
@@ -55,12 +58,14 @@ import {getIntlLocale} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {
     acknowledgeDiagnosticIndicator,
+    acknowledgeSubsystemsBatch,
     type ActiveWeatherNotice,
     type DiagnosticAckAction,
     type DiagnosticDomain,
     type DiagnosticIndicator,
     type DiagnosticSeverity,
     type IndicatorSparkline,
+    MAX_BULK_ACK_BATCH_SIZE,
     sanitizeTargetForTestId,
     type ServiceAnnotationCategory,
     type SubsystemDiagnosticsResponse,
@@ -374,6 +379,10 @@ export default function SubsystemDiagnosticsConsole({
     const ackDialogTitleId = useId();
     const ackActionSelectId = useId();
     const ackServiceCategoryId = useId();
+    const bulkDialogTitleId = useId();
+    const bulkActionSelectId = useId();
+    const bulkServiceCategoryId = useId();
+    const bulkBarRef = useRef<HTMLDivElement | null>(null);
 
     const isExternallyControlled = controlledData !== undefined;
     const isIssuesOnly = sectionMode === "issues";
@@ -397,6 +406,18 @@ export default function SubsystemDiagnosticsConsole({
     const [userGroupMode, setUserGroupMode] = useState<DiagnosticsGroupMode | null>(null);
     const [openIndicatorOverrides, setOpenIndicatorOverrides] = useState<Record<string, boolean>>({});
     const [openGroupOverrides, setOpenGroupOverrides] = useState<Record<string, boolean>>({});
+
+    // Bulk selection & confirmation dialog state (operator/admin RBAC only)
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+    const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
+    const [bulkAction, setBulkAction] = useState<DiagnosticAckAction>("DEFER_FOR_MAINTENANCE");
+    const [bulkNote, setBulkNote] = useState("");
+    const [bulkCreateAnnotation, setBulkCreateAnnotation] = useState(false);
+    const [bulkServiceCategory, setBulkServiceCategory] = useState<ServiceAnnotationCategory>("CALIBRATION");
+    const [bulkSubmitting, setBulkSubmitting] = useState(false);
+    const [bulkError, setBulkError] = useState<string | null>(null);
+    const [bulkFeedback, setBulkFeedback] = useState<{severity: "success" | "warning"; message: string} | null>(null);
+    const [bulkLiveAnnouncement, setBulkLiveAnnouncement] = useState("");
 
     // Acknowledge / Snooze / Resolve dialog state
     const [ackTarget, setAckTarget] = useState<DiagnosticIndicator | null>(null);
@@ -509,6 +530,111 @@ export default function SubsystemDiagnosticsConsole({
         });
     }, [effectiveGroupMode, visibleIndicators]);
 
+    const visibleIndicatorIdSet = useMemo(
+        () => new Set(visibleIndicators.map((ind) => ind.indicatorId)),
+        [visibleIndicators],
+    );
+
+    const selectedIndicators = useMemo(
+        () => visibleIndicators.filter((ind) => selectedIds.has(ind.indicatorId)),
+        [visibleIndicators, selectedIds],
+    );
+
+    const selectableVisibleIds = useMemo(
+        () => visibleIndicators.slice(0, MAX_BULK_ACK_BATCH_SIZE).map((ind) => ind.indicatorId),
+        [visibleIndicators],
+    );
+
+    const selectedCount = selectedIndicators.length;
+    const isSelectionAtCap = selectedCount >= MAX_BULK_ACK_BATCH_SIZE;
+    const visibleExceedsCap = visibleIndicators.length > MAX_BULK_ACK_BATCH_SIZE;
+    const allSelectableVisibleSelected =
+        selectableVisibleIds.length > 0 && selectedCount >= selectableVisibleIds.length;
+    const someVisibleSelected = selectedCount > 0 && !allSelectableVisibleSelected;
+    const showBulkBar = Boolean(data) && canAcknowledge && selectedCount > 0;
+
+    // Auto-prune any selected IDs that disappear after live refresh, filter change, or single-row update
+    useEffect(() => {
+        setSelectedIds((prev) => {
+            if (prev.size === 0) return prev;
+            let changed = false;
+            const next = new Set<string>();
+            for (const id of prev) {
+                if (visibleIndicatorIdSet.has(id)) {
+                    next.add(id);
+                } else {
+                    changed = true;
+                }
+            }
+            return changed ? next : prev;
+        });
+    }, [visibleIndicatorIdSet]);
+
+    // Clear selection and close bulk dialog if operator/admin permission is revoked
+    useEffect(() => {
+        if (!canAcknowledge) {
+            setSelectedIds((prev) => (prev.size > 0 ? new Set() : prev));
+            setBulkDialogOpen(false);
+        }
+    }, [canAcknowledge]);
+
+    // Roving-tabindex keyboard navigation fallback for bulk action toolbar when native focusgroup is unavailable
+    useEffect(() => {
+        if (!showBulkBar) return;
+        const bar = bulkBarRef.current;
+        if (!bar || typeof HTMLElement === "undefined" || "focusGroup" in HTMLElement.prototype) {
+            return;
+        }
+        const getItems = () =>
+            Array.from(bar.querySelectorAll<HTMLButtonElement>('button:not([disabled]):not([aria-disabled="true"])'));
+        const items = getItems();
+        if (items.length === 0) return;
+        if (!items.some((btn) => btn.tabIndex === 0)) {
+            items.forEach((btn, idx) => {
+                btn.tabIndex = idx === 0 ? 0 : -1;
+            });
+        }
+        const onFocusIn = (event: FocusEvent) => {
+            const target = event.target;
+            const currentItems = getItems();
+            if (target instanceof HTMLButtonElement && currentItems.includes(target)) {
+                currentItems.forEach((btn) => {
+                    btn.tabIndex = btn === target ? 0 : -1;
+                });
+            }
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            const currentItems = getItems();
+            if (currentItems.length === 0) return;
+            const activeIdx = currentItems.indexOf(document.activeElement as HTMLButtonElement);
+            if (activeIdx < 0) return;
+            const rtl = getComputedStyle(bar).direction === "rtl";
+            let nextIdx: number | null = null;
+            if (event.key === "ArrowRight") {
+                nextIdx = (activeIdx + (rtl ? -1 : 1) + currentItems.length) % currentItems.length;
+            } else if (event.key === "ArrowLeft") {
+                nextIdx = (activeIdx + (rtl ? 1 : -1) + currentItems.length) % currentItems.length;
+            } else if (event.key === "Home") {
+                nextIdx = 0;
+            } else if (event.key === "End") {
+                nextIdx = currentItems.length - 1;
+            }
+            if (nextIdx !== null) {
+                event.preventDefault();
+                currentItems.forEach((btn, idx) => {
+                    btn.tabIndex = idx === nextIdx ? 0 : -1;
+                });
+                currentItems[nextIdx]?.focus();
+            }
+        };
+        bar.addEventListener("focusin", onFocusIn);
+        bar.addEventListener("keydown", onKeyDown);
+        return () => {
+            bar.removeEventListener("focusin", onFocusIn);
+            bar.removeEventListener("keydown", onKeyDown);
+        };
+    }, [showBulkBar]);
+
     if (!data) {
         return null;
     }
@@ -572,6 +698,128 @@ export default function SubsystemDiagnosticsConsole({
         if (ackSubmitting) return;
         setAckTarget(null);
         setAckError(null);
+    };
+
+    const toggleIndicatorSelection = (indicatorId: string) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(indicatorId)) {
+                next.delete(indicatorId);
+            } else if (next.size < MAX_BULK_ACK_BATCH_SIZE) {
+                next.add(indicatorId);
+            }
+            return next;
+        });
+    };
+
+    const toggleGroupSelection = (groupItems: DiagnosticIndicator[]) => {
+        const groupIds = groupItems.map((item) => item.indicatorId);
+        setSelectedIds((prev) => {
+            const selectedInGroup = groupIds.filter((id) => prev.has(id)).length;
+            const allSelected = groupIds.length > 0 && selectedInGroup === groupIds.length;
+            const shouldDeselect = allSelected || (selectedInGroup > 0 && prev.size >= MAX_BULK_ACK_BATCH_SIZE);
+            const next = new Set(prev);
+            if (shouldDeselect) {
+                for (const id of groupIds) {
+                    next.delete(id);
+                }
+            } else {
+                for (const id of groupIds) {
+                    if (next.size >= MAX_BULK_ACK_BATCH_SIZE) break;
+                    next.add(id);
+                }
+            }
+            return next;
+        });
+    };
+
+    const toggleSelectAllVisible = () => {
+        if (allSelectableVisibleSelected) {
+            setSelectedIds(new Set());
+        } else {
+            setSelectedIds(new Set(selectableVisibleIds));
+        }
+    };
+
+    const clearSelection = () => {
+        setSelectedIds(new Set());
+    };
+
+    const openBulkDialog = (initialAction: DiagnosticAckAction) => {
+        if (selectedIndicators.length === 0) return;
+        setBulkAction(initialAction);
+        setBulkNote("");
+        setBulkCreateAnnotation(false);
+        setBulkServiceCategory("CALIBRATION");
+        setBulkError(null);
+        setBulkDialogOpen(true);
+    };
+
+    const closeBulkDialog = () => {
+        if (bulkSubmitting) return;
+        setBulkDialogOpen(false);
+        setBulkError(null);
+    };
+
+    const handleBulkSubmit = async () => {
+        const targetIds = selectedIndicators
+            .map((ind) => ind.indicatorId)
+            .slice(0, MAX_BULK_ACK_BATCH_SIZE);
+        if (targetIds.length === 0) return;
+        setBulkSubmitting(true);
+        setBulkError(null);
+        try {
+            const result = await acknowledgeSubsystemsBatch({
+                indicatorIds: targetIds,
+                action: bulkAction,
+                note: bulkNote.trim() || undefined,
+                createServiceAnnotation: bulkCreateAnnotation,
+                serviceCategory: bulkCreateAnnotation ? bulkServiceCategory : undefined,
+            });
+            applyDataUpdate((prev) => {
+                const byId = new Map(result.indicators.map((ind) => [ind.indicatorId, ind]));
+                const notFoundSet = new Set(result.notFoundIds ?? []);
+                const updatedIndicators = prev.indicators
+                    .filter((ind) => !notFoundSet.has(ind.indicatorId))
+                    .map((ind) => byId.get(ind.indicatorId) ?? ind);
+                const existingAnnIds = new Set((prev.serviceAnnotations ?? []).map((a) => a.annotationId));
+                const newAnnotations = (result.serviceAnnotations ?? []).filter((a) => !existingAnnIds.has(a.annotationId));
+                const updatedAnnotations = newAnnotations.length > 0
+                    ? [...newAnnotations, ...(prev.serviceAnnotations ?? [])]
+                    : prev.serviceAnnotations;
+                return {
+                    ...prev,
+                    indicators: updatedIndicators,
+                    serviceAnnotations: updatedAnnotations,
+                };
+            });
+            setSelectedIds(new Set());
+            setBulkDialogOpen(false);
+            const summaryMessage = result.notFoundCount > 0
+                ? t("diagBulkFeedbackPartial", {
+                    updated: result.updatedCount,
+                    requested: result.requestedCount,
+                    notFound: result.notFoundCount,
+                })
+                : t("diagBulkFeedbackSuccess", {
+                    updated: result.updatedCount,
+                    requested: result.requestedCount,
+                });
+            setBulkFeedback({
+                severity: result.notFoundCount > 0 ? "warning" : "success",
+                message: summaryMessage,
+            });
+            setBulkLiveAnnouncement(summaryMessage);
+            if (isExternallyControlled) {
+                void onRequestRefresh?.();
+            } else if (!hasControlledInitial) {
+                void internalHook.refresh();
+            }
+        } catch (err) {
+            setBulkError(err instanceof Error ? err.message : t("diagBulkSubmitFailed"));
+        } finally {
+            setBulkSubmitting(false);
+        }
     };
 
     const handleAckSubmit = async () => {
@@ -650,6 +898,8 @@ export default function SubsystemDiagnosticsConsole({
 
     const selectedAckHelperKey = ACK_ACTIONS.find((opt) => opt.value === ackAction)?.helperKey ?? "diagAckHelperSnooze";
     const ackActionHelperId = `${ackActionSelectId}-helper`;
+    const selectedBulkHelperKey = ACK_ACTIONS.find((opt) => opt.value === bulkAction)?.helperKey ?? "diagAckHelperSnooze";
+    const bulkActionHelperId = `${bulkActionSelectId}-helper`;
 
     const buildDrilldownHref = (rawPath: string | null | undefined, fallbackLabel?: string) => {
         if (rawPath && rawPath.startsWith("/")) {
@@ -711,6 +961,8 @@ export default function SubsystemDiagnosticsConsole({
         const isActive = ind.state === "ACTIVE";
         const isDeferred = ind.state === "DEFERRED_MAINTENANCE";
         const isOpen = isIndicatorExpanded(ind.indicatorId);
+        const isSelected = canAcknowledge && selectedIds.has(ind.indicatorId);
+        const disableSelect = !isSelected && isSelectionAtCap;
 
         const surfaceBg = isDeferred
             ? (theme.palette.mode === "dark" ? "rgba(41, 182, 246, 0.06)" : "rgba(2, 136, 209, 0.03)")
@@ -734,6 +986,7 @@ export default function SubsystemDiagnosticsConsole({
                     }));
                 }}
                 className="oscar-dtc-details"
+                data-selected={isSelected ? "true" : undefined}
                 data-testid={`dtc-card-${ind.dtcCode}-${targetSlug}`}
                 style={{
                     "--dtc-border-color": isActive ? sev.accentCss : theme.palette.divider,
@@ -745,6 +998,41 @@ export default function SubsystemDiagnosticsConsole({
                 } as React.CSSProperties}
             >
                 <summary className="oscar-dtc-summary">
+                    {canAcknowledge && (
+                        <Checkbox
+                            size="small"
+                            checked={isSelected}
+                            disabled={disableSelect}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                            }}
+                            onKeyDown={(event) => {
+                                if (event.key === " " || event.key === "Enter") {
+                                    event.stopPropagation();
+                                }
+                            }}
+                            onKeyUp={(event) => {
+                                if (event.key === " ") {
+                                    event.stopPropagation();
+                                }
+                            }}
+                            onChange={() => toggleIndicatorSelection(ind.indicatorId)}
+                            inputProps={{
+                                "aria-label": t("diagBulkSelectRowAria", {
+                                    code: ind.dtcCode,
+                                    target: ind.targetLabel,
+                                }),
+                            }}
+                            data-testid={`dtc-select-${ind.dtcCode}-${targetSlug}`}
+                            sx={{
+                                p: 0.25,
+                                flexShrink: 0,
+                                "@media (pointer: coarse)": {
+                                    p: 1,
+                                },
+                            }}
+                        />
+                    )}
                     <Stack
                         direction="row"
                         spacing={0.85}
@@ -1138,7 +1426,10 @@ export default function SubsystemDiagnosticsConsole({
                     <Box sx={{borderBottom: 1, borderColor: "divider"}}>
                         <Tabs
                             value={domain}
-                            onChange={(_e, val: DiagnosticDomain) => setDomain(val)}
+                            onChange={(_e, val: DiagnosticDomain) => {
+                                setDomain(val);
+                                setSelectedIds(new Set());
+                            }}
                             variant="scrollable"
                             scrollButtons="auto"
                             aria-label={t("diagDomainTabsAria")}
@@ -1198,6 +1489,49 @@ export default function SubsystemDiagnosticsConsole({
                                         data-testid="diagnostics-lane-filter-chip"
                                         sx={{fontWeight: 600}}
                                     />
+                                )}
+                                {visibleIndicators.length > 0 && canAcknowledge && (
+                                    <Tooltip
+                                        title={visibleExceedsCap ? t("diagBulkMaxBatchNotice", {max: MAX_BULK_ACK_BATCH_SIZE}) : ""}
+                                        disableHoverListener={!visibleExceedsCap}
+                                        disableFocusListener={!visibleExceedsCap}
+                                        disableTouchListener={!visibleExceedsCap}
+                                        arrow
+                                    >
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    size="small"
+                                                    checked={allSelectableVisibleSelected}
+                                                    indeterminate={someVisibleSelected}
+                                                    inputRef={(el) => {
+                                                        if (el) {
+                                                            el.indeterminate = someVisibleSelected;
+                                                        }
+                                                    }}
+                                                    onChange={toggleSelectAllVisible}
+                                                    sx={{
+                                                        p: 0.5,
+                                                        "@media (pointer: coarse)": {p: 1},
+                                                    }}
+                                                />
+                                            }
+                                            label={
+                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                                    {visibleExceedsCap
+                                                        ? t("diagBulkSelectAllVisibleCapped", {max: MAX_BULK_ACK_BATCH_SIZE})
+                                                        : t("diagBulkSelectAllVisible")}
+                                                </Typography>
+                                            }
+                                            data-testid="diagnostics-select-all-visible"
+                                            sx={{
+                                                ml: 0,
+                                                mr: 0.5,
+                                                minBlockSize: 28,
+                                                "@media (pointer: coarse)": {minBlockSize: 44},
+                                            }}
+                                        />
+                                    </Tooltip>
                                 )}
                                 {visibleIndicators.length > 0 && !compact && (
                                     <Stack direction="row" spacing={0.75} alignItems="center">
@@ -1293,6 +1627,152 @@ export default function SubsystemDiagnosticsConsole({
                         <CorrelatedOutageCard groups={correlatedGroups}/>
                     )}
 
+                    {/* Concise bulk update outcome feedback */}
+                    {bulkFeedback && (
+                        <Alert
+                            severity={bulkFeedback.severity}
+                            onClose={() => setBulkFeedback(null)}
+                            data-testid="diagnostics-bulk-feedback"
+                        >
+                            {bulkFeedback.message}
+                        </Alert>
+                    )}
+
+                    {/* Contextual sticky bulk action toolbar (only rendered when >= 1 issue selected by operator/admin) */}
+                    {showBulkBar && (
+                        <div
+                            ref={bulkBarRef}
+                            role="toolbar"
+                            aria-label={t("diagBulkToolbarAria")}
+                            className="oscar-dtc-bulk-bar"
+                            data-testid="diagnostics-bulk-action-bar"
+                            {...({focusgroup: "toolbar wrap"} as Record<string, string>)}
+                            style={{
+                                "--dtc-bulk-bg": theme.palette.mode === "dark" ? "#132235" : "#f0f7ff",
+                                "--dtc-bulk-border-color": theme.palette.primary.main,
+                                "--dtc-divider-color": theme.palette.divider,
+                                "--dtc-bulk-shadow": theme.palette.mode === "dark"
+                                    ? "0 4px 12px rgba(0, 0, 0, 0.45)"
+                                    : "0 2px 10px rgba(15, 23, 42, 0.1)",
+                            } as React.CSSProperties}
+                        >
+                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Typography
+                                    variant="subtitle2"
+                                    component="span"
+                                    fontWeight={700}
+                                    color="primary"
+                                    data-testid="diagnostics-bulk-selected-count"
+                                >
+                                    {t("diagBulkSelectedCount", {count: selectedCount})}
+                                </Typography>
+                                {isSelectionAtCap && (
+                                    <Tooltip title={t("diagBulkMaxBatchNotice", {max: MAX_BULK_ACK_BATCH_SIZE})} arrow>
+                                        <Chip
+                                            size="small"
+                                            color="info"
+                                            variant="outlined"
+                                            label={t("diagBulkMaxReachedChip", {max: MAX_BULK_ACK_BATCH_SIZE})}
+                                            data-testid="diagnostics-bulk-cap-chip"
+                                            sx={{height: 22, fontWeight: 600}}
+                                        />
+                                    </Tooltip>
+                                )}
+                            </Stack>
+
+                            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    startIcon={<BuildCircleRounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openBulkDialog("DEFER_FOR_MAINTENANCE")}
+                                    data-testid="diagnostics-bulk-defer-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkDeferBtn")}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<ScheduleRounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openBulkDialog("SNOOZE_7D")}
+                                    data-testid="diagnostics-bulk-snooze-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkSnoozeBtn")}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    color="success"
+                                    startIcon={<TaskAltRounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openBulkDialog("RESOLVE")}
+                                    data-testid="diagnostics-bulk-resolve-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkResolveBtn")}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<TuneRounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={() => openBulkDialog("DEFER_FOR_MAINTENANCE")}
+                                    data-testid="diagnostics-bulk-actions-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkMoreActionsBtn")}
+                                </Button>
+                                <span
+                                    role="separator"
+                                    aria-orientation="vertical"
+                                    className="oscar-dtc-bulk-separator"
+                                />
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="text"
+                                    color="inherit"
+                                    startIcon={<CloseRounded fontSize="small" aria-hidden="true"/>}
+                                    onClick={clearSelection}
+                                    data-testid="diagnostics-bulk-clear-btn"
+                                    sx={{
+                                        textTransform: "none",
+                                        minBlockSize: 28,
+                                        minInlineSize: 28,
+                                        "@media (pointer: coarse)": {minBlockSize: 44},
+                                    }}
+                                >
+                                    {t("diagBulkClearBtn")}
+                                </Button>
+                            </Stack>
+                        </div>
+                    )}
+
                     {/* Active/filtered compact expandable DTC triage rows or uncluttered nominal state */}
                     {visibleIndicators.length === 0 ? (
                         laneFilter ? (
@@ -1363,6 +1843,12 @@ export default function SubsystemDiagnosticsConsole({
                             {groupedIndicators.map((group) => {
                                 const groupSev = severityMeta(highestSeverity(group.items));
                                 const groupSlug = sanitizeTargetForTestId(group.key);
+                                const selectedInGroup = canAcknowledge
+                                    ? group.items.filter((item) => selectedIds.has(item.indicatorId)).length
+                                    : 0;
+                                const allGroupSelected = group.items.length > 0 && selectedInGroup === group.items.length;
+                                const someGroupSelected = selectedInGroup > 0 && selectedInGroup < group.items.length;
+                                const disableGroupSelect = !allGroupSelected && selectedInGroup === 0 && isSelectionAtCap;
                                 const countLabel = effectiveGroupMode === "by_type"
                                     ? t("diagGroupTargetsCount", {count: group.items.length})
                                     : t("diagGroupIssuesCount", {count: group.items.length});
@@ -1389,6 +1875,47 @@ export default function SubsystemDiagnosticsConsole({
                                         } as React.CSSProperties}
                                     >
                                         <summary className="oscar-dtc-group-summary">
+                                            {canAcknowledge && (
+                                                <Checkbox
+                                                    size="small"
+                                                    checked={allGroupSelected}
+                                                    indeterminate={someGroupSelected}
+                                                    disabled={disableGroupSelect}
+                                                    inputRef={(el) => {
+                                                        if (el) {
+                                                            el.indeterminate = someGroupSelected;
+                                                        }
+                                                    }}
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                    }}
+                                                    onKeyDown={(event) => {
+                                                        if (event.key === " " || event.key === "Enter") {
+                                                            event.stopPropagation();
+                                                        }
+                                                    }}
+                                                    onKeyUp={(event) => {
+                                                        if (event.key === " ") {
+                                                            event.stopPropagation();
+                                                        }
+                                                    }}
+                                                    onChange={() => toggleGroupSelection(group.items)}
+                                                    inputProps={{
+                                                        "aria-label": t("diagBulkSelectGroupAria", {
+                                                            group: group.label,
+                                                            count: group.items.length,
+                                                        }),
+                                                    }}
+                                                    data-testid={`dtc-group-select-${groupSlug}`}
+                                                    sx={{
+                                                        p: 0.25,
+                                                        flexShrink: 0,
+                                                        "@media (pointer: coarse)": {
+                                                            p: 1,
+                                                        },
+                                                    }}
+                                                />
+                                            )}
                                             <Chip
                                                 size="small"
                                                 color={groupSev.color}
@@ -1408,6 +1935,11 @@ export default function SubsystemDiagnosticsConsole({
                                             <Typography component="span" variant="caption" color="text.secondary">
                                                 {`· ${countLabel}`}
                                             </Typography>
+                                            {selectedInGroup > 0 && (
+                                                <Typography component="span" variant="caption" color="primary" fontWeight={700}>
+                                                    {`· ${t("diagBulkGroupSelectedCount", {selected: selectedInGroup})}`}
+                                                </Typography>
+                                            )}
                                         </summary>
                                         <div className="oscar-dtc-group-body">
                                             <Stack spacing={1}>
@@ -1463,6 +1995,15 @@ export default function SubsystemDiagnosticsConsole({
                     {internalHook.backfillStatusAnnouncement}
                 </div>
             )}
+
+            <div
+                className="oscar-backfill-sr-only"
+                role="status"
+                aria-live="polite"
+                data-testid="diagnostics-bulk-live-status"
+            >
+                {bulkLiveAnnouncement}
+            </div>
 
             {/* Acknowledge / Snooze / Dismiss / Resolve Dialog */}
             <Dialog
@@ -1576,6 +2117,156 @@ export default function SubsystemDiagnosticsConsole({
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            {/* Bulk Maintenance Issue Triage Confirmation Dialog */}
+            {canAcknowledge && (
+                <Dialog
+                    open={bulkDialogOpen}
+                    onClose={closeBulkDialog}
+                    maxWidth="sm"
+                    fullWidth
+                    aria-labelledby={bulkDialogTitleId}
+                    data-testid="diagnostics-bulk-dialog"
+                >
+                    <DialogTitle id={bulkDialogTitleId}>
+                        {t("diagBulkDialogTitle", {count: selectedIndicators.length})}
+                    </DialogTitle>
+                    <DialogContent dividers>
+                        <Stack spacing={2} sx={{pt: 0.5}}>
+                            <Box data-testid="diagnostics-bulk-target-preview">
+                                <Typography variant="caption" color="text.secondary" fontWeight={700} display="block" sx={{mb: 0.75}}>
+                                    {t("diagBulkDialogSelectedHeading", {count: selectedIndicators.length})}
+                                </Typography>
+                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                    {selectedIndicators.slice(0, 6).map((ind) => (
+                                        <Chip
+                                            key={ind.indicatorId}
+                                            size="small"
+                                            variant="outlined"
+                                            label={`${ind.targetLabel} · ${ind.dtcCode}`}
+                                            sx={{fontFamily: "monospace", fontSize: "0.75rem"}}
+                                        />
+                                    ))}
+                                    {selectedIndicators.length > 6 && (
+                                        <Chip
+                                            size="small"
+                                            color="primary"
+                                            variant="outlined"
+                                            label={t("diagBulkTargetsMore", {count: selectedIndicators.length - 6})}
+                                            data-testid="diagnostics-bulk-targets-more"
+                                            sx={{fontWeight: 600}}
+                                        />
+                                    )}
+                                </Stack>
+                            </Box>
+
+                            <FormControl size="small" fullWidth>
+                                <InputLabel id={`${bulkActionSelectId}-label`}>
+                                    {t("diagAckActionLabel")}
+                                </InputLabel>
+                                <Select
+                                    labelId={`${bulkActionSelectId}-label`}
+                                    id={bulkActionSelectId}
+                                    label={t("diagAckActionLabel")}
+                                    value={bulkAction}
+                                    onChange={(e) => setBulkAction(e.target.value as DiagnosticAckAction)}
+                                    SelectDisplayProps={{"aria-describedby": bulkActionHelperId}}
+                                    data-testid="diagnostics-bulk-action-select"
+                                >
+                                    {ACK_ACTIONS.map((opt) => (
+                                        <MenuItem
+                                            key={opt.value}
+                                            value={opt.value}
+                                            data-testid={`diagnostics-bulk-option-${opt.value}`}
+                                        >
+                                            {t(opt.labelKey)}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <FormHelperText
+                                    id={bulkActionHelperId}
+                                    data-testid="diagnostics-bulk-action-helper"
+                                    sx={{mx: 0, mt: 0.75}}
+                                >
+                                    {t(selectedBulkHelperKey)}
+                                </FormHelperText>
+                            </FormControl>
+
+                            <TextField
+                                size="small"
+                                fullWidth
+                                multiline
+                                minRows={2}
+                                label={t("diagBulkNoteLabel")}
+                                placeholder={t("diagAckNotePlaceholder")}
+                                value={bulkNote}
+                                onChange={(e) => setBulkNote(e.target.value)}
+                                inputProps={{maxLength: 500, "data-testid": "diagnostics-bulk-note-input"}}
+                            />
+
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        size="small"
+                                        checked={bulkCreateAnnotation}
+                                        onChange={(e) => setBulkCreateAnnotation(e.target.checked)}
+                                        data-testid="diagnostics-bulk-create-annotation-checkbox"
+                                    />
+                                }
+                                label={t("diagBulkCreateServiceAnnotation")}
+                            />
+
+                            {bulkCreateAnnotation && (
+                                <FormControl size="small" fullWidth>
+                                    <InputLabel id={`${bulkServiceCategoryId}-label`}>
+                                        {t("diagServiceCategoryLabel")}
+                                    </InputLabel>
+                                    <Select
+                                        labelId={`${bulkServiceCategoryId}-label`}
+                                        id={bulkServiceCategoryId}
+                                        label={t("diagServiceCategoryLabel")}
+                                        value={bulkServiceCategory}
+                                        onChange={(e) => setBulkServiceCategory(e.target.value as ServiceAnnotationCategory)}
+                                        data-testid="diagnostics-bulk-service-category-select"
+                                    >
+                                        {SERVICE_CATEGORIES.map((cat) => (
+                                            <MenuItem
+                                                key={cat.value}
+                                                value={cat.value}
+                                                data-testid={`diagnostics-bulk-service-cat-${cat.value}`}
+                                            >
+                                                {t(cat.labelKey)}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            )}
+
+                            {bulkError && (
+                                <Alert severity="error" role="alert" data-testid="diagnostics-bulk-error">
+                                    {bulkError}
+                                </Alert>
+                            )}
+                        </Stack>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button type="button" onClick={closeBulkDialog} disabled={bulkSubmitting}>
+                            {t("cancel")}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="contained"
+                            disabled={bulkSubmitting || selectedIndicators.length === 0}
+                            onClick={() => void handleBulkSubmit()}
+                            data-testid="diagnostics-bulk-confirm-btn"
+                        >
+                            {bulkSubmitting
+                                ? t("saving")
+                                : t("diagBulkConfirmBtn", {count: selectedIndicators.length})}
+                        </Button>
+                    </DialogActions>
+                </Dialog>
+            )}
 
             {/* Admin-only Voluntary Fleet Reliability Export Dialog */}
             {isAdmin && (
