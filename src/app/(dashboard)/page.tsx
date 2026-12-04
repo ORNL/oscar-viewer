@@ -19,6 +19,7 @@ import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
     requestDashboardAcknowledgeAll,
+    selectActiveLiveAlarms,
     selectDashboardUnreadAlarmCount,
     selectDashboardUnreadCountCapped,
     selectDashboardUnreadOnly,
@@ -62,6 +63,7 @@ export default function DashboardPage() {
     const dispatch = useAppDispatch();
 
     const laneMap = useSelector((state: RootState) => selectLaneMap(state));
+    const activeLiveAlarms = useSelector((state: RootState) => selectActiveLiveAlarms(state));
     const unreadAlarmCount = useSelector((state: RootState) => selectDashboardUnreadAlarmCount(state));
     const unreadCountCapped = useSelector((state: RootState) => selectDashboardUnreadCountCapped(state));
     const unreadOnly = useSelector((state: RootState) => selectDashboardUnreadOnly(state));
@@ -333,6 +335,7 @@ export default function DashboardPage() {
                         <Grid item xs={12} sx={{ minInlineSize: 0 }}>
                             <CollapsedLaneExceptionStrip
                                 laneCount={laneMap.size}
+                                activeLiveAlarms={activeLiveAlarms}
                                 onExpand={() => toggleWidget("laneStatus")}
                                 onSelectLane={(laneName) => dispatch(setCurrentLane(laneName))}
                             />

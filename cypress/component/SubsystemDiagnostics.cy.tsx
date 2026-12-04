@@ -480,7 +480,7 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
                 .should("have.attr", "href")
                 .and("include", "/lane-view?name=Lane07");
             cy.get('[data-testid="exception-popover-health-link"]')
-                .should("have.attr", "href", "/health");
+                .should("have.attr", "href", "/health?tab=issues");
         });
 
         // Close popover with Escape, then test 1-click expand and persistence
