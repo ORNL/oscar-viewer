@@ -472,7 +472,7 @@ function clampDays(days: number | undefined, fallback: number): number {
     return Math.min(365, Math.max(1, Math.round(days)));
 }
 
-function resolveNodeDiagnosticsBases(node?: INode | null): string[] {
+export function resolveNodeDiagnosticsBases(node?: INode | null): string[] {
     if (!node) {
         return DIAGNOSTICS_BASES;
     }

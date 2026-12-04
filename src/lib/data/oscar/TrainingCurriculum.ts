@@ -297,10 +297,10 @@ export const TRAINING_TRACKS: readonly TrainingTrackDefinition[] = [
             el: "Ενότητα 2 — Επόπτης βάρδιας & αναλυτής (6 ασκήσεις)",
         },
         subtitle: {
-            en: "Seeds 2 Operational View lanes (`north-gate`, `south-gate`) with SNM/Medical/NORM/multi-pass history: view scoping, deep event auditing & Legal Holds, all 7 report types & UpSet SNM analytics, multi-node federation, Support Bundles, and Predictive Subsystem Health & Bulk Maintenance Triage.",
-            es: "Prepara 2 carriles (`north-gate`, `south-gate`) con historial SNM/Médico/NORM/multipasada: vistas, auditoría y retención legal, 7 tipos de informe y UpSet SNM, federación multinodo, paquetes de soporte y Salud predictiva con triaje masivo.",
-            fr: "Prépare 2 voies (`north-gate`, `south-gate`) avec historique SNM/Médical/NORM/multi-passages : vues, audit et gels juridiques, 7 types de rapports et UpSet SNM, fédération, dossiers de support et Santé prédictive avec tri groupé.",
-            el: "Προετοιμάζει 2 λωρίδες (`north-gate`, `south-gate`) με ιστορικό SNM/Ιατρικά/NORM: προβολές, έλεγχος & νομική δέσμευση, 7 τύποι αναφορών & UpSet SNM, ομοσπονδία, πακέτα υποστήριξης και Προγνωστική υγεία με μαζική διαλογή.",
+            en: "Seeds 2 Operational View lanes (`north-gate`, `south-gate`) with SNM/Medical/NORM/multi-pass history: view scoping, deep event auditing & Legal Holds, all 7 report types & UpSet SNM analytics, multi-node federation, Support Bundles, and Predictive Subsystem Health, Bulk Triage & NMT Maintenance Handoff.",
+            es: "Prepara 2 carriles (`north-gate`, `south-gate`) con historial SNM/Médico/NORM/multipasada: vistas, auditoría y retención legal, 7 tipos de informe y UpSet SNM, federación multinodo, paquetes de soporte y Salud predictiva, triaje masivo y Entrega de mantenimiento NMT.",
+            fr: "Prépare 2 voies (`north-gate`, `south-gate`) avec historique SNM/Médical/NORM/multi-passages : vues, audit et gels juridiques, 7 types de rapports et UpSet SNM, fédération, dossiers de support et Santé prédictive, tri groupé et Transfert maintenance NMT.",
+            el: "Προετοιμάζει 2 λωρίδες (`north-gate`, `south-gate`) με ιστορικό SNM/Ιατρικά/NORM: προβολές, έλεγχος & νομική δέσμευση, 7 τύποι αναφορών & UpSet SNM, ομοσπονδία, πακέτα υποστήριξης και Προγνωστική υγεία, μαζική διαλογή & Παράδοση συντήρησης NMT.",
         },
         roleScope: {
             en: "Role guide: Shift Supervisors typically hold `Operator` or `Administrator` privileges across all site views (`All Lanes`) to audit `9998`/`9999` auto-releases, run bulk adjudications, and federate sites.",

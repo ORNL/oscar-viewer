@@ -140,12 +140,36 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
             el: 'OSCAR 4.1.1 (Beignet) — Προγνωστική υγεία, μαζική διαλογή & διαγνωστικά σε 4 γλώσσες',
         },
         subtitles: {
-            en: 'Bulk multi-select maintenance triage, universal 4-language diagnostics, Predictive Subsystem Health Training Academy Lab (2.6), refreshed 37-video / 64-screenshot guides, Collapsed Dashboard Exception Strip, Lane Trend Drawer, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.',
-            es: 'Triaje masivo de avisos de mantenimiento, diagnósticos completos en 4 idiomas, laboratorio de Salud predictiva (2.6), 37 videoguías y 64 capturas actualizadas, franja de excepciones, tendencias por carril, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.',
-            fr: 'Tri groupé des avis de maintenance, diagnostics complets en 4 langues, atelier Santé prédictive (2.6), 37 guides vidéo et 64 captures synchronisés, bandeau d’exceptions, tendances par voie, rapports SUBSYSTEM_HEALTH et export fiabilité de flotte.',
-            el: 'Μαζική διαλογή ζητημάτων συντήρησης, πλήρη διαγνωστικά σε 4 γλώσσες, εργαστήριο Προγνωστικής υγείας (2.6), ενημερωμένοι 37 βιντεοοδηγοί & 64 στιγμιότυπα, λωρίδα εξαιρέσεων, τάσεις λωρίδας, αναφορές SUBSYSTEM_HEALTH και εξαγωγή αξιοπιστίας στόλου.',
+            en: 'Offline NMT Maintenance Handoff (Ed25519 Signed QR/JSON/CSV & Closed-Loop Service Receipt), bulk multi-select maintenance triage, universal 4-language diagnostics, Predictive Subsystem Health Training Academy Lab (2.6), refreshed 37-video / 64-screenshot guides, Collapsed Dashboard Exception Strip, Lane Trend Drawer, SUBSYSTEM_HEALTH reports, and Fleet Reliability Export.',
+            es: 'Entrega de mantenimiento NMT sin conexión (QR/JSON/CSV firmado Ed25519 y recibo de servicio de circuito cerrado), triaje masivo, diagnósticos completos en 4 idiomas, laboratorio de Salud predictiva (2.6), 37 videoguías y 64 capturas actualizadas, franja de excepciones, tendencias por carril, informes SUBSYSTEM_HEALTH y exportación de fiabilidad de flota.',
+            fr: 'Transfert maintenance NMT hors ligne (QR/JSON/CSV signé Ed25519 et reçu d’intervention en boucle fermée), tri groupé, diagnostics complets en 4 langues, atelier Santé prédictive (2.6), 37 guides vidéo et 64 captures synchronisés, bandeau d’exceptions, tendances par voie, rapports SUBSYSTEM_HEALTH et export fiabilité de flotte.',
+            el: 'Παράδοση συντήρησης NMT εκτός δικτύου (υπογεγραμμένα QR/JSON/CSV Ed25519 & απόδειξη συντήρησης κλειστού βρόχου), μαζική διαλογή, πλήρη διαγνωστικά σε 4 γλώσσες, εργαστήριο Προγνωστικής υγείας (2.6), ενημερωμένοι 37 βιντεοοδηγοί & 64 στιγμιότυπα, λωρίδα εξαιρέσεων, τάσεις λωρίδας, αναφορές SUBSYSTEM_HEALTH και εξαγωγή αξιοπιστίας στόλου.',
         },
         items: [
+            {
+                id: 'nmt-maintenance-handoff',
+                audience: 'operator',
+                titles: {
+                    en: 'NMT Maintenance Handoff: Ed25519 Signed QR/JSON/CSV & Closed-Loop Service Receipt (/health)',
+                    es: 'Entrega de mantenimiento NMT: QR/JSON/CSV firmado Ed25519 y recibo de servicio (/health)',
+                    fr: 'Transfert maintenance NMT : QR/JSON/CSV signé Ed25519 et reçu d’intervention (/health)',
+                    el: 'Παράδοση συντήρησης NMT: υπογεγραμμένα QR/JSON/CSV Ed25519 & απόδειξη συντήρησης (/health)',
+                },
+                summaries: {
+                    en: 'Click Maintenance Handoff (NMT) on /health?tab=issues (or Export Selected Handoff from the Bulk Triage bar) to export Ed25519-signed multi-frame QR codes (OSCAR-MH:1:), signed JSON, CSV worklists, and the site public key (.pem). Close the maintenance loop by scanning NMT Service Receipt QR frames (OSCAR-SR:1:) with a webcam, uploading .json/.txt files, or pasting receipt text with a mandatory dry-run preview before updating indicators and logging technician service annotations.',
+                    es: 'Pulse Entrega de mantenimiento (NMT) en /health?tab=issues (o Exportar entrega seleccionada en la barra de Triaje masivo) para exportar códigos QR multiparte firmados con Ed25519 (OSCAR-MH:1:), JSON firmado, CSV y la clave pública del sitio (.pem). Cierre el ciclo escaneando recibos de servicio NMT (OSCAR-SR:1:) con cámara, cargando .json/.txt o pegando texto con vista previa previa obligatoria antes de actualizar indicadores y registrar anotaciones técnicas.',
+                    fr: 'Cliquez sur Transfert maintenance (NMT) dans /health?tab=issues (ou Exporter le transfert sélectionné dans la barre de Tri groupé) pour exporter des QR multi-trames signés Ed25519 (OSCAR-MH:1:), JSON signé, CSV et la clé publique du site (.pem). Bouclez la maintenance en scannant les reçus d’intervention NMT (OSCAR-SR:1:) à la caméra, en important un fichier .json/.txt ou en collant le texte avec aperçu de simulation obligatoire avant d’actualiser les indicateurs et d’enregistrer les annotations techniques.',
+                    el: 'Πατήστε Παράδοση συντήρησης (NMT) στο /health?tab=issues (ή Εξαγωγή επιλεγμένης παράδοσης από τη γραμμή Μαζικής διαλογής) για εξαγωγή υπογεγραμμένων πολυπλαισιακών QR Ed25519 (OSCAR-MH:1:), JSON, CSV και του δημόσιου κλειδιού (.pem). Κλείστε τον βρόχο συντήρησης σαρώνοντας αποδείξεις NMT (OSCAR-SR:1:) με κάμερα, μεταφορτώνοντας .json/.txt ή επικολλώντας κείμενο με υποχρεωτική δοκιμαστική προεπισκόπηση πριν ενημερωθούν οι δείκτες και καταγραφούν οι σημειώσεις συντήρησης.',
+                },
+                helpTab: 0,
+                route: '/health?tab=issues',
+                routeLabels: {
+                    en: 'Open Maintenance Issues',
+                    es: 'Abrir Avisos de mantenimiento',
+                    fr: 'Ouvrir Avis de maintenance',
+                    el: 'Άνοιγμα Ζητημάτων συντήρησης',
+                },
+            },
             {
                 id: 'bulk-maintenance-triage-and-4lang-diagnostics',
                 audience: 'all',
