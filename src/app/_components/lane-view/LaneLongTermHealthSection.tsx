@@ -5,7 +5,7 @@
  * All Rights Reserved
  */
 
-import React, {useEffect, useId, useState} from "react";
+import React, {useEffect, useId, useMemo, useRef, useState} from "react";
 import {
     Alert,
     Box,
@@ -30,6 +30,7 @@ import {
 } from "@mui/material";
 import {
     BuildRounded,
+    CheckCircleOutlineRounded,
     ExpandLessRounded,
     ExpandMoreRounded,
     MonitorHeartRounded,
@@ -41,6 +42,7 @@ import {
 } from "@/lib/data/oscar/AuthSessionApi";
 import {
     createServiceAnnotation,
+    type DiagnosticIndicator,
     fetchLaneHealthTrendsSafe,
     type LaneHealthTrendsResponse,
     type ServiceAnnotationCategory,
@@ -53,6 +55,12 @@ import LanePeerEnvelopeChart from "./LanePeerEnvelopeChart";
 import DiurnalClockHeatmap from "./DiurnalClockHeatmap";
 import EventBurstBarcode from "./EventBurstBarcode";
 
+export function isActiveCheckEngineIndicator(ind: DiagnosticIndicator): boolean {
+    const severe = ind.severity === "MAINTENANCE" || ind.severity === "CRITICAL";
+    const activeState = !ind.state || ind.state === "ACTIVE";
+    return severe && activeState;
+}
+
 export interface LaneLongTermHealthSectionProps {
     laneUid: string | null | undefined;
     laneLabel: string | null | undefined;
@@ -60,6 +68,12 @@ export interface LaneLongTermHealthSectionProps {
     initialTrends?: LaneHealthTrendsResponse | null;
     /** Optional override for RBAC maintenance logging capability (defaults to session role). */
     canLogMaintenance?: boolean;
+    /** Optional override for initial expanded state; defaults to auto-expanding only on active MAINTENANCE/CRITICAL issues. */
+    defaultExpanded?: boolean;
+    /** Optional callback reporting active MAINTENANCE/CRITICAL issues on this lane ("Check Engine Light"). */
+    onActiveIssueSummary?: (issues: DiagnosticIndicator[]) => void;
+    /** Optional monotonic counter incremented by parent to expand and scroll this section into view. */
+    expandRequestToken?: number;
 }
 
 const DAY_RANGES = [7, 30, 90] as const;
@@ -78,14 +92,24 @@ export default function LaneLongTermHealthSection({
     laneLabel,
     initialTrends,
     canLogMaintenance: canLogProp,
+    defaultExpanded,
+    onActiveIssueSummary,
+    expandRequestToken = 0,
 }: LaneLongTermHealthSectionProps) {
     const {t} = useLanguage();
     const dialogTitleId = useId();
     const categorySelectId = useId();
+    const sectionRef = useRef<HTMLDivElement | null>(null);
+    const userToggledRef = useRef<boolean>(false);
 
     const [days, setDays] = useState<number>(initialTrends?.days ?? 30);
-    const [expanded, setExpanded] = useState<boolean>(true);
     const [trends, setTrends] = useState<LaneHealthTrendsResponse | null>(initialTrends ?? null);
+    const [expanded, setExpanded] = useState<boolean>(() => {
+        if (defaultExpanded !== undefined) {
+            return defaultExpanded;
+        }
+        return (initialTrends?.indicators ?? []).some(isActiveCheckEngineIndicator);
+    });
     const [sessionCanEdit, setSessionCanEdit] = useState<boolean>(() => {
         const sess = getCachedSessionInfo();
         return Boolean(sess?.isAdmin || sess?.canAdjudicate);
@@ -101,11 +125,56 @@ export default function LaneLongTermHealthSection({
     const hasControlledInitial = initialTrends !== undefined;
     const canEdit = canLogProp !== undefined ? canLogProp : sessionCanEdit;
 
+    const activeCheckEngineIssues = useMemo(
+        () => (trends?.indicators ?? []).filter(isActiveCheckEngineIndicator),
+        [trends?.indicators],
+    );
+    const hasCheckEngineIssues = activeCheckEngineIssues.length > 0;
+
+    useEffect(() => {
+        userToggledRef.current = false;
+        if (defaultExpanded !== undefined) {
+            setExpanded(defaultExpanded);
+        }
+    }, [defaultExpanded, laneLabel, laneUid]);
+
     useEffect(() => {
         if (initialTrends !== undefined) {
             setTrends(initialTrends);
         }
     }, [initialTrends]);
+
+    useEffect(() => {
+        if (defaultExpanded === undefined && !userToggledRef.current) {
+            setExpanded(hasCheckEngineIssues);
+        }
+    }, [defaultExpanded, hasCheckEngineIssues]);
+
+    useEffect(() => {
+        onActiveIssueSummary?.(activeCheckEngineIssues);
+    }, [activeCheckEngineIssues, onActiveIssueSummary]);
+
+    useEffect(() => {
+        if (expandRequestToken <= 0) {
+            return;
+        }
+        userToggledRef.current = true;
+        setExpanded(true);
+        const node = sectionRef.current;
+        if (node && typeof node.scrollIntoView === "function") {
+            try {
+                const reducedMotion = typeof window !== "undefined"
+                    && typeof window.matchMedia === "function"
+                    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                node.scrollIntoView({
+                    behavior: reducedMotion ? "auto" : "smooth",
+                    block: "start",
+                });
+            } catch {
+                // Ignore in constrained test environments
+            }
+        }
+    }, [expandRequestToken]);
 
     useEffect(() => {
         return subscribeSessionInfo((sess) => {
@@ -189,14 +258,21 @@ export default function LaneLongTermHealthSection({
 
     const windowStartUtc = trends.laneSeries?.[0]?.bucketHourUtc ?? null;
     const windowEndUtc = trends.laneSeries?.[trends.laneSeries.length - 1]?.bucketHourUtc ?? null;
+    const isNominalCollapsed = !expanded && !hasCheckEngineIssues;
+
+    const handleToggleExpanded = () => {
+        userToggledRef.current = true;
+        setExpanded((prev) => !prev);
+    };
 
     return (
         <Paper
+            ref={sectionRef}
             variant="outlined"
             data-testid="lane-long-term-health-section"
-            sx={{p: 1.75}}
+            sx={{p: isNominalCollapsed ? 1.25 : 1.75}}
         >
-            <Stack spacing={1.5}>
+            <Stack spacing={expanded ? 1.5 : 0}>
                 <Stack
                     direction={{xs: "column", md: "row"}}
                     spacing={1.25}
@@ -206,63 +282,86 @@ export default function LaneLongTermHealthSection({
                     flexWrap="wrap"
                 >
                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <MonitorHeartRounded color="primary" fontSize="small" aria-hidden="true"/>
-                        <Typography variant="subtitle1" component="h2" fontWeight={700}>
-                            {t("diagLaneLongTermHealthTitle")}
-                        </Typography>
-                        {trends.equipmentFamily && (
-                            <Chip size="small" variant="outlined" label={formatEquipmentFamily(trends.equipmentFamily, t)}/>
+                        {isNominalCollapsed ? (
+                            <>
+                                <CheckCircleOutlineRounded color="success" fontSize="small" aria-hidden="true"/>
+                                <Typography
+                                    variant="body2"
+                                    component="h2"
+                                    fontWeight={600}
+                                    data-testid="lane-long-term-health-nominal-summary"
+                                >
+                                    {t("diagLaneHealthNominalSummary", {days})}
+                                </Typography>
+                                {trends.equipmentFamily && (
+                                    <Chip size="small" variant="outlined" label={formatEquipmentFamily(trends.equipmentFamily, t)}/>
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                <MonitorHeartRounded color="primary" fontSize="small" aria-hidden="true"/>
+                                <Typography variant="subtitle1" component="h2" fontWeight={700}>
+                                    {t("diagLaneLongTermHealthTitle")}
+                                </Typography>
+                                {trends.equipmentFamily && (
+                                    <Chip size="small" variant="outlined" label={formatEquipmentFamily(trends.equipmentFamily, t)}/>
+                                )}
+                                {(trends.indicators ?? []).map((ind) => (
+                                    <Tooltip key={ind.indicatorId} title={ind.dtcCode} arrow>
+                                        <Chip
+                                            size="small"
+                                            color={ind.severity === "CRITICAL" ? "error" : ind.severity === "MAINTENANCE" ? "warning" : "info"}
+                                            label={formatDtcTitle(ind.dtcCode, t)}
+                                            data-dtc-code={ind.dtcCode}
+                                            sx={{fontWeight: 700}}
+                                        />
+                                    </Tooltip>
+                                ))}
+                            </>
                         )}
-                        {(trends.indicators ?? []).map((ind) => (
-                            <Tooltip key={ind.indicatorId} title={ind.dtcCode} arrow>
-                                <Chip
-                                    size="small"
-                                    color={ind.severity === "CRITICAL" ? "error" : ind.severity === "MAINTENANCE" ? "warning" : "info"}
-                                    label={formatDtcTitle(ind.dtcCode, t)}
-                                    data-dtc-code={ind.dtcCode}
-                                    sx={{fontWeight: 700}}
-                                />
-                            </Tooltip>
-                        ))}
                     </Stack>
 
                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                        <ToggleButtonGroup
-                            size="small"
-                            exclusive
-                            value={days}
-                            aria-label={t("diagLaneRangeSelectorAria")}
-                            data-testid="lane-trends-range-selector"
-                            onChange={(_e, val) => {
-                                if (typeof val === "number") {
-                                    setDays(val);
-                                }
-                            }}
-                        >
-                            {DAY_RANGES.map((rangeDays) => (
-                                <ToggleButton
-                                    key={rangeDays}
-                                    value={rangeDays}
-                                    data-testid={`lane-trends-range-${rangeDays}d`}
-                                    sx={{py: 0.25, px: 1, textTransform: "none"}}
+                        {expanded && (
+                            <>
+                                <ToggleButtonGroup
+                                    size="small"
+                                    exclusive
+                                    value={days}
+                                    aria-label={t("diagLaneRangeSelectorAria")}
+                                    data-testid="lane-trends-range-selector"
+                                    onChange={(_e, val) => {
+                                        if (typeof val === "number") {
+                                            setDays(val);
+                                        }
+                                    }}
                                 >
-                                    {`${rangeDays}d`}
-                                </ToggleButton>
-                            ))}
-                        </ToggleButtonGroup>
+                                    {DAY_RANGES.map((rangeDays) => (
+                                        <ToggleButton
+                                            key={rangeDays}
+                                            value={rangeDays}
+                                            data-testid={`lane-trends-range-${rangeDays}d`}
+                                            sx={{py: 0.25, px: 1, textTransform: "none"}}
+                                        >
+                                            {`${rangeDays}d`}
+                                        </ToggleButton>
+                                    ))}
+                                </ToggleButtonGroup>
 
-                        {canEdit && (
-                            <Button
-                                type="button"
-                                size="small"
-                                variant="outlined"
-                                startIcon={<BuildRounded fontSize="small" aria-hidden="true"/>}
-                                onClick={handleOpenDialog}
-                                data-testid="log-service-annotation-btn"
-                                sx={{textTransform: "none"}}
-                            >
-                                {t("diagLogMaintenanceActionBtn")}
-                            </Button>
+                                {canEdit && (
+                                    <Button
+                                        type="button"
+                                        size="small"
+                                        variant="outlined"
+                                        startIcon={<BuildRounded fontSize="small" aria-hidden="true"/>}
+                                        onClick={handleOpenDialog}
+                                        data-testid="log-service-annotation-btn"
+                                        sx={{textTransform: "none"}}
+                                    >
+                                        {t("diagLogMaintenanceActionBtn")}
+                                    </Button>
+                                )}
+                            </>
                         )}
 
                         <Button
@@ -273,15 +372,16 @@ export default function LaneLongTermHealthSection({
                                 ? <ExpandLessRounded fontSize="small" aria-hidden="true"/>
                                 : <ExpandMoreRounded fontSize="small" aria-hidden="true"/>}
                             aria-expanded={expanded}
-                            onClick={() => setExpanded((prev) => !prev)}
+                            onClick={handleToggleExpanded}
+                            data-testid="lane-long-term-health-toggle"
                             sx={{textTransform: "none"}}
                         >
-                            {expanded ? t("diagCollapseSection") : t("diagExpandSection")}
+                            {expanded ? t("diagLaneHideTrends") : t("diagLaneShowTrends")}
                         </Button>
                     </Stack>
                 </Stack>
 
-                <Collapse in={expanded}>
+                <Collapse in={expanded} unmountOnExit>
                     <Stack spacing={1.5}>
                         <LanePeerEnvelopeChart
                             laneLabel={displayLabel}

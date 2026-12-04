@@ -5,7 +5,7 @@
 
 import { Locale } from '@/app/contexts/LanguageContext';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.1';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.2';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -130,6 +130,72 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.1.2',
+        codename: 'Beignet',
+        titles: {
+            en: 'OSCAR 4.1.2 (Beignet) — Browser-Uploadable Predictive Maintenance Extensions',
+            es: 'OSCAR 4.1.2 (Beignet) — Extensiones de mantenimiento predictivo desde el navegador',
+            fr: 'OSCAR 4.1.2 (Beignet) — Extensions de maintenance prédictive téléversables',
+            el: 'OSCAR 4.1.2 (Beignet) — Επεκτάσεις προβλεπτικής συντήρησης από τον περιηγητή',
+        },
+        subtitles: {
+            en: 'Runtime Extension Domain #8 on /extensions?tab=diagnostics for browser-uploadable predictive maintenance rule packs & SPI advisors, paired with ISA-101 High-Performance HMI upgrades across /lane-view (Events-first Check Engine Light layout, local-time 24-hour Daily Baseline Profile + ±10% Normal Band) and the Global Active Alarm Banner (Watch Live + Alarm Queue).',
+            es: 'Dominio de extensión #8 en /extensions?tab=diagnostics para cargar paquetes de reglas y asesores SPI de mantenimiento predictivo desde el navegador, junto con mejoras HMI ISA-101 en /lane-view (eventos primero con aviso tipo testigo de motor, perfil diario local de 24 h con banda normal ±10 %) y en la barra global de alarma activa (Ver en vivo + Cola de alarmas).',
+            fr: 'Domaine d’extension #8 sur /extensions?tab=diagnostics pour téléverser packs de règles et greffons SPI de maintenance prédictive, accompagné d’améliorations IHM ISA-101 sur /lane-view (événements en priorité, bandeau voyant moteur, profil quotidien local 24 h avec bande normale ±10 %) et dans le bandeau d’alarme active (Voir en direct + File d’alarmes).',
+            el: 'Τομέας επεκτάσεων #8 στο /extensions?tab=diagnostics για μεταφόρτωση πακέτων κανόνων & συμβούλων SPI προβλεπτικής συντήρησης, μαζί με βελτιώσεις HMI ISA-101 στην /lane-view (προτεραιότητα συμβάντων, συμπαγής ένδειξη συντήρησης, τοπικό 24ωρο ημερήσιο προφίλ με κανονική ζώνη ±10%) και στη γραμμή ενεργού συναγερμού (Ζωντανά + Ουρά συναγερμών).',
+        },
+        items: [
+            {
+                id: 'diagnostics-runtime-extension',
+                audience: 'admin',
+                titles: {
+                    en: 'Runtime Extension Domain #8: Predictive Maintenance Rule Packs & SPI Advisors (/extensions?tab=diagnostics)',
+                    es: 'Dominio de extensión #8: Paquetes de reglas y asesores de mantenimiento predictivo (/extensions?tab=diagnostics)',
+                    fr: 'Domaine d’extension #8 : Packs de règles et conseillers de maintenance prédictive (/extensions?tab=diagnostics)',
+                    el: 'Τομέας επεκτάσεων #8: Πακέτα κανόνων & σύμβουλοι προβλεπτικής συντήρησης (/extensions?tab=diagnostics)',
+                },
+                summaries: {
+                    en: 'Open Predictive Maintenance on /extensions?tab=diagnostics (or click Manage Rule Packs & Plugins in Extensions inside Assessment Rules & Advisors on /health) to view active rule/advisor counts, threshold overrides, and disabled rules; download the starter rule pack template or export the active configuration; upload no-code diagnostics-rules.json packs or compiled Java SubsystemAssessmentRule / EquipmentDiagnosticAdvisor .jar / .zip plugins persisted under /var/lib/oscar/extensions/diagnostics/; and restore OSCAR’s 19 built-in rules and 6 advisors anytime with zero downtime.',
+                    es: 'Abra Mantenimiento predictivo en /extensions?tab=diagnostics (o pulse Gestionar paquetes de reglas y complementos en Extensiones dentro de Reglas de evaluación y asesores en /health) para consultar el total de reglas/asesores activos, ajustes de umbral y reglas desactivadas; descargar el paquete inicial o exportar la configuración activa; cargar paquetes diagnostics-rules.json sin código o complementos Java SPI .jar / .zip persistentes en /var/lib/oscar/extensions/diagnostics/; y restaurar las 19 reglas y 6 asesores integrados en cualquier momento sin interrupciones.',
+                    fr: 'Ouvrez Maintenance prédictive dans /extensions?tab=diagnostics (ou cliquez sur Gérer les packs de règles et greffons dans Extensions depuis Règles d’évaluation et conseillers sur /health) pour suivre le nombre de règles/conseillers actifs, les seuils personnalisés et les règles désactivées ; télécharger le pack de démarrage ou exporter la configuration active ; téléverser des packs sans code diagnostics-rules.json ou des greffons Java SPI .jar / .zip persistants sous /var/lib/oscar/extensions/diagnostics/ ; et rétablir les 19 règles et 6 conseillers intégrés sans interruption.',
+                    el: 'Ανοίξτε την καρτέλα Προβλεπτική Συντήρηση στο /extensions?tab=diagnostics (ή πατήστε Διαχείριση πακέτων κανόνων & προσθέτων στις Επεκτάσεις μέσα στους Κανόνες αξιολόγησης & συμβούλους στο /health) για προβολή ενεργών κανόνων/συμβούλων, παρακάμψεων ορίων και απενεργοποιημένων κανόνων, λήψη αρχικού προτύπου ή εξαγωγή ενεργής διαμόρφωσης, μεταφόρτωση πακέτων diagnostics-rules.json ή προσθέτων Java SPI .jar / .zip στο /var/lib/oscar/extensions/diagnostics/, και άμεση επαναφορά στους 19 ενσωματωμένους κανόνες και 6 συμβούλους χωρίς διακοπή.',
+                },
+                helpTab: 0,
+                route: '/extensions?tab=diagnostics',
+                routeLabels: {
+                    en: 'Open Predictive Maintenance Extensions',
+                    es: 'Abrir Extensiones de mantenimiento predictivo',
+                    fr: 'Ouvrir Extensions Maintenance prédictive',
+                    el: 'Άνοιγμα Επεκτάσεων Προβλεπτικής Συντήρησης',
+                },
+            },
+            {
+                id: 'isa101-lane-hmi-and-alarm-routing',
+                audience: 'operator',
+                titles: {
+                    en: 'ISA-101 HMI Upgrades: Events-First Lane View, Local-Time 24h Daily Profile & Alarm Queue Routing',
+                    es: 'Mejoras HMI ISA-101: Vista de carril centrada en eventos, perfil diario local de 24 h y acceso a Cola de alarmas',
+                    fr: 'Améliorations IHM ISA-101 : Vue de voie centrée sur les événements, profil 24 h en heure locale et File d’alarmes',
+                    el: 'Βελτιώσεις HMI ISA-101: Προβολή λωρίδας με προτεραιότητα συμβάντων, τοπικό 24ωρο προφίλ & Ουρά συναγερμών',
+                },
+                summaries: {
+                    en: 'On /lane-view, Events/Faults now appear immediately below live video with zero maintenance clutter when a lane is healthy (Long-Term Subsystem Health collapses to a 1-line Nominal summary below Events and auto-expands with a compact Check Engine banner above Events only on active Maintenance/Critical issues). The 24-Hour Daily Baseline Profile defaults to local site time with a Local/UTC toggle, plain-language conclusion pill, ±10% Normal Band, day-to-day spread ribbon, and collapsible Advanced Day-by-Day Matrix; the Global Active Alarm Banner now offers both Watch Live: <lane> and a companion Alarm Queue (/) button.',
+                    es: 'En /lane-view, los eventos y fallos aparecen justo debajo del vídeo en vivo sin ruido visual cuando el carril está normal (Salud de subsistemas se contrae en una sola línea debajo de Eventos y solo muestra un aviso compacto y tendencias desplegadas ante incidencias activas de Mantenimiento/Críticas). El Perfil diario de línea base (24 h) usa por defecto la hora local con selector Local/UTC, conclusión clara, banda normal ±10 %, dispersión diaria y Matriz día a día plegable; la barra global de alarma activa ofrece ahora Ver en vivo: <carril> junto al botón Cola de alarmas (/).',
+                    fr: 'Sur /lane-view, les événements et défauts s’affichent directement sous la vidéo en direct sans encombrement lorsque la voie est nominale (la section Santé long terme se replie en une ligne sous Événements et n’affiche un bandeau compact et les tendances dépliées qu’en cas d’avis Maintenance/Critique actif). Le Profil quotidien 24 h passe en heure locale par défaut avec bascule Locale/UTC, pastille de synthèse, bande normale ±10 %, enveloppe journalière et Matrice jour par jour repliable ; le bandeau d’alarme active propose désormais Voir en direct : <voie> et un bouton File d’alarmes (/).',
+                    el: 'Στην /lane-view, τα συμβάντα και οι βλάβες εμφανίζονται αμέσως κάτω από το ζωντανό βίντεο χωρίς περιττό θόρυβο όταν η λωρίδα λειτουργεί φυσιολογικά (η Μακροχρόνια υγεία συμπτύσσεται σε μία γραμμή κάτω από τα Συμβάντα και αναπτύσσεται με συμπαγή ειδοποίηση μόνο σε ενεργά ζητήματα Συντήρησης/Κρίσιμα). Το 24ωρο ημερήσιο προφίλ ξεκινά σε τοπική ώρα με διακόπτη Τοπική/UTC, ετικέτα συμπεράσματος, κανονική ζώνη ±10%, εύρος ημερών και αναδιπλούμενο πίνακα ανά ημέρα· η καθολική γραμμή συναγερμού προσφέρει πλέον Ζωντανά: <λωρίδα> και κουμπί Ουρά συναγερμών (/).',
+                },
+                helpTab: 0,
+                route: '/lane-view',
+                routeLabels: {
+                    en: 'Open Lane View',
+                    es: 'Abrir Vista de carril',
+                    fr: 'Ouvrir Vue de voie',
+                    el: 'Άνοιγμα Προβολής λωρίδας',
+                },
+            },
+        ],
+    },
     {
         version: '4.1.1',
         codename: 'Beignet',

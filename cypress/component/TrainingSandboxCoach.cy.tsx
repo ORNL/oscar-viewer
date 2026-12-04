@@ -334,7 +334,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.1 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.1.2 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -714,8 +714,15 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.1");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.2");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.1.2"]')
+            .should("be.visible")
+            .and("contain.text", "Beignet")
+            .and("contain.text", "Predictive Maintenance Extensions");
+        cy.get('[data-testid="whats-new-item-diagnostics-runtime-extension"]')
+            .should("contain.text", "Runtime Extension Domain #8")
+            .and("contain.text", "/extensions?tab=diagnostics");
         cy.get('[data-testid="whats-new-release-4.1.1"]')
             .should("be.visible")
             .and("contain.text", "Beignet")
@@ -747,7 +754,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
     });
 
-    it("surfaces v4.1.1 SUBSYSTEM_HEALTH report card, Bulk Triage & 4-language diagnostics Help copy, and 4-locale glossary in HelpDialog", () => {
+    it("surfaces v4.1.2 SUBSYSTEM_HEALTH report card, Bulk Triage & 4-language diagnostics Help copy, and 4-locale glossary in HelpDialog", () => {
         const HelpLocaleHarness = () => {
             const { setLanguage } = useLanguage();
             return (
@@ -773,9 +780,10 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.1 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.1.2 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
+        cy.contains("/extensions?tab=diagnostics").should("be.visible");
 
         cy.get('[role="tab"]').eq(1).click();
         cy.contains("SUBSYSTEM_HEALTH").should("be.visible");
@@ -788,19 +796,19 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Fleet Reliability Export (/health, Administrators)").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.1").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.2").should("be.visible");
         cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
         cy.get('[role="tab"]').eq(0).click();
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.1").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.2").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[role="tab"]').eq(2).click();
         cy.contains("Indicateurs de maintenance (19 intégrés) et réarmement intelligent").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.1").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.2").should("be.visible");
         cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
         cy.get('[role="tab"]').eq(0).click();
         cy.contains("Μαζικής διαλογής").should("be.visible");

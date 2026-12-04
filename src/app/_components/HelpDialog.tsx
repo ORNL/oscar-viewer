@@ -147,7 +147,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 4.1.1 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.1.2 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -199,7 +199,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Runtime Extensions (`/extensions`)',
-                summary: 'Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, EML plugins, and optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares while keeping OSCAR’s built-in defaults intact.',
+                summary: 'Upgrade-safe administrator hub for hot-swapping regional OCR model and Unicode plate-rule packs, air-gapped `.pmtiles` v3 basemaps, spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, EML plugins, optional read-only SMBv2/SMBv3 Cargo NII (WCO UFF 2.0 / 3.0) shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) while keeping OSCAR’s built-in defaults intact.',
             },
         ],
         reportsIntro: 'Every request generates a fresh report and overwrites earlier files with the same parameters. CSV, JSON, and Excel stream complete multi-year results without truncation; PDF detail tables cap at 10,000 rows with a warning notice, and multi-year Event PDFs roll up automatically to monthly summaries:',
@@ -318,7 +318,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Pluggable Runtime Extensions & Regional Packs (`/extensions`)',
-                meaning: 'Upgrade-safe administrator hub for hot-swapping regional OCR model/plate-rule packs, offline regional `.pmtiles` vector/raster basemaps, secondary-inspection spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, and EML plugins without overwriting built-in defaults.',
+                meaning: 'Upgrade-safe administrator hub for hot-swapping regional OCR model/plate-rule packs, offline regional `.pmtiles` vector/raster basemaps, secondary-inspection spectroscopy isotope libraries, trusted enterprise X.509 CA certificates, disposition policy packs, EML plugins, optional Cargo NII (WCO UFF) shares, and Predictive Maintenance rule packs (`diagnostics-rules.json`) or Java SPI `.jar`/`.zip` diagnostic advisors (`/extensions?tab=diagnostics`) without overwriting built-in defaults.',
             },
             {
                 term: 'Continual & Occasional USB NVMe Backups (`/usb-backups`)',
@@ -366,7 +366,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Assessment Rules & Advisors (/health)',
-                meaning: 'Collapsible read-only inspection table on `/health` listing every active built-in and `ServiceLoader` plugin Layer 1 `SubsystemAssessmentRule` (rule version, source, priority, target code, and effective thresholds) alongside registered Layer 2 `EquipmentDiagnosticAdvisor` packs that tailor possible causes and recommended field checks by hardware family.',
+                meaning: 'Collapsible read-only inspection table on `/health` listing every active built-in and `ServiceLoader` plugin Layer 1 `SubsystemAssessmentRule` (rule version, source, priority, target code, and effective thresholds) alongside registered Layer 2 `EquipmentDiagnosticAdvisor` packs that tailor possible causes and recommended field checks by hardware family. Administrators can jump straight to `/extensions?tab=diagnostics` (`Manage Rule Packs & Plugins in Extensions`) to hot-swap no-code `diagnostics-rules.json` threshold/toggle packs or compiled Java SPI `.jar`/`.zip` plugins upgrade-safe under `/var/lib/oscar/extensions/diagnostics/`.',
             },
             {
                 term: 'Historical Rollup Backfill (/health)',
@@ -396,7 +396,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.1.1',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.1.2',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -448,7 +448,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Extensiones de ejecución (`/extensions`)',
-                summary: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas regionales sin conexión `.pmtiles` v3, bibliotecas de espectroscopia secundaria, certificados CA X.509, paquetes de códigos de adjudicación, complementos EML y recursos SMBv2/SMBv3 opcionales de solo lectura para Carga NII (WCO UFF 2.0 / 3.0) conservando los valores predeterminados integrados.',
+                summary: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas regionales sin conexión `.pmtiles` v3, bibliotecas de espectroscopia secundaria, certificados CA X.509, paquetes de códigos de adjudicación, complementos EML, recursos SMBv2/SMBv3 opcionales de solo lectura para Carga NII (WCO UFF 2.0 / 3.0) y paquetes de reglas (`diagnostics-rules.json`) o asesores Java SPI `.jar`/`.zip` de Mantenimiento predictivo (`/extensions?tab=diagnostics`) conservando los valores predeterminados integrados.',
             },
         ],
         reportsIntro: 'Cada solicitud genera un archivo nuevo y sobrescribe cualquier archivo previo con los mismos parámetros. CSV, JSON y Excel transmiten resultados multianuales completos sin truncar; las tablas detalladas en PDF se limitan a 10.000 filas con aviso y los informes de eventos multianuales en PDF se agrupan automáticamente por mes:',
@@ -567,7 +567,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Extensiones de ejecución y paquetes regionales (`/extensions`)',
-                meaning: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas base regionales `.pmtiles` sin conexión, bibliotecas de isótopos de espectroscopia secundaria, certificados CA X.509 empresariales, paquetes de códigos de adjudicación y complementos EML sin sobrescribir los valores predeterminados.',
+                meaning: 'Centro administrativo persistente ante actualizaciones para cambiar en caliente modelos y reglas regionales OCR, mapas base regionales `.pmtiles` sin conexión, bibliotecas de isótopos de espectroscopia secundaria, certificados CA X.509 empresariales, paquetes de códigos de adjudicación, complementos EML, recursos opcionales Carga NII (WCO UFF) y paquetes de reglas (`diagnostics-rules.json`) o asesores Java SPI `.jar`/`.zip` de Mantenimiento predictivo (`/extensions?tab=diagnostics`) sin sobrescribir los valores predeterminados.',
             },
             {
                 term: 'Copias de seguridad USB NVMe continuas y ocasionales (`/usb-backups`)',
@@ -615,7 +615,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Reglas de evaluación y asesores (/health)',
-                meaning: 'Tabla plegable de solo lectura en `/health` que muestra cada regla activa integrada o de complemento `ServiceLoader` de Capa 1 (`SubsystemAssessmentRule`: versión, origen, prioridad, código objetivo y umbrales efectivos) junto con los paquetes de asesores de Capa 2 (`EquipmentDiagnosticAdvisor`) que adaptan causas posibles y comprobaciones por familia de equipo.',
+                meaning: 'Tabla plegable de solo lectura en `/health` que muestra cada regla activa integrada o de complemento `ServiceLoader` de Capa 1 (`SubsystemAssessmentRule`: versión, origen, prioridad, código objetivo y umbrales efectivos) junto con los paquetes de asesores de Capa 2 (`EquipmentDiagnosticAdvisor`) que adaptan causas posibles y comprobaciones por familia de equipo. Los administradores pueden abrir directamente `/extensions?tab=diagnostics` (`Gestionar paquetes de reglas y complementos en Extensiones`) para cargar paquetes sin código `diagnostics-rules.json` o complementos Java SPI `.jar`/`.zip` persistentes en `/var/lib/oscar/extensions/diagnostics/`.',
             },
             {
                 term: 'Indexación histórica de resúmenes (/health)',
@@ -645,7 +645,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.1.1',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.1.2',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -697,7 +697,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Extensions d’exécution (`/extensions`)',
-                summary: 'Espace administrateur persistant lors des mises à niveau pour remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` v3 hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509, les packs de codes d’adjudication, les modules EML et les partages SMBv2/SMBv3 optionnels en lecture seule pour le Fret NII (OMD UFF 2.0 / 3.0) tout en conservant les valeurs par défaut intégrées.',
+                summary: 'Espace administrateur persistant lors des mises à niveau pour remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` v3 hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509, les packs de codes d’adjudication, les modules EML, les partages SMBv2/SMBv3 optionnels en lecture seule pour le Fret NII (OMD UFF 2.0 / 3.0) ainsi que les packs de règles (`diagnostics-rules.json`) et greffons Java SPI `.jar`/`.zip` de Maintenance prédictive (`/extensions?tab=diagnostics`) tout en conservant les valeurs par défaut intégrées.',
             },
         ],
         reportsIntro: 'Chaque demande génère un nouveau fichier et remplace tout rapport antérieur portant les mêmes paramètres. CSV, JSON et Excel diffusent des résultats pluriannuels complets sans troncature ; les tableaux détaillés PDF sont plafonnés à 10 000 lignes avec un avertissement, et les rapports d’événements PDF pluriannuels sont regroupés automatiquement par mois :',
@@ -816,7 +816,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Extensions d’exécution et packs régionaux (`/extensions`)',
-                meaning: 'Espace administrateur persistant lors des mises à niveau permettant de remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509 d’entreprise, les packs de codes d’adjudication et les modules EML sans écraser les valeurs par défaut.',
+                meaning: 'Espace administrateur persistant lors des mises à niveau permettant de remplacer à chaud les modèles et règles OCR régionaux, les fonds de carte `.pmtiles` hors ligne, les bibliothèques spectroscopiques, les certificats CA X.509 d’entreprise, les packs de codes d’adjudication, les modules EML, les partages Fret NII (OMD UFF) et les packs de règles (`diagnostics-rules.json`) ou greffons Java SPI `.jar`/`.zip` de Maintenance prédictive (`/extensions?tab=diagnostics`) sans écraser les valeurs par défaut.',
             },
             {
                 term: 'Sauvegardes USB NVMe continues et occasionnelles (`/usb-backups`)',
@@ -864,7 +864,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Règles d’évaluation et conseillers (/health)',
-                meaning: 'Tableau pliable en lecture seule sur `/health` recensant chaque règle active intégrée ou greffon `ServiceLoader` de couche 1 (`SubsystemAssessmentRule` : version, source, priorité, code cible et seuils effectifs) ainsi que les packs conseillers de couche 2 (`EquipmentDiagnosticAdvisor`) adaptant causes possibles et contrôles terrain par famille d’équipement.',
+                meaning: 'Tableau pliable en lecture seule sur `/health` recensant chaque règle active intégrée ou greffon `ServiceLoader` de couche 1 (`SubsystemAssessmentRule` : version, source, priorité, code cible et seuils effectifs) ainsi que les packs conseillers de couche 2 (`EquipmentDiagnosticAdvisor`) adaptant causes possibles et contrôles terrain par famille d’équipement. Les administrateurs peuvent accéder directement à `/extensions?tab=diagnostics` (`Gérer les packs de règles et greffons dans Extensions`) pour téléverser des packs sans code `diagnostics-rules.json` ou des greffons Java SPI `.jar`/`.zip` persistants sous `/var/lib/oscar/extensions/diagnostics/`.',
             },
             {
                 term: 'Indexation historique des agrégations (/health)',
@@ -894,7 +894,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.1',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.2',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -946,7 +946,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 title: 'Επεκτάσεις εκτέλεσης (`/extensions`)',
-                summary: 'Μόνιμο κέντρο διαχειριστή (προστατευμένο σε αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` v3 εκτός δικτύου, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης, προσθέτων EML και προαιρετικών κοινόχρηστων πόρων SMBv2/SMBv3 μόνο ανάγνωσης για Φορτίο NII (WCO UFF 2.0 / 3.0) διατηρώντας τις ενσωματωμένες προεπιλογές.',
+                summary: 'Μόνιμο κέντρο διαχειριστή (προστατευμένο σε αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` v3 εκτός δικτύου, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης, προσθέτων EML, προαιρετικών κοινόχρηστων πόρων SMBv2/SMBv3 μόνο ανάγνωσης για Φορτίο NII (WCO UFF 2.0 / 3.0) καθώς και πακέτων κανόνων (`diagnostics-rules.json`) ή προσθέτων Java SPI `.jar`/`.zip` Προβλεπτικής Συντήρησης (`/extensions?tab=diagnostics`) διατηρώντας τις ενσωματωμένες προεπιλογές.',
             },
         ],
         reportsIntro: 'Κάθε αίτημα δημιουργεί νέο αρχείο και αντικαθιστά τυχόν προηγούμενο αρχείο με τις ίδιες παραμέτρους. Οι μορφές CSV, JSON και Excel εξάγουν πλήρη πολυετή αποτελέσματα χωρίς περικοπή· οι αναλυτικοί πίνακες PDF περιορίζονται στις 10.000 γραμμές με προειδοποίηση, ενώ οι πολυετείς αναφορές συμβάντων PDF συνοψίζονται αυτόματα ανά μήνα:',
@@ -1065,7 +1065,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Επεκτάσεις εκτέλεσης & τοπικά πακέτα (`/extensions`)',
-                meaning: 'Μόνιμο κέντρο διαχείρισης (προστατευμένο στις αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` εκτός σύνδεσης, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης και προσθέτων EML χωρίς αντικατάσταση των προεπιλογών.',
+                meaning: 'Μόνιμο κέντρο διαχείρισης (προστατευμένο στις αναβαθμίσεις) για άμεση αντικατάσταση μοντέλων/κανόνων OCR, τοπικών χαρτών `.pmtiles` εκτός σύνδεσης, βιβλιοθηκών φασματοσκοπίας ισοτόπων, πιστοποιητικών CA X.509, πακέτων κωδίκων αξιολόγησης, προσθέτων EML, κοινόχρηστων πόρων Φορτίου NII (WCO UFF) και πακέτων κανόνων (`diagnostics-rules.json`) ή προσθέτων Java SPI `.jar`/`.zip` Προβλεπτικής Συντήρησης (`/extensions?tab=diagnostics`) χωρίς αντικατάσταση των προεπιλογών.',
             },
             {
                 term: 'Συνεχή & περιστασιακά αντίγραφα ασφαλείας USB NVMe (`/usb-backups`)',
@@ -1113,7 +1113,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
             },
             {
                 term: 'Κανόνες αξιολόγησης και σύμβουλοι (/health)',
-                meaning: 'Αναδιπλούμενος πίνακας μόνο ανάγνωσης στην `/health` με όλους τους ενεργούς ενσωματωμένους κανόνες και πρόσθετα `ServiceLoader` Επιπέδου 1 (`SubsystemAssessmentRule`: έκδοση, προέλευση, προτεραιότητα, στόχος DTC και ενεργά όρια) μαζί με πακέτα συμβούλων Επιπέδου 2 (`EquipmentDiagnosticAdvisor`) που προσαρμόζουν πιθανές αιτίες και ελέγχους πεδίου ανά οικογένεια εξοπλισμού.',
+                meaning: 'Αναδιπλούμενος πίνακας μόνο ανάγνωσης στην `/health` με όλους τους ενεργούς ενσωματωμένους κανόνες και πρόσθετα `ServiceLoader` Επιπέδου 1 (`SubsystemAssessmentRule`: έκδοση, προέλευση, προτεραιότητα, στόχος DTC και ενεργά όρια) μαζί με πακέτα συμβούλων Επιπέδου 2 (`EquipmentDiagnosticAdvisor`) που προσαρμόζουν πιθανές αιτίες και ελέγχους πεδίου ανά οικογένεια εξοπλισμού. Οι διαχειριστές μπορούν να μεταβούν απευθείας στο `/extensions?tab=diagnostics` (`Διαχείριση πακέτων κανόνων & προσθέτων στις Επεκτάσεις`) για μεταφόρτωση πακέτων `diagnostics-rules.json` χωρίς κώδικα ή προσθέτων Java SPI `.jar`/`.zip` με προστασία αναβαθμίσεων στο `/var/lib/oscar/extensions/diagnostics/`.',
             },
             {
                 term: 'Ιστορική ευρετηρίαση συνόψεων (/health)',
