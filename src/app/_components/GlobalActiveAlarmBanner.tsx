@@ -8,7 +8,7 @@
 import React, {useContext} from "react";
 import {useSelector} from "react-redux";
 import {Alert, Button, Stack, Typography} from "@mui/material";
-import {CloseRounded, OpenInNewRounded} from "@mui/icons-material";
+import {CloseRounded, ListAltRounded, OpenInNewRounded} from "@mui/icons-material";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
@@ -70,6 +70,7 @@ export default function GlobalActiveAlarmBanner({
 
     const primary = alarms[0];
     const primaryHref = buildLaneViewHref(scopedHref, primary.laneName);
+    const queueHref = scopedHref("/");
 
     const headline = alarms.length === 1
         ? t("globalAlarmSingle", {
@@ -90,6 +91,14 @@ export default function GlobalActiveAlarmBanner({
     const handleOpenLane = (event: React.MouseEvent<HTMLAnchorElement>, laneName: string, href: string) => {
         dispatch(setCurrentLane(laneName));
         dispatch(dismissLiveAlarm(laneName));
+        if (onNavigate) {
+            event.preventDefault();
+            onNavigate(href);
+        }
+    };
+
+    const handleOpenQueue = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+        dispatch(dismissAllLiveAlarms());
         if (onNavigate) {
             event.preventDefault();
             onNavigate(href);
@@ -139,6 +148,36 @@ export default function GlobalActiveAlarmBanner({
                         }}
                     >
                         {t("globalAlarmOpenLane", {lane: primary.laneName})}
+                    </Button>
+                    <Button
+                        component="a"
+                        href={queueHref}
+                        color="inherit"
+                        size="small"
+                        variant="outlined"
+                        startIcon={<ListAltRounded fontSize="small" aria-hidden="true"/>}
+                        onClick={(event: React.MouseEvent<HTMLAnchorElement>) =>
+                            handleOpenQueue(event, queueHref)
+                        }
+                        data-testid="global-alarm-open-queue-btn"
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                            borderColor: "rgba(255, 255, 255, 0.72)",
+                            minBlockSize: "28px",
+                            minInlineSize: "28px",
+                            "@media (pointer: coarse)": {
+                                minBlockSize: "44px",
+                                minInlineSize: "44px",
+                            },
+                            "&:hover": {
+                                borderColor: "#ffffff",
+                                bgcolor: "rgba(255, 255, 255, 0.14)",
+                            },
+                        }}
+                    >
+                        {t("globalAlarmOpenQueue")}
                     </Button>
                     <Button
                         type="button"

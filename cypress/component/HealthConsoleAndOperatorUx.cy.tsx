@@ -644,7 +644,11 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             .and("contain.text", "Active Gamma & Neutron Alarm: Lane12");
         cy.get('[data-testid="global-alarm-open-lane-btn"]')
             .should("have.attr", "href", "/lane-view?view=north-gate&name=Lane12")
-            .and("contain.text", "Open Lane12");
+            .and("contain.text", "Watch Live: Lane12");
+        cy.get('[data-testid="global-alarm-open-queue-btn"]')
+            .should("be.visible")
+            .and("have.attr", "href", "/?view=north-gate")
+            .and("contain.text", "Alarm Queue");
 
         // Lane card has pulsing highlight, data-alarm-active="true", and ALARM badge
         cy.get('[data-testid="lane-health-card-Lane12"]')
@@ -659,9 +663,49 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             .should("be.visible")
             .and("contain.text", "ALARM: Lane12");
 
-        // Clicking Open Lane12 navigates and clears the banner
+        // Clicking Watch Live: Lane12 navigates and clears the banner
         cy.get('[data-testid="global-alarm-open-lane-btn"]').click();
         cy.get("@alarmNavigate").should("have.been.calledWith", "/lane-view?view=north-gate&name=Lane12");
+        cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
+    });
+
+    it("routes Alarm Queue button on GlobalActiveAlarmBanner to scoped Dashboard (/) and dismisses live alarms", () => {
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                laneViewSlice: laneViewReducer,
+            },
+        });
+        store.dispatch(reportLiveAlarm({
+            laneName: "Lane12",
+            channel: "gamma",
+            timestamp: 1_700_000_020_000,
+        }));
+        const onNavigate = cy.stub().as("queueNavigate");
+
+        cy.mount(
+            <Provider store={store as any}>
+                <ThemeProvider theme={getTheme("light")}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                scopedHref: (path: string) =>
+                                    path.includes("?") ? `${path}&view=north-gate` : `${path}?view=north-gate`,
+                            } as any}
+                        >
+                            <GlobalActiveAlarmBanner onNavigate={onNavigate}/>
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </Provider>,
+        );
+
+        cy.get('[data-testid="global-alarm-open-queue-btn"]')
+            .should("be.visible")
+            .and("have.attr", "href", "/?view=north-gate")
+            .and("contain.text", "Alarm Queue")
+            .click();
+        cy.get("@queueNavigate").should("have.been.calledWith", "/?view=north-gate");
         cy.get('[data-testid="global-active-alarm-banner"]').should("not.exist");
     });
 

@@ -140,10 +140,10 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
             el: 'OSCAR 4.1.2 (Beignet) — Επεκτάσεις προβλεπτικής συντήρησης από τον περιηγητή',
         },
         subtitles: {
-            en: 'Runtime Extension Domain #8 on /extensions?tab=diagnostics lets administrators hot-swap no-code diagnostics-rules.json threshold/toggle packs and Java SPI SubsystemAssessmentRule / EquipmentDiagnosticAdvisor plugins (.jar / .zip) upgrade-safe with KPI tracking, starter template download, active config export, and 1-click Reset to Shipped Default.',
-            es: 'El dominio #8 de Extensiones en /extensions?tab=diagnostics permite a los administradores cargar sin código paquetes diagnostics-rules.json de umbrales/reglas y complementos Java SPI (.jar / .zip) persistentes ante actualizaciones, con indicadores KPI, plantilla inicial, exportación activa y restauración en 1 clic.',
-            fr: 'Le domaine #8 des Extensions sur /extensions?tab=diagnostics permet aux administrateurs d’importer des packs sans code diagnostics-rules.json (seuils et activation) ainsi que des greffons Java SPI (.jar / .zip) persistants lors des mises à niveau, avec KPI, modèle de démarrage, export actif et réinitialisation en 1 clic.',
-            el: 'Ο τομέας #8 Επεκτάσεων στο /extensions?tab=diagnostics επιτρέπει στους διαχειριστές να ανεβάζουν πακέτα diagnostics-rules.json χωρίς κώδικα και πρόσθετα Java SPI (.jar / .zip) με προστασία αναβαθμίσεων, πίνακα δεικτών, λήψη προτύπου, εξαγωγή διαμόρφωσης και επαναφορά με 1 κλικ.',
+            en: 'Runtime Extension Domain #8 on /extensions?tab=diagnostics for browser-uploadable predictive maintenance rule packs & SPI advisors, paired with ISA-101 High-Performance HMI upgrades across /lane-view (Events-first Check Engine Light layout, local-time 24-hour Daily Baseline Profile + ±10% Normal Band) and the Global Active Alarm Banner (Watch Live + Alarm Queue).',
+            es: 'Dominio de extensión #8 en /extensions?tab=diagnostics para cargar paquetes de reglas y asesores SPI de mantenimiento predictivo desde el navegador, junto con mejoras HMI ISA-101 en /lane-view (eventos primero con aviso tipo testigo de motor, perfil diario local de 24 h con banda normal ±10 %) y en la barra global de alarma activa (Ver en vivo + Cola de alarmas).',
+            fr: 'Domaine d’extension #8 sur /extensions?tab=diagnostics pour téléverser packs de règles et greffons SPI de maintenance prédictive, accompagné d’améliorations IHM ISA-101 sur /lane-view (événements en priorité, bandeau voyant moteur, profil quotidien local 24 h avec bande normale ±10 %) et dans le bandeau d’alarme active (Voir en direct + File d’alarmes).',
+            el: 'Τομέας επεκτάσεων #8 στο /extensions?tab=diagnostics για μεταφόρτωση πακέτων κανόνων & συμβούλων SPI προβλεπτικής συντήρησης, μαζί με βελτιώσεις HMI ISA-101 στην /lane-view (προτεραιότητα συμβάντων, συμπαγής ένδειξη συντήρησης, τοπικό 24ωρο ημερήσιο προφίλ με κανονική ζώνη ±10%) και στη γραμμή ενεργού συναγερμού (Ζωντανά + Ουρά συναγερμών).',
         },
         items: [
             {
@@ -168,6 +168,30 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                     es: 'Abrir Extensiones de mantenimiento predictivo',
                     fr: 'Ouvrir Extensions Maintenance prédictive',
                     el: 'Άνοιγμα Επεκτάσεων Προβλεπτικής Συντήρησης',
+                },
+            },
+            {
+                id: 'isa101-lane-hmi-and-alarm-routing',
+                audience: 'operator',
+                titles: {
+                    en: 'ISA-101 HMI Upgrades: Events-First Lane View, Local-Time 24h Daily Profile & Alarm Queue Routing',
+                    es: 'Mejoras HMI ISA-101: Vista de carril centrada en eventos, perfil diario local de 24 h y acceso a Cola de alarmas',
+                    fr: 'Améliorations IHM ISA-101 : Vue de voie centrée sur les événements, profil 24 h en heure locale et File d’alarmes',
+                    el: 'Βελτιώσεις HMI ISA-101: Προβολή λωρίδας με προτεραιότητα συμβάντων, τοπικό 24ωρο προφίλ & Ουρά συναγερμών',
+                },
+                summaries: {
+                    en: 'On /lane-view, Events/Faults now appear immediately below live video with zero maintenance clutter when a lane is healthy (Long-Term Subsystem Health collapses to a 1-line Nominal summary below Events and auto-expands with a compact Check Engine banner above Events only on active Maintenance/Critical issues). The 24-Hour Daily Baseline Profile defaults to local site time with a Local/UTC toggle, plain-language conclusion pill, ±10% Normal Band, day-to-day spread ribbon, and collapsible Advanced Day-by-Day Matrix; the Global Active Alarm Banner now offers both Watch Live: <lane> and a companion Alarm Queue (/) button.',
+                    es: 'En /lane-view, los eventos y fallos aparecen justo debajo del vídeo en vivo sin ruido visual cuando el carril está normal (Salud de subsistemas se contrae en una sola línea debajo de Eventos y solo muestra un aviso compacto y tendencias desplegadas ante incidencias activas de Mantenimiento/Críticas). El Perfil diario de línea base (24 h) usa por defecto la hora local con selector Local/UTC, conclusión clara, banda normal ±10 %, dispersión diaria y Matriz día a día plegable; la barra global de alarma activa ofrece ahora Ver en vivo: <carril> junto al botón Cola de alarmas (/).',
+                    fr: 'Sur /lane-view, les événements et défauts s’affichent directement sous la vidéo en direct sans encombrement lorsque la voie est nominale (la section Santé long terme se replie en une ligne sous Événements et n’affiche un bandeau compact et les tendances dépliées qu’en cas d’avis Maintenance/Critique actif). Le Profil quotidien 24 h passe en heure locale par défaut avec bascule Locale/UTC, pastille de synthèse, bande normale ±10 %, enveloppe journalière et Matrice jour par jour repliable ; le bandeau d’alarme active propose désormais Voir en direct : <voie> et un bouton File d’alarmes (/).',
+                    el: 'Στην /lane-view, τα συμβάντα και οι βλάβες εμφανίζονται αμέσως κάτω από το ζωντανό βίντεο χωρίς περιττό θόρυβο όταν η λωρίδα λειτουργεί φυσιολογικά (η Μακροχρόνια υγεία συμπτύσσεται σε μία γραμμή κάτω από τα Συμβάντα και αναπτύσσεται με συμπαγή ειδοποίηση μόνο σε ενεργά ζητήματα Συντήρησης/Κρίσιμα). Το 24ωρο ημερήσιο προφίλ ξεκινά σε τοπική ώρα με διακόπτη Τοπική/UTC, ετικέτα συμπεράσματος, κανονική ζώνη ±10%, εύρος ημερών και αναδιπλούμενο πίνακα ανά ημέρα· η καθολική γραμμή συναγερμού προσφέρει πλέον Ζωντανά: <λωρίδα> και κουμπί Ουρά συναγερμών (/).',
+                },
+                helpTab: 0,
+                route: '/lane-view',
+                routeLabels: {
+                    en: 'Open Lane View',
+                    es: 'Abrir Vista de carril',
+                    fr: 'Ouvrir Vue de voie',
+                    el: 'Άνοιγμα Προβολής λωρίδας',
                 },
             },
         ],

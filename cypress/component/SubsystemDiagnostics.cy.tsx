@@ -749,6 +749,147 @@ describe("OSCAR v4.1.0 Predictive Subsystem Health frontend", () => {
         cy.wait("@trends90d");
     });
 
+    it("auto-collapses nominal LaneLongTermHealthSection to a 1-line summary bar, expands on click, and auto-expands on active MAINTENANCE/CRITICAL issues", () => {
+        const onNominalSummary = cy.stub().as("onNominalSummary");
+        const nominalTrends: LaneHealthTrendsResponse = {
+            ...SAMPLE_LANE_TRENDS,
+            indicators: [
+                {
+                    ...SAMPLE_DIAGNOSTICS.indicators[2],
+                    severity: "ADVISORY",
+                    state: "ACTIVE",
+                },
+            ],
+        };
+
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-08"
+                laneLabel="Lane08"
+                initialTrends={nominalTrends}
+                onActiveIssueSummary={onNominalSummary}
+            />,
+        ));
+
+        // Nominal (or ADVISORY-only) lane stays collapsed by default to a crisp 1-line bar
+        cy.get('[data-testid="lane-long-term-health-section"]').should("be.visible");
+        cy.get('[data-testid="lane-long-term-health-nominal-summary"]')
+            .should("be.visible")
+            .and("contain.text", "Long-Term Subsystem Health: Nominal (30d)");
+        cy.get('[data-testid="lane-long-term-health-toggle"]')
+            .should("have.attr", "aria-expanded", "false")
+            .and("contain.text", "Show Trends");
+        cy.get('[data-testid="lane-peer-envelope-chart"]').should("not.exist");
+        cy.get("@onNominalSummary").should("have.been.calledWith", []);
+
+        // Clicking toggle expands full trends, range selector, and diurnal profile
+        cy.get('[data-testid="lane-long-term-health-toggle"]').click();
+        cy.get('[data-testid="lane-long-term-health-toggle"]')
+            .should("have.attr", "aria-expanded", "true")
+            .and("contain.text", "Hide Trends");
+        cy.get('[data-testid="lane-peer-envelope-chart"]').should("be.visible");
+        cy.get('[data-testid="lane-diurnal-heatmap"]').should("be.visible");
+
+        // Degraded lane (active MAINTENANCE/CRITICAL) auto-expands and emits active issue summary
+        const onDegradedSummary = cy.stub().as("onDegradedSummary");
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-07"
+                laneLabel="Lane07"
+                initialTrends={SAMPLE_LANE_TRENDS}
+                onActiveIssueSummary={onDegradedSummary}
+            />,
+        ));
+        cy.get('[data-testid="lane-long-term-health-toggle"]').should("have.attr", "aria-expanded", "true");
+        cy.get('[data-testid="lane-peer-envelope-chart"]').should("be.visible");
+        cy.get("@onDegradedSummary").should("have.been.calledWithMatch", [
+            Cypress.sinon.match({indicatorId: "ind-gamma-diurnal-07", severity: "MAINTENANCE"}),
+        ]);
+    });
+
+    it("renders local-time 24h Average Day Profile with Normal Band, Local|UTC toggle, plain-language summary badge, and collapsed Advanced Day-by-Day Matrix", () => {
+        // 1. Peaked diurnal pattern (SAMPLE_LANE_TRENDS: +31.2% peak at 15:00 UTC)
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-07"
+                laneLabel="Lane07"
+                initialTrends={SAMPLE_LANE_TRENDS}
+            />,
+        ));
+
+        cy.get('[data-testid="lane-diurnal-heatmap"]').should("be.visible").within(() => {
+            // Defaults to Local time mode
+            cy.get('[data-testid="diurnal-timezone-toggle"]').should("be.visible");
+            cy.get('[data-testid="diurnal-tz-local"]').should("have.attr", "aria-pressed", "true");
+            cy.get('[data-testid="diurnal-tz-utc"]').should("have.attr", "aria-pressed", "false");
+
+            // Plain-language peak conclusion badge
+            cy.get('[data-testid="diurnal-summary-badge"]')
+                .should("be.visible")
+                .and("contain.text", "Daily peak:")
+                .and("contain.text", "+31.2%");
+
+            // 24-hour SVG chart with Normal Band, Spread Ribbon, and Average Curve
+            cy.get('[data-testid="diurnal-profile-chart"]').should("be.visible");
+            cy.get('[data-testid="diurnal-normal-band"]').should("exist");
+            cy.get('[data-testid="diurnal-spread-ribbon"]').should("exist");
+            cy.get('[data-testid="diurnal-average-curve"]').should("exist");
+            cy.get('[data-testid="diurnal-profile-chart"]').should("contain.text", "12 AM");
+            cy.get('[data-testid="diurnal-profile-chart"]').should("contain.text", "12 PM");
+
+            // Advanced Day-by-Day Matrix starts collapsed by default
+            cy.get('details[data-testid="diurnal-advanced-matrix"]')
+                .should("be.visible")
+                .and("have.prop", "open", false);
+
+            // Switching to UTC updates toggle, axis labels, and summary badge
+            cy.get('[data-testid="diurnal-tz-utc"]').click();
+            cy.get('[data-testid="diurnal-tz-utc"]').should("have.attr", "aria-pressed", "true");
+            cy.get('[data-testid="diurnal-summary-badge"]')
+                .should("contain.text", "15:00")
+                .and("contain.text", "(UTC)");
+            cy.get('[data-testid="diurnal-profile-chart"]').should("contain.text", "00:00");
+            cy.get('[data-testid="diurnal-profile-chart"]').should("contain.text", "23:00");
+
+            // Expanding Advanced Day-by-Day Matrix reveals the Day x Hour table in active timezone
+            cy.get('[data-testid="diurnal-advanced-matrix-summary"]')
+                .should("contain.text", "Advanced: Day-by-Day Matrix (3 days)")
+                .click();
+            cy.get('details[data-testid="diurnal-advanced-matrix"]').should("have.prop", "open", true);
+            cy.get('details[data-testid="diurnal-advanced-matrix"] table')
+                .should("be.visible")
+                .and("contain.text", "UTC")
+                .and("contain.text", "15:00");
+        });
+
+        // 2. Normal daily pattern (< 12% variation) renders calm green normal summary badge
+        const normalDiurnalTrends: LaneHealthTrendsResponse = {
+            ...SAMPLE_LANE_TRENDS,
+            diurnalMatrix: {
+                dates: ["2026-11-30", "2026-12-01", "2026-12-02"],
+                hoursUtc: [0, 6, 12, 18],
+                deltaPctGrid: [
+                    [1.2, -2.4, 3.1, 0.8],
+                    [0.9, -1.8, 2.9, 1.1],
+                    [1.0, -2.1, 3.3, 0.5],
+                ],
+            },
+        };
+
+        cy.mount(wrapProviders(
+            <LaneLongTermHealthSection
+                laneUid="urn:osh:system:lane:lane-08"
+                laneLabel="Lane08"
+                initialTrends={normalDiurnalTrends}
+                defaultExpanded
+            />,
+        ));
+
+        cy.get('[data-testid="diurnal-summary-badge"]')
+            .should("be.visible")
+            .and("contain.text", "Normal daily pattern: ±3.1% variation (within ±10% band)");
+    });
+
     it("verifies FleetReliabilityExportDialog privacy checklist, JSON preview, download, and violation gating", () => {
         cy.intercept("POST", "/sensorhub/oscar/diagnostics/fleet-export/preview", {
             statusCode: 200,
