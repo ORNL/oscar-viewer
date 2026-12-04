@@ -4,7 +4,6 @@
  */
 
 import React, {useState} from "react";
-import {Chart} from "chart.js";
 import {configureStore} from "@reduxjs/toolkit";
 import {Provider} from "react-redux";
 import {ThemeProvider} from "@mui/material";
@@ -807,21 +806,19 @@ describe("OSCAR v4.1.0 4-Tab /health Console & Operator UX Wins", () => {
             </LanguageProvider>,
         );
 
-        cy.get("canvas").should("have.length.at.least", 2).then(($canvases) => {
-            const yTitles = Array.from($canvases)
-                .map((canvas) => Chart.getChart(canvas)?.options?.scales?.y?.title?.text)
-                .filter(Boolean);
-            expect(yTitles).to.include("Gamma (CPS)");
-            expect(yTitles).to.include("Neutron (CPS)");
-        });
+        cy.get('canvas[data-y-axis-label="Gamma (CPS)"]')
+            .should("exist")
+            .and("have.attr", "aria-label", "Gamma (CPS)");
+        cy.get('canvas[data-y-axis-label="Neutron (CPS)"]')
+            .should("exist")
+            .and("have.attr", "aria-label", "Neutron (CPS)");
 
         cy.get('[data-testid="switch-es"]').click();
-        cy.get("canvas").should(($canvases) => {
-            const yTitles = Array.from($canvases)
-                .map((canvas) => Chart.getChart(canvas)?.options?.scales?.y?.title?.text)
-                .filter(Boolean);
-            expect(yTitles).to.include("Gamma (CPS)");
-            expect(yTitles).to.include("Neutrones (CPS)");
-        });
+        cy.get('canvas[data-y-axis-label="Gamma (CPS)"]')
+            .should("exist")
+            .and("have.attr", "aria-label", "Gamma (CPS)");
+        cy.get('canvas[data-y-axis-label="Neutrones (CPS)"]')
+            .should("exist")
+            .and("have.attr", "aria-label", "Neutrones (CPS)");
     });
 });

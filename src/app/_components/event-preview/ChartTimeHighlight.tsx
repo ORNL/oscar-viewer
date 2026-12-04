@@ -408,6 +408,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 if (datasetLabels[index]) dataset.label = datasetLabels[index];
             });
             view.chart.update();
+            const canvas: HTMLCanvasElement | undefined = view.ctx ?? view.chart?.canvas;
+            const resolvedYTitle = String(view.chart.options?.scales?.y?.title?.text ?? yAxisTitle ?? "");
+            if (canvas && resolvedYTitle) {
+                canvas.setAttribute("role", "img");
+                canvas.setAttribute("aria-label", resolvedYTitle);
+                canvas.dataset.yAxisLabel = resolvedYTitle;
+            }
         };
 
         updateLabels(chartViews.gamma, [t('gamma'), t('threshold')], t('gammaCpsAxis'));
@@ -552,6 +559,12 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             }
         });
         patchChartViewMultiCurveSync(nsigmaChart, true);
+        if (nsigmaChart.ctx) {
+            const axisText = String(nsigmaChart.chart?.options?.scales?.y?.title?.text ?? 'Nσ');
+            nsigmaChart.ctx.setAttribute("role", "img");
+            nsigmaChart.ctx.setAttribute("aria-label", axisText);
+            nsigmaChart.ctx.dataset.yAxisLabel = axisText;
+        }
         totalChartViewsRef.current.push(nsigmaChart);
         nsigmaInitializedRef.current = true;
         setChartViews(prev => ({...prev, nsigma: nsigmaChart}));
@@ -594,6 +607,12 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             });
 
             patchChartViewMultiCurveSync(gammaChart, true);
+            if (gammaChart.ctx) {
+                const axisText = String(gammaChart.chart?.options?.scales?.y?.title?.text ?? t('gammaCpsAxis'));
+                gammaChart.ctx.setAttribute("role", "img");
+                gammaChart.ctx.setAttribute("aria-label", axisText);
+                gammaChart.ctx.dataset.yAxisLabel = axisText;
+            }
             totalChartViewsRef.current.push(gammaChart);
             setChartViews(prev => ({...prev, gamma: gammaChart}));
         }
@@ -632,6 +651,12 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             });
 
             patchChartViewMultiCurveSync(neutronChart, true);
+            if (neutronChart.ctx) {
+                const axisText = String(neutronChart.chart?.options?.scales?.y?.title?.text ?? t('neutronCpsAxis'));
+                neutronChart.ctx.setAttribute("role", "img");
+                neutronChart.ctx.setAttribute("aria-label", axisText);
+                neutronChart.ctx.dataset.yAxisLabel = axisText;
+            }
             totalChartViewsRef.current.push(neutronChart);
             setChartViews(prev => ({...prev, neutron: neutronChart}));
         }
