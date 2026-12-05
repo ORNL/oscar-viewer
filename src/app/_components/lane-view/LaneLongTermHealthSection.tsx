@@ -54,6 +54,7 @@ import {
 import LanePeerEnvelopeChart from "./LanePeerEnvelopeChart";
 import DiurnalClockHeatmap from "./DiurnalClockHeatmap";
 import EventBurstBarcode from "./EventBurstBarcode";
+import SeasonalYoyAnalysisCard from "@/app/_components/health/SeasonalYoyAnalysisCard";
 
 export function isActiveCheckEngineIndicator(ind: DiagnosticIndicator): boolean {
     const severe = ind.severity === "MAINTENANCE" || ind.severity === "CRITICAL";
@@ -393,6 +394,11 @@ export default function LaneLongTermHealthSection({
 
                         <DiurnalClockHeatmap
                             matrix={trends.diurnalMatrix}
+                            laneLabel={displayLabel}
+                        />
+
+                        <SeasonalYoyAnalysisCard
+                            analysis={trends.seasonalAnalysis}
                             laneLabel={displayLabel}
                         />
 
