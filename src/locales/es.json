@@ -2029,5 +2029,13 @@
   "diagSeasonalColPeerNorm": "Norm. pares %",
   "diagSeasonalColPeakFanoDelta": "Δ Fano pico",
   "diagSeasonalColThermalDelta": "Δ térmico",
-  "diagSeasonalYoyTableEmpty": "La tabla interanual del mismo mes se completará cuando existan al menos 12 meses de acumulados limpios repartidos en varios años."
+  "diagSeasonalYoyTableEmpty": "La tabla interanual del mismo mes se completará cuando existan al menos 12 meses de acumulados limpios repartidos en varios años.",
+  "whatsNew413ReleaseTitle": "OSCAR 4.1.3 (Beignet) — Análisis estacional e interanual y barra de alarma activa en dos fases",
+  "whatsNew413ReleaseSubtitle": "Incorpora la Regla integrada #20 (DIAG-GAMMA-SEASONAL) con la tarjeta Análisis estacional e interanual en /lane-view en los 4 idiomas, además de la transición automática en dos fases de la barra global de alarma activa de Ver en vivo (/lane-view) a Inspeccionar alarma (/event-details) en cuanto el evento de alarma está disponible.",
+  "whatsNew413SeasonalTitle": "Regla #20: Análisis estacional e interanual de fondo gamma (/lane-view y /health)",
+  "whatsNew413SeasonalSummary": "Inspeccione la amplitud estacional anual del fondo gamma, la deriva interanual en madrugada del mismo mes (normalizada por pares si aplica), el desplazamiento térmico vespertino frente a la madrugada y las tendencias del ruido Fano 1 Hz estacionario dentro de la hora en la nueva tarjeta Análisis estacional e interanual de /lane-view, junto con diagnósticos DIAG-GAMMA-SEASONAL completos en 4 idiomas en /health.",
+  "whatsNew413SeasonalRouteLabel": "Abrir Estado de salud",
+  "whatsNew413AlarmBannerTitle": "Barra global de alarma activa en dos fases: Ver en vivo → Inspeccionar alarma automático (/event-details)",
+  "whatsNew413AlarmBannerSummary": "Mientras una alarma de radiación está en curso, la barra superior de alarma activa muestra Ver en vivo: <carril> para abrir directamente /lane-view. En cuanto el evento de alarma de ocupación está disponible, el botón principal cambia automáticamente a Inspeccionar alarma: <carril> y abre /event-details con el estado precargado para una adjudicación inmediata.",
+  "whatsNew413AlarmBannerRouteLabel": "Abrir Panel"
 }

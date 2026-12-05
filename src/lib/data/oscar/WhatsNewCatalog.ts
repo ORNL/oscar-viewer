@@ -4,8 +4,21 @@
  */
 
 import { Locale } from '@/app/contexts/LanguageContext';
+import enCatalog from '@/locales/en.json';
+import esCatalog from '@/locales/es.json';
+import frCatalog from '@/locales/fr.json';
+import elCatalog from '@/locales/el.json';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.2';
+type LocaleCatalogKey = keyof typeof enCatalog;
+
+const localizedFromCatalog = (key: LocaleCatalogKey): Record<Locale, string> => ({
+    en: enCatalog[key],
+    es: esCatalog[key],
+    fr: frCatalog[key],
+    el: elCatalog[key],
+});
+
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.3';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -130,6 +143,32 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.1.3',
+        codename: 'Beignet',
+        titles: localizedFromCatalog('whatsNew413ReleaseTitle'),
+        subtitles: localizedFromCatalog('whatsNew413ReleaseSubtitle'),
+        items: [
+            {
+                id: 'seasonal-yoy-analysis-rule-20',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew413SeasonalTitle'),
+                summaries: localizedFromCatalog('whatsNew413SeasonalSummary'),
+                helpTab: 0,
+                route: '/health?tab=issues',
+                routeLabels: localizedFromCatalog('whatsNew413SeasonalRouteLabel'),
+            },
+            {
+                id: 'two-phase-global-alarm-banner',
+                audience: 'operator',
+                titles: localizedFromCatalog('whatsNew413AlarmBannerTitle'),
+                summaries: localizedFromCatalog('whatsNew413AlarmBannerSummary'),
+                helpTab: 0,
+                route: '/',
+                routeLabels: localizedFromCatalog('whatsNew413AlarmBannerRouteLabel'),
+            },
+        ],
+    },
     {
         version: '4.1.2',
         codename: 'Beignet',

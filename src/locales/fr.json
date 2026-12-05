@@ -2029,5 +2029,13 @@
   "diagSeasonalColPeerNorm": "Norm. pairs %",
   "diagSeasonalColPeakFanoDelta": "Δ Fano pic",
   "diagSeasonalColThermalDelta": "Δ thermique",
-  "diagSeasonalYoyTableEmpty": "Le tableau interannuel à mois identique se remplit dès qu'au moins 12 mois d'agrégats sains couvrent plusieurs années."
+  "diagSeasonalYoyTableEmpty": "Le tableau interannuel à mois identique se remplit dès qu'au moins 12 mois d'agrégats sains couvrent plusieurs années.",
+  "whatsNew413ReleaseTitle": "OSCAR 4.1.3 (Beignet) — Analyse saisonnière et interannuelle et bandeau d’alarme active en deux phases",
+  "whatsNew413ReleaseSubtitle": "Ajoute la Règle intégrée n° 20 (DIAG-GAMMA-SEASONAL) avec la carte Analyse saisonnière et interannuelle sur /lane-view dans les 4 langues, ainsi que la transition automatique en deux phases du bandeau global d’alarme active de Voir en direct (/lane-view) vers Inspecter l'alarme (/event-details) dès que l’événement d’alarme est disponible.",
+  "whatsNew413SeasonalTitle": "Règle n° 20 : Analyse saisonnière et interannuelle gamma (/lane-view et /health)",
+  "whatsNew413SeasonalSummary": "Analysez l’amplitude saisonnière annuelle du fond gamma, la dérive interannuelle à mois comparable avant l’aube (normalisée par les pairs si disponible), l’écart thermique entre l’après-midi et l’avant-aube ainsi que les tendances du bruit Fano 1 Hz intra-horaire stationnaire dans la nouvelle carte Analyse saisonnière et interannuelle sur /lane-view, avec diagnostics DIAG-GAMMA-SEASONAL complets en 4 langues sur /health.",
+  "whatsNew413SeasonalRouteLabel": "Ouvrir État de santé",
+  "whatsNew413AlarmBannerTitle": "Bandeau global d’alarme active en deux phases : Voir en direct → Inspecter l'alarme automatique (/event-details)",
+  "whatsNew413AlarmBannerSummary": "Pendant qu’une alarme radiologique est en cours, le bandeau supérieur d’alarme active affiche Voir en direct : <voie> pour accéder directement à /lane-view. Dès que l’événement d’alarme d’occupation est disponible, le bouton principal bascule automatiquement vers Inspecter l'alarme : <voie> et ouvre /event-details avec l’état préchargé pour une adjudication immédiate.",
+  "whatsNew413AlarmBannerRouteLabel": "Ouvrir Tableau de bord"
 }

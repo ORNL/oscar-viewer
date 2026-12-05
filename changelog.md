@@ -1,6 +1,17 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.1.3 (Beignet) - 2026-12-05
+
+### Added & Improved
+
+- **Seasonal & Year-over-Year Analysis UI (`SeasonalYoyAnalysisCard`) & 4-Language `DIAG-GAMMA-SEASONAL` Localization (`ORNL/oscar-viewer#99`):** Added the `SeasonalYoyAnalysisCard` component inside `/lane-view` (`LaneLongTermHealthSection.tsx`, `SubsystemDiagnosticsApi.ts`, `SeasonalYoyHealth.cy.tsx`) backed by `GET /diagnostics/lanes/{uid}/seasonal-trend` with 4 KPI cards (`Annual Seasonal Swing`, `Same-Month YoY Drift`, `Afternoon vs. Pre-Dawn Shift`, `YoY Peak Within-Hour Fano` with a stationary within-hour 1 Hz Fano explainer), two chart/table views (`Baseline & Thermal` monthly quiet pre-dawn vs. peak afternoon gamma baseline with optional site peer median, and `YoY Fano & Table` within-hour 1 Hz Fano curves with 1.0 ideal Poisson / 1.6 advisory floor lines + matched same-month Year-over-Year comparison table), and graceful progress notices while clean monthly rollups accumulate. Added complete 4-language (`en`, `es`, `fr`, `el`) localization in `diagnosticsI18n.ts` and `src/locales/{en,es,fr,el}.json` for built-in Rule #20 (`DIAG-GAMMA-SEASONAL`) across all 4 trigger paths, tags, and Rapiscan/generic advisors.
+- **Two-Phase Global Active Alarm Banner (`Watch Live` → Automatic `Inspect Alarm` → `/event-details`, `ORNL/oscar-viewer#98`):** Upgraded `GlobalActiveAlarmBanner.tsx`, `useGlobalAlarmStreamMonitor.tsx`, and `EventDataSlice.tsx` so active radiation alarms present **Watch Live: `<lane>`** (`/lane-view`) while an alarm is in progress and automatically transition to **Inspect Alarm: `<lane>`** (`/event-details`) as soon as the occupancy alarm event becomes available—pre-seeding Redux event state for instant inspection even before the persisted ConSys observation ID finishes resolving—with full 4-language (`en`, `es`, `fr`, `el`) localization (`globalAlarmOpenEvent`).
+
+### Changed
+
+- **OSCAR 4.1.3 (Beignet) Metadata, What's New & Help Synchronization:** Synchronized `4.1.3` version labels, What's New release highlights (`WhatsNewCatalog.ts` + 4-language `whatsNew413*` locale keys in `src/locales/{en,es,fr,el}.json`), Operator Help dialog titles (`HelpDialog.tsx`), fallback metadata (`SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `README.md`), and Cypress component assertions (`TrainingSandboxCoach.cy.tsx`).
+
 ## 4.1.2 (Beignet) 2026-12-04
 
 ### Added & Improved

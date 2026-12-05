@@ -2029,5 +2029,13 @@
   "diagSeasonalColPeerNorm": "Peer-Norm %",
   "diagSeasonalColPeakFanoDelta": "Peak Fano Δ",
   "diagSeasonalColThermalDelta": "Thermal Δ",
-  "diagSeasonalYoyTableEmpty": "Same-month year-over-year table rows populate once at least 12 months of clean rollups span multiple years."
+  "diagSeasonalYoyTableEmpty": "Same-month year-over-year table rows populate once at least 12 months of clean rollups span multiple years.",
+  "whatsNew413ReleaseTitle": "OSCAR 4.1.3 (Beignet) — Seasonal & Year-over-Year Analysis & Two-Phase Active Alarm Banner",
+  "whatsNew413ReleaseSubtitle": "Adds built-in Rule #20 (DIAG-GAMMA-SEASONAL) with the Seasonal & Year-over-Year Analysis card on /lane-view across all 4 languages, plus automatic two-phase transitions in the Global Active Alarm Banner from Watch Live (/lane-view) to Inspect Alarm (/event-details) as soon as the alarm event is ready.",
+  "whatsNew413SeasonalTitle": "Rule #20: Seasonal & Year-over-Year Gamma Analysis (/lane-view & /health)",
+  "whatsNew413SeasonalSummary": "Inspect multi-year seasonal gamma swing amplitude, same-month quiet pre-dawn Year-over-Year baseline drift (peer-normalized when available), afternoon-versus-pre-dawn thermal shift, and stationary within-hour 1 Hz Fano noise trends inside the new Seasonal & Year-over-Year Analysis card on /lane-view, paired with full 4-language DIAG-GAMMA-SEASONAL diagnostics on /health.",
+  "whatsNew413SeasonalRouteLabel": "Open Status of Health",
+  "whatsNew413AlarmBannerTitle": "Two-Phase Global Active Alarm Banner: Watch Live → Automatic Inspect Alarm (/event-details)",
+  "whatsNew413AlarmBannerSummary": "While a radiation alarm is actively unfolding, the top Global Active Alarm Banner displays Watch Live: <lane> to jump straight to /lane-view. As soon as the occupancy alarm event becomes available, the primary button switches automatically to Inspect Alarm: <lane> and routes directly into /event-details with event state pre-seeded for instant adjudication.",
+  "whatsNew413AlarmBannerRouteLabel": "Open Dashboard"
 }
