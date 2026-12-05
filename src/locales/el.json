@@ -1325,6 +1325,7 @@
   "globalAlarmMultiple": "{count} λωρίδες σε συναγερμό: {lanes}",
   "globalAlarmMoreSuffix": "+{count} ακόμη",
   "globalAlarmOpenLane": "Ζωντανά: {lane}",
+  "globalAlarmOpenEvent": "Επιθεώρηση συναγερμού: {lane}",
   "globalAlarmOpenQueue": "Ουρά συναγερμών",
   "globalAlarmDismiss": "Απόρριψη",
   "alarmBadgeShort": "ΣΥΝΑΓΕΡΜΟΣ",
