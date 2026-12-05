@@ -370,6 +370,39 @@ export function parseJsonPreview(text: string): ExtractPreviewTable {
         };
     }
 
+    if (reportType === "OPERATOR_ASSESSMENT" || Array.isArray(parsed?.operators)) {
+        const ops: any[] = Array.isArray(parsed?.operators) ? parsed.operators : records;
+        return {
+            headers: [
+                "Operator",
+                "Status",
+                "Actions",
+                "Unique Alarms",
+                "Bulk (%)",
+                "Median Latency (s)",
+                "Neutron Bulk",
+                "Flags",
+            ],
+            rows: ops.slice(0, MAX_PREVIEW_ROWS).map((rec) => {
+                const bulkPct = rec?.bulkRatioPct != null ? `${Number(rec.bulkRatioPct).toFixed(1)}%` : "0.0%";
+                const latencyP50 = rec?.latencyP50Sec ?? rec?.medianInitialLatencySec;
+                const neutronBulk = rec?.neutronBulkCount ?? rec?.neutronBulkClearanceCount ?? 0;
+                return [
+                    String(rec?.username ?? ""),
+                    String(rec?.accountStatus ?? ""),
+                    String(rec?.totalActions ?? 0),
+                    String(rec?.uniqueAlarmsTouched ?? 0),
+                    bulkPct,
+                    latencyP50 != null ? String(latencyP50) : "N/A",
+                    String(neutronBulk),
+                    Array.isArray(rec?.attentionFlags) ? rec.attentionFlags.join(", ") : "",
+                ];
+            }),
+            totalRows: ops.length,
+            ...backendMeta,
+        };
+    }
+
     if (reportType === "SUBSYSTEM_HEALTH" || (first && first.dtcCode !== undefined)) {
         const items: any[] = Array.isArray(parsed?.indicators) ? parsed.indicators : records;
         return {
@@ -603,12 +636,30 @@ export default function ReportGeneratorView() {
     const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(getCachedSessionInfo()?.isAdmin));
     const [fleetExportOpen, setFleetExportOpen] = useState(false);
 
+    const appliedQueryReportTypeRef = useRef(false);
+
     useEffect(() => {
         setIsAdmin(Boolean(getCachedSessionInfo()?.isAdmin));
         return subscribeSessionInfo((sess) => {
             setIsAdmin(Boolean(sess?.isAdmin));
         });
     }, []);
+
+    useEffect(() => {
+        if (appliedQueryReportTypeRef.current || typeof window === "undefined") return;
+        const params = new URLSearchParams(window.location.search);
+        const rawType = (params.get("reportType") || params.get("type") || "").trim().toUpperCase();
+        if (rawType === "OPERATOR_ASSESSMENT" && isAdmin) {
+            appliedQueryReportTypeRef.current = true;
+            setSelectedReportType("OPERATOR_ASSESSMENT");
+            if (!selectedNode && nodes.length > 0) {
+                const defaultNode = nodes.find((candidate: INode) => candidate.isDefaultNode) ?? nodes[0];
+                if (defaultNode) {
+                    setSelectedNode(defaultNode);
+                }
+            }
+        }
+    }, [isAdmin, nodes, selectedNode]);
 
     const activeTrackerCleanupRef = useRef<(() => void) | null>(null);
 
@@ -1143,7 +1194,11 @@ export default function ReportGeneratorView() {
                                     <Alert severity="error">{t("operationalViewLoadFailed")}</Alert>
                                 )}
 
-                                <ReportTypeSelect onSelect={handleReportTypeSelect} report={selectedReportType} />
+                                <ReportTypeSelect
+                                    onSelect={handleReportTypeSelect}
+                                    report={selectedReportType}
+                                    isAdmin={isAdmin}
+                                />
 
                                 {Boolean(selectedReportType) && (
                                     <Box
