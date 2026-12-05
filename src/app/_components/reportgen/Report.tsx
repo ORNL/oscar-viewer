@@ -403,6 +403,37 @@ export function parseJsonPreview(text: string): ExtractPreviewTable {
         };
     }
 
+    if (reportType === "OPERATIONAL_ANALYTICS" || (parsed?.siteSummary && Array.isArray(parsed?.lanes))) {
+        const lanesList: any[] = Array.isArray(parsed?.lanes) ? parsed.lanes : records;
+        return {
+            headers: [
+                "Lane",
+                "Equipment",
+                "Occupancies",
+                "Alarms",
+                "Alarm Rate (%)",
+                "RPM Uptime (%)",
+                "Camera Uptime (%)",
+                "Speed > 8 kph (%)",
+            ],
+            rows: lanesList.slice(0, MAX_PREVIEW_ROWS).map((rec) => {
+                const totalAlarms = Number(rec?.gammaAlarms ?? 0) + Number(rec?.neutronAlarms ?? 0) + Number(rec?.gammaNeutronAlarms ?? 0);
+                return [
+                    String(rec?.laneLabel || rec?.laneUid || ""),
+                    String(rec?.equipmentFamily ?? ""),
+                    String(rec?.occupancies ?? 0),
+                    String(totalAlarms),
+                    rec?.alarmRatePct != null ? `${Number(rec.alarmRatePct).toFixed(2)}%` : "0.00%",
+                    rec?.rpmUptimePct != null ? `${Number(rec.rpmUptimePct).toFixed(2)}%` : "—",
+                    rec?.cameraUptimePct != null ? `${Number(rec.cameraUptimePct).toFixed(2)}%` : "—",
+                    rec?.speedAbove8KphPct != null ? `${Number(rec.speedAbove8KphPct).toFixed(1)}%` : "—",
+                ];
+            }),
+            totalRows: lanesList.length,
+            ...backendMeta,
+        };
+    }
+
     if (reportType === "SUBSYSTEM_HEALTH" || (first && first.dtcCode !== undefined)) {
         const items: any[] = Array.isArray(parsed?.indicators) ? parsed.indicators : records;
         return {
@@ -649,9 +680,13 @@ export default function ReportGeneratorView() {
         if (appliedQueryReportTypeRef.current || typeof window === "undefined") return;
         const params = new URLSearchParams(window.location.search);
         const rawType = (params.get("reportType") || params.get("type") || "").trim().toUpperCase();
-        if (rawType === "OPERATOR_ASSESSMENT" && isAdmin) {
+        if (
+            (rawType === "OPERATOR_ASSESSMENT" && isAdmin)
+            || rawType === "OPERATIONAL_ANALYTICS"
+            || rawType === "SUBSYSTEM_HEALTH"
+        ) {
             appliedQueryReportTypeRef.current = true;
-            setSelectedReportType("OPERATOR_ASSESSMENT");
+            setSelectedReportType(rawType);
             if (!selectedNode && nodes.length > 0) {
                 const defaultNode = nodes.find((candidate: INode) => candidate.isDefaultNode) ?? nodes[0];
                 if (defaultNode) {

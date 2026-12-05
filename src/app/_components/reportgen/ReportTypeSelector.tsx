@@ -43,6 +43,11 @@ export const reportTypes: ReadonlyArray<ReportTypeOption> = [
         testId: "report-type-subsystem-health",
     },
     {
+        labelKey: "operationalAnalyticsReport",
+        value: "OPERATIONAL_ANALYTICS",
+        testId: "report-type-operational-analytics",
+    },
+    {
         labelKey: "operatorAssessmentReport",
         value: "OPERATOR_ASSESSMENT",
         testId: "report-type-operator-assessment",

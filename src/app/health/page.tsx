@@ -29,11 +29,15 @@ import {
     CampaignRounded,
     CheckCircleRounded,
     ClearRounded,
+    CompareArrowsRounded,
     DnsRounded,
     ErrorRounded,
+    ExpandLessRounded,
+    ExpandMoreRounded,
     GridViewRounded,
     LockRounded,
     MonitorHeartRounded,
+    OpenInNewRounded,
     PowerOffRounded,
     RadioButtonUncheckedRounded,
     SearchRounded,
@@ -60,6 +64,7 @@ import HistoricalBackfillBanner, {
     HistoricalBackfillFooter,
 } from "@/app/_components/health/HistoricalBackfillBanner";
 import AssessmentRulesPanel from "@/app/_components/health/AssessmentRulesPanel";
+import FleetBenchmarkPanel from "@/app/_components/national/FleetBenchmarkPanel";
 import {useSubsystemDiagnostics} from "@/app/_components/health/useSubsystemDiagnostics";
 import {
     getCachedSessionInfo,
@@ -209,6 +214,7 @@ export default function HealthPage() {
     const [webRelayByLane, setWebRelayByLane] = useState<Map<string, LaneWebRelayStatusEntry>>(new Map());
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
+    const [fleetBenchmarkExpanded, setFleetBenchmarkExpanded] = useState(false);
     const [gatewayTlsStatus, setGatewayTlsStatus] = useState<GatewayTlsStatus | null>(null);
     const [upsStatus, setUpsStatus] = useState<UpsPowerStatus | null>(null);
 
@@ -1443,19 +1449,92 @@ export default function HealthPage() {
                     aria-labelledby={`${tabIdPrefix}-tab-fleet`}
                     data-testid="health-panel-fleet"
                 >
-                    {hasFleetContent ? (
-                        <Stack spacing={2}>
-                            <FleetHealthMatrixHeatmap
-                                matrix={diagnosticsData?.fleetMatrix}
-                                onSelectLaneIssues={jumpToLaneIssues}
-                            />
-                            <MobileHealthStrip units={diagnosticsData?.mobileUnits ?? []}/>
-                        </Stack>
-                    ) : (
-                        <Alert severity="info" data-testid="health-fleet-empty">
-                            {t("healthFleetEmpty")}
-                        </Alert>
-                    )}
+                    <Stack spacing={2}>
+                        {hasFleetContent ? (
+                            <>
+                                <FleetHealthMatrixHeatmap
+                                    matrix={diagnosticsData?.fleetMatrix}
+                                    onSelectLaneIssues={jumpToLaneIssues}
+                                />
+                                <MobileHealthStrip units={diagnosticsData?.mobileUnits ?? []}/>
+                            </>
+                        ) : (
+                            <Alert severity="info" data-testid="health-fleet-empty">
+                                {t("healthFleetEmpty")}
+                            </Alert>
+                        )}
+
+                        {isAdmin && (
+                            <Paper
+                                variant="outlined"
+                                sx={{p: 1.75, borderRadius: 2}}
+                                data-testid="health-fleet-benchmark-section"
+                            >
+                                <Stack spacing={1.5}>
+                                    <Stack
+                                        direction={{xs: "column", sm: "row"}}
+                                        spacing={1.25}
+                                        alignItems={{xs: "flex-start", sm: "center"}}
+                                        justifyContent="space-between"
+                                        flexWrap="wrap"
+                                        useFlexGap
+                                    >
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <CompareArrowsRounded color="primary" fontSize="small" aria-hidden="true"/>
+                                            <Box>
+                                                <Typography variant="subtitle2" component="h3" fontWeight={700}>
+                                                    {t("benchmarkPanelTitle")}
+                                                </Typography>
+                                                <Typography variant="caption" color="text.secondary">
+                                                    {t("benchmarkHealthLauncherSubtitle")}
+                                                </Typography>
+                                            </Box>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Button
+                                                type="button"
+                                                size="small"
+                                                variant="outlined"
+                                                aria-expanded={fleetBenchmarkExpanded}
+                                                endIcon={fleetBenchmarkExpanded
+                                                    ? <ExpandLessRounded fontSize="small" aria-hidden="true"/>
+                                                    : <ExpandMoreRounded fontSize="small" aria-hidden="true"/>}
+                                                onClick={() => setFleetBenchmarkExpanded((prev) => !prev)}
+                                                data-testid="health-fleet-toggle-benchmark-btn"
+                                                sx={{textTransform: "none"}}
+                                            >
+                                                {fleetBenchmarkExpanded
+                                                    ? t("benchmarkHideInlineBtn")
+                                                    : t("benchmarkOpenInlineBtn")}
+                                            </Button>
+                                            <Button
+                                                component="a"
+                                                href={dataSourceCtx?.scopedHref
+                                                    ? dataSourceCtx.scopedHref("/national-view?tab=benchmark")
+                                                    : "/national-view?tab=benchmark"}
+                                                size="small"
+                                                variant="text"
+                                                endIcon={<OpenInNewRounded fontSize="small" aria-hidden="true"/>}
+                                                data-testid="health-fleet-open-national-benchmark-btn"
+                                                sx={{textTransform: "none"}}
+                                            >
+                                                {t("benchmarkOpenInNationalBtn")}
+                                            </Button>
+                                        </Stack>
+                                    </Stack>
+
+                                    {fleetBenchmarkExpanded && (
+                                        <FleetBenchmarkPanel
+                                            compact
+                                            nationalBenchmarkHref={dataSourceCtx?.scopedHref
+                                                ? dataSourceCtx.scopedHref("/national-view?tab=benchmark")
+                                                : "/national-view?tab=benchmark"}
+                                        />
+                                    )}
+                                </Stack>
+                            </Paper>
+                        )}
+                    </Stack>
                 </Box>
             )}
 

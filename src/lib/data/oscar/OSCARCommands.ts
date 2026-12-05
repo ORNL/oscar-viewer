@@ -71,6 +71,7 @@ const MULTI_FORMAT_REPORT_TYPES = new Set([
     "VEHICLE_INCIDENT",
     "SUBSYSTEM_HEALTH",
     "OPERATOR_ASSESSMENT",
+    "OPERATIONAL_ANALYTICS",
 ]);
 
 export function resolveEffectiveReportCommandType(
