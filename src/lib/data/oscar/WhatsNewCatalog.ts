@@ -18,7 +18,7 @@ const localizedFromCatalog = (key: LocaleCatalogKey): Record<Locale, string> => 
     el: elCatalog[key],
 });
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.1.3';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.2.0';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -143,6 +143,68 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.2.0',
+        codename: 'Ramen',
+        titles: localizedFromCatalog('whatsNew420ReleaseTitle'),
+        subtitles: localizedFromCatalog('whatsNew420ReleaseSubtitle'),
+        items: [
+            {
+                id: 'operator-assessment-oversight',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420OperatorAssessmentTitle'),
+                summaries: localizedFromCatalog('whatsNew420OperatorAssessmentSummary'),
+                helpTab: 1,
+                route: '/national-view?tab=oversight',
+                routeLabels: localizedFromCatalog('whatsNew420OperatorAssessmentRouteLabel'),
+            },
+            {
+                id: 'multi-year-operational-analytics',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew420OperationalAnalyticsTitle'),
+                summaries: localizedFromCatalog('whatsNew420OperationalAnalyticsSummary'),
+                helpTab: 1,
+                route: '/national-view?tab=analytics',
+                routeLabels: localizedFromCatalog('whatsNew420OperationalAnalyticsRouteLabel'),
+            },
+            {
+                id: 'post-maintenance-verification',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew420PostMaintVerificationTitle'),
+                summaries: localizedFromCatalog('whatsNew420PostMaintVerificationSummary'),
+                helpTab: 2,
+                route: '/health?tab=issues',
+                routeLabels: localizedFromCatalog('whatsNew420PostMaintVerificationRouteLabel'),
+            },
+            {
+                id: 'cross-site-fleet-benchmarking',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420FleetBenchmarkTitle'),
+                summaries: localizedFromCatalog('whatsNew420FleetBenchmarkSummary'),
+                helpTab: 2,
+                route: '/national-view?tab=benchmark',
+                routeLabels: localizedFromCatalog('whatsNew420FleetBenchmarkRouteLabel'),
+            },
+            {
+                id: 'visual-20-rule-threshold-editor',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420VisualRuleEditorTitle'),
+                summaries: localizedFromCatalog('whatsNew420VisualRuleEditorSummary'),
+                helpTab: 2,
+                route: '/extensions?tab=diagnostics',
+                routeLabels: localizedFromCatalog('whatsNew420VisualRuleEditorRouteLabel'),
+            },
+            {
+                id: 'zero-ssh-host-admin-console',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew420ZeroSshHostAdminTitle'),
+                summaries: localizedFromCatalog('whatsNew420ZeroSshHostAdminSummary'),
+                helpTab: 2,
+                route: '/health?tab=infrastructure',
+                routeLabels: localizedFromCatalog('whatsNew420ZeroSshHostAdminRouteLabel'),
+            },
+        ],
+    },
     {
         version: '4.1.3',
         codename: 'Beignet',

@@ -1,6 +1,23 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.2.0 (Ramen) - 2026-12-05
+
+### Added & Improved
+
+- **Operator Assessment & Multi-Port Oversight (`ORNL/oscar-viewer#101`, `ORNL/oscar#178`):** Added the Admin **Operator Oversight** panel (`OperatorOversightPanel.tsx`, `OperatorAssessmentApi.ts`) across `/national-view?tab=oversight` and `/users?tab=oversight` backed by compact monthly operator rollups, plus the streaming **`OPERATOR_ASSESSMENT`** report (`PDF`/`CSV`/`JSON`/`XLSX`), adjudication provenance badges (`AdjudicationMetadata.ts`), and bulk-adjudication guardrails enforcing mandatory written justification at `>= 5` alarms and explicit Neutron alarm confirmation (`BulkAdjudicationDialog.tsx`, `BulkAdjudicationGuardrails.cy.tsx`, `OperatorOversightPanel.cy.tsx`).
+- **Instant Multi-Year Operational Analytics, Automated Post-Maintenance Verification & Cross-Site Fleet Benchmarking (`ORNL/oscar-viewer#102`, `ORNL/oscar#159`, `#160`, `#161`):**
+  - Added sub-50 ms 1-year, 5-year, and 10-year **Operational Analytics** (`OperationalAnalyticsPanel.tsx`, `/national-view?tab=analytics`, `OperationalAnalyticsWidget.tsx` for `/dashboards`, and streaming **`OPERATIONAL_ANALYTICS`** reports across `PDF`/`CSV`/`JSON`/`XLSX`) covering traffic volume, alarm rates, 24×7 shift-staffing heatmaps, `99.x%` RPM/camera uptime SLAs, and `> 8 kph` transit speed compliance directly from persisted hourly rollups with zero DuckDB opens or SQL index growth.
+  - Added **Automated Post-Maintenance Before/After Verification** (`PostMaintenanceVerificationBadge.tsx`, `PostMaintenanceVerification.cy.tsx`) computing 7-day pre-service vs. post-service telemetry deltas and verified outcome chips (`Improved`, `Unchanged — Escalate`, `Worsened — Escalate`, `Pending 7d Window`) across `/health?tab=issues`, `/lane-view` service annotations, and `SUBSYSTEM_HEALTH` maintenance reports.
+  - Added **Cross-Site Equipment & Firmware Reliability Benchmarking** (`FleetBenchmarkPanel.tsx`, `FleetBenchmarkPanel.cy.tsx`) with a mandatory privacy redaction gate for strictly offline `oscar-fleet-health-export-*.json` aggregation alongside normalized federated live reliability roll-ups across `/national-view?tab=benchmark` and `/health?tab=fleet`.
+- **Visual 20-Rule Predictive Maintenance Threshold Editor & Zero-SSH Host Administration Console (`ORNL/oscar-viewer#103`, `ORNL/oscar#177`):**
+  - Added `DiagnosticsVisualRuleEditor.tsx` (`DiagnosticsVisualRuleEditor.cy.tsx`) in `/extensions?tab=diagnostics` rendering per-rule toggle switches and `[min, max]`-bounded numeric controls from `activeRuleCatalog` for all 20 built-in and custom diagnostic rules, saving upgrade-safe delta-only packs without hand-editing JSON.
+  - Added the detached, zero-`docker.sock` **Zero-SSH Host Administration Console** (`HostAdminConsole.tsx`, `HostAdminApi.ts`, `HostAdminConsole.cy.tsx`) in `/health?tab=infrastructure` providing browser GUI parity for UPS policy & non-destructive dry-run, TLS Root CA `.crt` download & SAN refresh, cold-tier archive verify & Legal Retention Holds, Host Readiness (`host-check`), Host Health telemetry, redacted last-200-line container logs, read-only Sensor-LAN discovery, Zero-Trust Federation Hub enrollment, and CAS RPM Proxy status.
+
+### Changed
+
+- **OSCAR 4.2.0 (Ramen) Metadata, What's New & 4-Language Help/Glossary Synchronization:** Bumped `CURRENT_WHATS_NEW_RELEASE_ID` to `'4.2.0'` and prepended the 4-language (`en`, `es`, `fr`, `el`) `4.2.0 (Ramen)` release entry covering all 6 Milestone #12 capabilities (`WhatsNewCatalog.ts` + 20 `whatsNew420*` keys in `src/locales/{en,es,fr,el}.json`); updated `HelpDialog.tsx` (`OSCAR 4.2.0`) across all 4 locales with updated console page cards, `OPERATIONAL_ANALYTICS` & `OPERATOR_ASSESSMENT` report cards, and 6 new glossary entries; synchronized `4.2.0` fallback metadata (`SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `README.md`) and Cypress assertions (`TrainingSandboxCoach.cy.tsx`).
+
 ## 4.1.3 (Beignet) - 2026-12-05
 
 ### Added & Improved
