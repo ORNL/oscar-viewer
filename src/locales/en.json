@@ -1325,6 +1325,7 @@
   "globalAlarmMultiple": "{count} lanes alarming: {lanes}",
   "globalAlarmMoreSuffix": "+{count} more",
   "globalAlarmOpenLane": "Watch Live: {lane}",
+  "globalAlarmOpenEvent": "Inspect Alarm: {lane}",
   "globalAlarmOpenQueue": "Alarm Queue",
   "globalAlarmDismiss": "Dismiss",
   "alarmBadgeShort": "ALARM",

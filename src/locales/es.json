@@ -1325,6 +1325,7 @@
   "globalAlarmMultiple": "{count} carriles en alarma: {lanes}",
   "globalAlarmMoreSuffix": "+{count} más",
   "globalAlarmOpenLane": "Ver en vivo: {lane}",
+  "globalAlarmOpenEvent": "Inspeccionar alarma: {lane}",
   "globalAlarmOpenQueue": "Cola de alarmas",
   "globalAlarmDismiss": "Descartar",
   "alarmBadgeShort": "ALARMA",
