@@ -28,6 +28,7 @@ describe("adjudication command", () => {
             "ADJUDICATION_DETAILS",
             "SUBSYSTEM_HEALTH",
             "OPERATOR_ASSESSMENT",
+            "OPERATIONAL_ANALYTICS",
         ];
 
         for (const type of reportTypes) {
