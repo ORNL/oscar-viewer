@@ -334,7 +334,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.3 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.2.0 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -714,8 +714,33 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.1.3");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.2.0");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.2.0"]')
+            .should("be.visible")
+            .and("contain.text", "Ramen")
+            .and("contain.text", "Multi-Year Operational Analytics")
+            .and("contain.text", "Zero-SSH Host Administration");
+        cy.get('[data-testid="whats-new-item-operator-assessment-oversight"]')
+            .should("contain.text", "OPERATOR_ASSESSMENT")
+            .and("contain.text", "/national-view")
+            .and("contain.text", "/users");
+        cy.get('[data-testid="whats-new-item-multi-year-operational-analytics"]')
+            .should("contain.text", "OPERATIONAL_ANALYTICS")
+            .and("contain.text", "sub-50 ms")
+            .and("contain.text", "/dashboards");
+        cy.get('[data-testid="whats-new-item-post-maintenance-verification"]')
+            .should("contain.text", "Post-Maintenance Before/After Verification")
+            .and("contain.text", "SUBSYSTEM_HEALTH");
+        cy.get('[data-testid="whats-new-item-cross-site-fleet-benchmarking"]')
+            .should("contain.text", "oscar-fleet-health-export-*.json")
+            .and("contain.text", "/national-view");
+        cy.get('[data-testid="whats-new-item-visual-20-rule-threshold-editor"]')
+            .should("contain.text", "activeRuleCatalog")
+            .and("contain.text", "/extensions?tab=diagnostics");
+        cy.get('[data-testid="whats-new-item-zero-ssh-host-admin-console"]')
+            .should("contain.text", "Zero-SSH Host Administration Console")
+            .and("contain.text", "/health?tab=infrastructure");
         cy.get('[data-testid="whats-new-release-4.1.3"]')
             .should("be.visible")
             .and("contain.text", "Beignet")
@@ -767,7 +792,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
     });
 
-    it("surfaces v4.1.3 SUBSYSTEM_HEALTH report card, Bulk Triage & 4-language diagnostics Help copy, and 4-locale glossary + What's New in HelpDialog", () => {
+    it("surfaces v4.2.0 Ramen reports, Bulk Triage & 4-language diagnostics Help copy, and 4-locale glossary + What's New in HelpDialog", () => {
         const HelpLocaleHarness = () => {
             const { setLanguage } = useLanguage();
             return (
@@ -793,13 +818,16 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.1.3 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.2.0 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
         cy.contains("/extensions?tab=diagnostics").should("be.visible");
+        cy.contains("/health?tab=infrastructure").should("be.visible");
 
         cy.get('[role="tab"]').eq(1).click();
         cy.contains("SUBSYSTEM_HEALTH").should("be.visible");
+        cy.contains("OPERATIONAL_ANALYTICS").should("be.visible");
+        cy.contains("OPERATOR_ASSESSMENT").should("be.visible");
 
         cy.get('[role="tab"]').eq(2).click();
         cy.contains("Long-Term Status of Health (Predictive Subsystem Health)").should("be.visible");
@@ -807,11 +835,22 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Assessment Rules & Advisors (/health)").should("be.visible");
         cy.contains("Historical Rollup Backfill (/health)").should("be.visible");
         cy.contains("Fleet Reliability Export (/health, Administrators)").should("be.visible");
+        cy.contains("Operator Assessment & Multi-Port Oversight").should("be.visible");
+        cy.contains("Multi-Year Operational Analytics & Uptime SLAs").should("be.visible");
+        cy.contains("Post-Maintenance Before/After Verification").should("be.visible");
+        cy.contains("Cross-Site Equipment & Firmware Reliability Benchmarking").should("be.visible");
+        cy.contains("Visual 20-Rule Predictive Maintenance Threshold Editor").should("be.visible");
+        cy.contains("Zero-SSH Host Administration Console").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.1.3").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.2.0").should("be.visible");
         cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
+        cy.contains("Consola de administración del host sin SSH").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.2.0"]')
+            .should("contain.text", "Ramen")
+            .and("contain.text", "Analítica operativa multianual")
+            .and("contain.text", "Consola de administración del host sin SSH");
         cy.get('[data-testid="whats-new-release-4.1.3"]')
             .should("contain.text", "Análisis estacional e interanual")
             .and("contain.text", "Inspeccionar alarma");
@@ -819,19 +858,29 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.1.3").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.2.0").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.2.0"]')
+            .should("contain.text", "Ramen")
+            .and("contain.text", "Analyse opérationnelle pluriannuelle")
+            .and("contain.text", "Console d’administration hôte sans SSH");
         cy.get('[data-testid="whats-new-release-4.1.3"]')
             .should("contain.text", "Analyse saisonnière et interannuelle")
             .and("contain.text", "Inspecter l'alarme");
         cy.get('[role="tab"]').eq(2).click();
         cy.contains("Indicateurs de maintenance (19 intégrés) et réarmement intelligent").should("be.visible");
+        cy.contains("Console d’administration hôte sans SSH").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.1.3").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.2.0").should("be.visible");
         cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
+        cy.contains("Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.2.0"]')
+            .should("contain.text", "Ramen")
+            .and("contain.text", "Πολυετής λειτουργική ανάλυση")
+            .and("contain.text", "Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH");
         cy.get('[data-testid="whats-new-release-4.1.3"]')
             .should("contain.text", "Εποχική & Ετήσια Ανάλυση")
             .and("contain.text", "Επιθεώρηση συναγερμού");
