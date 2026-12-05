@@ -340,6 +340,66 @@ export interface FaultBarcodeTick {
     severity: DiagnosticSeverity | string;
 }
 
+export interface LaneSeasonalMonthPoint {
+    month: string;
+    year: number;
+    monthOfYear: number;
+    cleanHours: number;
+    gammaBgMedian?: number | null;
+    quietGammaBgMedian?: number | null;
+    peakGammaBgMedian?: number | null;
+    peakToQuietDeltaPct?: number | null;
+    sitePeerGammaMedian?: number | null;
+    gammaFanoMedian?: number | null;
+    quietGammaFanoMedian?: number | null;
+    peakGammaFanoMedian?: number | null;
+    neutronBgMedian?: number | null;
+    neutronFanoMedian?: number | null;
+}
+
+export interface LaneSeasonalYoyComparison {
+    monthOfYear: number;
+    latestMonth: string;
+    priorMonth: string;
+    latestQuietGamma?: number | null;
+    priorQuietGamma?: number | null;
+    yoyBaselineDriftPct?: number | null;
+    peerNormalizedDriftPct?: number | null;
+    latestPeakFano?: number | null;
+    priorPeakFano?: number | null;
+    yoyPeakFanoDelta?: number | null;
+    latestPeakToQuietDeltaPct?: number | null;
+    priorPeakToQuietDeltaPct?: number | null;
+}
+
+export interface LaneSeasonalAnalysis {
+    timeZoneId: string;
+    quietWindowLocal: string;
+    peakWindowLocal: string;
+    monthsAvailable: number;
+    yearsSpanned: number;
+    sufficientForSeasonal: boolean;
+    sufficientForYoy: boolean;
+    peerMode: "SITE_MEDIAN" | "SELF_BASELINE" | string;
+    latestAnnualAmplitudePct?: number | null;
+    priorAnnualAmplitudePct?: number | null;
+    yoyAmplitudeDeltaPct?: number | null;
+    sitePeerAnnualAmplitudePct?: number | null;
+    peerAmplitudeRatio?: number | null;
+    yoyQuietBaselineDriftPct?: number | null;
+    yoyPeerNormalizedDriftPct?: number | null;
+    yoyPeakFanoDelta?: number | null;
+    latestPeakFanoMedian?: number | null;
+    priorPeakFanoMedian?: number | null;
+    latestQuietFanoMedian?: number | null;
+    latestPeakToQuietDeltaPct?: number | null;
+    priorPeakToQuietDeltaPct?: number | null;
+    yoyNeutronBaselineDriftPct?: number | null;
+    matchedYoyMonthCount: number;
+    monthlySeries: LaneSeasonalMonthPoint[];
+    yoyMonthComparisons: LaneSeasonalYoyComparison[];
+}
+
 export interface LaneHealthTrendsResponse {
     schemaVersion: number;
     laneUid: string;
@@ -350,6 +410,7 @@ export interface LaneHealthTrendsResponse {
     laneSeries: LaneTrendBucket[];
     sitePeerRibbon: SitePeerRibbonBucket[];
     diurnalMatrix?: DiurnalMatrix | null;
+    seasonalAnalysis?: LaneSeasonalAnalysis | null;
     faultBarcodeTicks: FaultBarcodeTick[];
     serviceAnnotations: ServiceAnnotation[];
     indicators: DiagnosticIndicator[];
