@@ -202,7 +202,6 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                 );
             },
         },
-        ...reliabilityColumns,
         {
             field: 'numGammaAlarms',
             headerName: t('gammaAlarms'),
@@ -275,6 +274,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
             minWidth: 150,
             flex: 1,
         },
+        ...reliabilityColumns,
     ]
 
     return (
@@ -284,6 +284,7 @@ export default function StatTable(selectedTimeRangeCounts: {selectedTimeRangeCou
                 localeText={getDataGridLocaleText(language)}
                 rows={selectedTimeRangeCounts.selectedTimeRangeCounts ?? []}
                 columns={columns}
+                columnBufferPx={2400}
                 initialState={{
                     pagination: {
                         paginationModel: {

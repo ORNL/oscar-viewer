@@ -282,4 +282,93 @@ describe("FleetBenchmarkPanel & NationalStatsTable Reliability (#161)", () => {
             .should("be.visible")
             .and("contain.text", "1.2");
     });
+
+    it("keeps all core national statistics columns ahead of reliability columns and simultaneously rendered at 1280px", () => {
+        cy.viewport(1280, 720);
+        cy.mount(
+            <ThemeProvider theme={getTheme("light")}>
+                <LanguageProvider>
+                    <NationalStatsTable
+                        selectedTimeRangeCounts={[
+                            {
+                                id: 1,
+                                site: "Port Alpha",
+                                numOccupancies: 1200,
+                                numGammaAlarms: 14,
+                                numNeutronAlarms: 7,
+                                numGammaNeutronAlarms: 3,
+                                numFaults: 11,
+                                numGammaFaults: 5,
+                                numNeutronFaults: 6,
+                                numTampers: 4,
+                                activeMaintenanceCount: 1,
+                                criticalMaintenanceCount: 0,
+                                offlineSubsystemsCount: 0,
+                                rpmUptimePct30d: 99.65,
+                                cameraUptimePct30d: 98.4,
+                                laneCount: 6,
+                                observedHours30d: 4320,
+                                dtcRatePer1000LaneHours: 1.4,
+                                topDtcTrends: [
+                                    {
+                                        dtcCode: "DIAG-GAMMA-NOISE",
+                                        activeCount: 2,
+                                        ratePer1000Hours: 1.2,
+                                        trendDirection: "UP",
+                                    },
+                                ],
+                            },
+                        ]}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        const expectedFieldOrder = [
+            "site",
+            "activeMaintenanceCount",
+            "offlineSubsystemsCount",
+            "numGammaAlarms",
+            "numNeutronAlarms",
+            "numGammaNeutronAlarms",
+            "numOccupancies",
+            "numTampers",
+            "numGammaFaults",
+            "numNeutronFaults",
+            "numFaults",
+            "rpmUptimePct30d",
+            "topDtcTrends",
+        ];
+
+        cy.get('.MuiDataGrid-columnHeader[data-field]').should(($headers) => {
+            const fields = Array.from($headers, (el) => el.getAttribute("data-field"));
+            expect(fields).to.deep.equal(expectedFieldOrder);
+        });
+
+        const expectedCoreCells: Array<[string, string]> = [
+            ["numGammaAlarms", "14"],
+            ["numNeutronAlarms", "7"],
+            ["numGammaNeutronAlarms", "3"],
+            ["numOccupancies", "1200"],
+            ["numTampers", "4"],
+            ["numGammaFaults", "5"],
+            ["numNeutronFaults", "6"],
+            ["numFaults", "11"],
+        ];
+
+        cy.get('.MuiDataGrid-row[data-id="1"]').within(() => {
+            for (const [field, expectedText] of expectedCoreCells) {
+                cy.get(`[data-field="${field}"]`)
+                    .should("exist")
+                    .and("contain.text", expectedText);
+            }
+            cy.get('[data-field="rpmUptimePct30d"] [data-testid="national-site-uptime-chips"]')
+                .should("exist")
+                .and("contain.text", "99.65%")
+                .and("contain.text", "98.4%");
+            cy.get('[data-field="topDtcTrends"] [data-testid="national-top-dtc-trends"]')
+                .should("exist")
+                .and("contain.text", "1.2");
+        });
+    });
 });
