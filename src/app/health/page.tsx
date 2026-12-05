@@ -60,6 +60,7 @@ import SubsystemDiagnosticsConsole, {
 import FleetHealthMatrixHeatmap from "@/app/_components/health/FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "@/app/_components/health/MobileHealthStrip";
 import HostHardwareHealthCard from "@/app/_components/health/HostHardwareHealthCard";
+import HostAdminConsole from "@/app/_components/health/HostAdminConsole";
 import HistoricalBackfillBanner, {
     HistoricalBackfillFooter,
 } from "@/app/_components/health/HistoricalBackfillBanner";
@@ -255,6 +256,22 @@ export default function HealthPage() {
         window.addEventListener("popstate", onPopState);
         return () => window.removeEventListener("popstate", onPopState);
     }, []);
+
+    const refreshGatewayTlsNow = useCallback(() => {
+        if (!hasSession) return;
+        void fetchGatewayTlsStatusSafe().then((payload) => {
+            if (payload) {
+                setGatewayTlsStatus(payload);
+            }
+        });
+    }, [hasSession]);
+
+    const refreshUpsStatusNow = useCallback(() => {
+        if (!hasSession) return;
+        void fetchUpsStatusSafe().then((payload) => {
+            setUpsStatus(payload);
+        });
+    }, [hasSession]);
 
     useEffect(() => {
         if (!hasSession) {
@@ -1583,6 +1600,15 @@ export default function HealthPage() {
                                     </Box>
                                 </Stack>
                             </Paper>
+                        )}
+
+                        {isAdmin && (
+                            <HostAdminConsole
+                                gatewayTlsStatus={gatewayTlsStatus}
+                                upsStatus={upsStatus}
+                                onTlsRefreshed={refreshGatewayTlsNow}
+                                onUpsUpdated={refreshUpsStatusNow}
+                            />
                         )}
 
                         <HistoricalBackfillFooter
