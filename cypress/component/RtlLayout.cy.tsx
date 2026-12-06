@@ -183,4 +183,48 @@ describe('Pluggable Locale Registry & Built-In RTL Layout Foundation', () => {
             expect(style.paddingLeft).to.equal('12px');
         });
     });
+
+    it('registers all 11 UN & Top-10 world languages and lazily loads real Arabic (ar) and Urdu (ur) RTL packs', () => {
+        expect(LOCALE_REGISTRY).to.have.length(11);
+        expect(SUPPORTED_LOCALES).to.deep.equal(['en', 'es', 'fr', 'el', 'zh', 'hi', 'ar', 'bn', 'pt', 'ru', 'ur']);
+
+        for (const code of ['zh', 'hi', 'ar', 'bn', 'pt', 'ru', 'ur']) {
+            const meta = getLocaleMeta(code);
+            expect(meta.tier).to.equal('ui');
+            expect(meta.hasManual).to.equal(true);
+            expect(meta.hasVideoCaptions).to.equal(true);
+            expect(meta.hasPdfManual).to.equal(false);
+            expect(meta.dir).to.equal(code === 'ar' || code === 'ur' ? 'rtl' : 'ltr');
+        }
+
+        const LocaleLoadProbe = () => {
+            const { language, direction, setLanguage, t } = useLanguage();
+            return (
+                <Box data-testid="live-locale-probe" data-lang={language} data-dir={direction}>
+                    <span data-testid="live-locale-title">{t('dashboard')}</span>
+                    <button type="button" data-testid="switch-to-ur" onClick={() => setLanguage('ur')}>UR</button>
+                </Box>
+            );
+        };
+
+        window.localStorage.setItem('language', 'ar');
+        cy.mount(
+            <LanguageProvider>
+                <LocaleLoadProbe />
+            </LanguageProvider>
+        );
+        cy.get('[data-testid="live-locale-probe"]')
+            .should('have.attr', 'data-lang', 'ar')
+            .and('have.attr', 'data-dir', 'rtl');
+        cy.document().its('documentElement.dir').should('equal', 'rtl');
+        cy.document().its('documentElement.lang').should('equal', 'ar');
+        cy.get('[data-testid="live-locale-title"]').invoke('text').should('match', /[\u0600-\u06FF]/);
+
+        cy.get('[data-testid="switch-to-ur"]').click();
+        cy.get('[data-testid="live-locale-probe"]')
+            .should('have.attr', 'data-lang', 'ur')
+            .and('have.attr', 'data-dir', 'rtl');
+        cy.document().its('documentElement.lang').should('equal', 'ur');
+        cy.get('[data-testid="live-locale-title"]').invoke('text').should('match', /[\u0600-\u06FF]/);
+    });
 });
