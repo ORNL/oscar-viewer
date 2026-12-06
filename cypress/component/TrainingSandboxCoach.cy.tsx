@@ -264,7 +264,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             .should("have.attr", "width", "1920")
             .and("have.attr", "height", "1080")
             .and("have.attr", "preload", "none");
-        cy.get('[data-testid="training-coach-video"] track').should("have.length", 4);
+        cy.get('[data-testid="training-coach-video"] track').should("have.length", VIDEO_GUIDE_CAPTION_LOCALES.length);
         cy.get('[data-testid="training-coach-video"] track[srclang="en"]')
             .should("have.attr", "kind", "captions")
             .and("have.prop", "default", true);
@@ -822,12 +822,12 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             expect(shouldShowWhatsNewBadge()).to.equal(false);
         });
 
-        // Clicking Watch #38 on a v4.2.0 What's New card opens the inline player with 4 caption tracks
+        // Clicking Watch #38 on a v4.2.0 What's New card opens the inline player with all localized caption tracks
         cy.get('[data-testid="whats-new-watch-operator-assessment-oversight"]').click();
         cy.get('[data-testid="help-inline-video-player"]').should("be.visible").and("contain.text", "#38");
         cy.get('[data-testid="help-video-element"] source')
             .should("have.attr", "src", "/video-guides/videos/38-operator-assessment-and-bulk-oversight.mp4");
-        cy.get('[data-testid="help-video-element"] track').should("have.length", 4);
+        cy.get('[data-testid="help-video-element"] track').should("have.length", VIDEO_GUIDE_CAPTION_LOCALES.length);
 
         // Clicking Watch #34 opens the inline player directly inside HelpDialog
         cy.get('[data-testid="whats-new-watch-training-sandbox-extend-and-video-34"]').click();
