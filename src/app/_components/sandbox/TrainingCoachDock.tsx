@@ -28,6 +28,7 @@ import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
+import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRounded";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import {
     PLATFORM_ICONS,
@@ -45,11 +46,16 @@ import {
     CompletedLabSubmission,
     computeSandboxShutdownSummary,
     dispatchSandboxRefreshEvents,
+    endAcademySession,
+    formatSandboxParticipantList,
+    isDedicatedAcademySession,
+    normalizeSameOriginRelativePath,
     resolveSandboxLaunchTarget,
     downloadTrainingCertificatePdf,
     fetchSandboxActiveStatus,
     fetchSandboxHostStatus,
     injectSandboxScenario,
+    resetAcademySession,
     SandboxActiveStatus,
     SandboxHostStatus,
     SandboxScenarioId,
@@ -114,6 +120,7 @@ export interface TrainingCoachDockProps {
     splitAdminOpen: boolean;
     onToggleSplitAdmin: (open: boolean) => void;
     onMinimize: () => void;
+    onAcademyRedirect?: (url: string) => void;
 }
 
 export default function TrainingCoachDock({
@@ -125,6 +132,7 @@ export default function TrainingCoachDock({
     splitAdminOpen,
     onToggleSplitAdmin,
     onMinimize,
+    onAcademyRedirect,
 }: TrainingCoachDockProps) {
     const { language: locale } = useLanguage();
     const ui = TRAINING_COACH_UI[locale] ?? TRAINING_COACH_UI.en;
@@ -148,6 +156,8 @@ export default function TrainingCoachDock({
     const spotlightPollCleanupRef = React.useRef<(() => void) | null>(null);
     const [hostStatus, setHostStatus] = React.useState<SandboxHostStatus | null>(null);
     const [hostBusy, setHostBusy] = React.useState<boolean>(false);
+    const [academyConfirmAction, setAcademyConfirmAction] = React.useState<"reset" | "end" | null>(null);
+    const [academyBusy, setAcademyBusy] = React.useState<"reset" | "end" | null>(null);
     const [pendingHostAction, setPendingHostAction] = React.useState<{
         action: "start" | "stop" | "reset" | "extend";
         requestId?: string;
@@ -348,6 +358,45 @@ export default function TrainingCoachDock({
             }),
         [status.expiresEpochSeconds, status.remainingSeconds, status.ttlMinutes],
     );
+
+    const isAcademyMode = isDedicatedAcademySession(status);
+    const academyControlBase = normalizeSameOriginRelativePath(status.academyControlBase);
+    const presence = status.presence ?? null;
+    const sharedMultiBrowser = !refresherMode && !isAcademyMode && (presence?.activeBrowsers ?? 0) >= 2;
+    const participantSummary = React.useMemo(
+        () => formatSandboxParticipantList(presence, ui.presenceMoreParticipants),
+        [presence, ui],
+    );
+
+    const handleAcademySessionAction = async (action: "reset" | "end") => {
+        if (!academyControlBase) return;
+        setAcademyBusy(action);
+        setFeedbackBanner(null);
+        try {
+            const result =
+                action === "reset"
+                    ? await resetAcademySession(academyControlBase)
+                    : await endAcademySession(academyControlBase);
+            setAcademyConfirmAction(null);
+            if (onAcademyRedirect) {
+                onAcademyRedirect(result.redirectUrl);
+            } else if (typeof window !== "undefined") {
+                window.location.assign(result.redirectUrl);
+            }
+        } catch (err: any) {
+            setAcademyConfirmAction(null);
+            setFeedbackBanner({
+                severity: "error",
+                text:
+                    err?.message ??
+                    (action === "reset"
+                        ? "Unable to reset personal Academy session."
+                        : "Unable to end personal Academy session."),
+            });
+        } finally {
+            setAcademyBusy(null);
+        }
+    };
 
     const hostShutdownSummary = React.useMemo(
         () =>
@@ -853,7 +902,7 @@ export default function TrainingCoachDock({
                 </Stack>
             </Box>
 
-            {(busyAction || transitInProgress || hostBusy || hostStarting || status.stagingInProgress || status.busyOccupancy) && (
+            {(busyAction || transitInProgress || hostBusy || hostStarting || academyBusy !== null || status.stagingInProgress || status.busyOccupancy) && (
                 <LinearProgress color="warning" />
             )}
 
@@ -1021,9 +1070,9 @@ export default function TrainingCoachDock({
                             </Box>
                         </div>
                     </details>
-                ) : (
+                ) : isAcademyMode ? (
                     <Alert
-                        severity="warning"
+                        severity="success"
                         data-testid="coach-sandbox-session-banner"
                         sx={{
                             mb: 1.25,
@@ -1032,30 +1081,181 @@ export default function TrainingCoachDock({
                         }}
                     >
                         <Stack spacing={0.75} alignItems="flex-start">
+                            <Box sx={{ fontWeight: 700 }}>
+                                {ui.academySessionNotice(status.academyOwner)}
+                            </Box>
                             <Box>
-                                {ui.activeSandboxShutdownBanner(
+                                {ui.academySessionLimitsLine(
+                                    status.idleTtlMinutes,
                                     activeShutdownSummary.durationText,
                                     activeShutdownSummary.expiresTimeText,
                                 )}
                             </Box>
-                            {status.canExtend && (
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    color="warning"
-                                    disabled={hostBusy || pendingHostAction?.action === "extend"}
-                                    startIcon={<MoreTimeRoundedIcon fontSize="small" />}
-                                    onClick={() => handleHostAction("extend")}
-                                    data-testid="training-sandbox-extend-btn"
-                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                            {(academyControlBase || status.canExtend === true) && (
+                                <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                    {academyControlBase && (
+                                        <>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="warning"
+                                                disabled={academyBusy !== null}
+                                                startIcon={<RestartAltRoundedIcon fontSize="small" />}
+                                                onClick={() => setAcademyConfirmAction("reset")}
+                                                data-testid="academy-reset-session-btn"
+                                                sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                            >
+                                                {academyBusy === "reset"
+                                                    ? ui.academyResettingSessionBtn
+                                                    : ui.academyResetSessionBtn}
+                                            </Button>
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="error"
+                                                disabled={academyBusy !== null}
+                                                startIcon={<PowerSettingsNewRoundedIcon fontSize="small" />}
+                                                onClick={() => setAcademyConfirmAction("end")}
+                                                data-testid="academy-end-session-btn"
+                                                sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                            >
+                                                {academyBusy === "end"
+                                                    ? ui.academyEndingSessionBtn
+                                                    : ui.academyEndSessionBtn}
+                                            </Button>
+                                        </>
+                                    )}
+                                    {status.canExtend === true && (
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="warning"
+                                            disabled={hostBusy || pendingHostAction?.action === "extend"}
+                                            startIcon={<MoreTimeRoundedIcon fontSize="small" />}
+                                            onClick={() => handleHostAction("extend")}
+                                            data-testid="training-sandbox-extend-btn"
+                                            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                        >
+                                            {pendingHostAction?.action === "extend"
+                                                ? ui.extendingSandboxBtn
+                                                : ui.extendSandboxBtn}
+                                        </Button>
+                                    )}
+                                </Stack>
+                            )}
+                            {academyControlBase && academyConfirmAction !== null && (
+                                <Box
+                                    data-testid="academy-confirm-bar"
+                                    sx={{
+                                        width: "100%",
+                                        p: 0.9,
+                                        borderRadius: 1,
+                                        bgcolor: "#ffffff",
+                                        border: "1px solid",
+                                        borderColor: academyConfirmAction === "end" ? "error.main" : "warning.main",
+                                    }}
                                 >
-                                    {pendingHostAction?.action === "extend"
-                                        ? ui.extendingSandboxBtn
-                                        : ui.extendSandboxBtn}
-                                </Button>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{ display: "block", mb: 0.6, fontWeight: 600, color: "#1e293b", lineHeight: 1.35 }}
+                                    >
+                                        {academyConfirmAction === "reset"
+                                            ? ui.academyResetConfirmPrompt
+                                            : ui.academyEndConfirmPrompt}
+                                    </Typography>
+                                    <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+                                        <Button
+                                            size="small"
+                                            variant="contained"
+                                            color={academyConfirmAction === "end" ? "error" : "warning"}
+                                            disabled={academyBusy !== null}
+                                            onClick={() => handleAcademySessionAction(academyConfirmAction)}
+                                            data-testid="academy-confirm-action-btn"
+                                            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.73rem", py: 0.2 }}
+                                        >
+                                            {academyConfirmAction === "reset"
+                                                ? ui.academyResetConfirmBtn
+                                                : ui.academyEndConfirmBtn}
+                                        </Button>
+                                        <Button
+                                            size="small"
+                                            variant="outlined"
+                                            color="inherit"
+                                            disabled={academyBusy !== null}
+                                            onClick={() => setAcademyConfirmAction(null)}
+                                            data-testid="academy-cancel-action-btn"
+                                            sx={{ textTransform: "none", fontSize: "0.73rem", py: 0.2 }}
+                                        >
+                                            {ui.academyCancelActionBtn}
+                                        </Button>
+                                    </Stack>
+                                </Box>
                             )}
                         </Stack>
                     </Alert>
+                ) : (
+                    <>
+                        <Alert
+                            severity="warning"
+                            data-testid="coach-sandbox-session-banner"
+                            sx={{
+                                mb: 1.25,
+                                py: 0.5,
+                                "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
+                            }}
+                        >
+                            <Stack spacing={0.75} alignItems="flex-start">
+                                <Box>
+                                    {ui.activeSandboxShutdownBanner(
+                                        activeShutdownSummary.durationText,
+                                        activeShutdownSummary.expiresTimeText,
+                                    )}
+                                </Box>
+                                {status.canExtend && (
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="warning"
+                                        disabled={hostBusy || pendingHostAction?.action === "extend"}
+                                        startIcon={<MoreTimeRoundedIcon fontSize="small" />}
+                                        onClick={() => handleHostAction("extend")}
+                                        data-testid="training-sandbox-extend-btn"
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.74rem", py: 0.2 }}
+                                    >
+                                        {pendingHostAction?.action === "extend"
+                                            ? ui.extendingSandboxBtn
+                                            : ui.extendSandboxBtn}
+                                    </Button>
+                                )}
+                            </Stack>
+                        </Alert>
+                        {sharedMultiBrowser && presence && (
+                            <Alert
+                                severity="warning"
+                                data-testid="coach-shared-presence-alert"
+                                sx={{
+                                    mb: 1.25,
+                                    py: 0.5,
+                                    "& .MuiAlert-message": { fontSize: "0.76rem", lineHeight: 1.38, width: "100%" },
+                                }}
+                            >
+                                <Box sx={{ fontWeight: 700, mb: 0.25 }}>
+                                    {presence.activeUsers >= 2
+                                        ? ui.sharedPresenceAlertTitleWithUsers(
+                                              presence.activeBrowsers,
+                                              presence.activeUsers,
+                                          )
+                                        : ui.sharedPresenceAlertTitle(presence.activeBrowsers)}
+                                </Box>
+                                {participantSummary && (
+                                    <Box sx={{ mb: 0.25 }}>
+                                        {ui.sharedPresenceParticipantsLine(participantSummary)}
+                                    </Box>
+                                )}
+                                <Box>{ui.sharedPresenceImpactNotice}</Box>
+                            </Alert>
+                        )}
+                    </>
                 )}
 
                 {/* Role Track Switcher */}

@@ -143,6 +143,33 @@ export interface TrainingCoachUiStrings {
     copiedNotice: string;
     certificateSuccessNotice: string;
     ttlRemainingLabel: (minutes: number) => string;
+    presenceSoloTooltip: string;
+    presenceBadgeBrowsersOnly: (browsers: number) => string;
+    presenceBadgeBrowsersAndUsers: (browsers: number, users: number) => string;
+    presenceMoreParticipants: (count: number) => string;
+    presenceSharedTooltip: (participants: string) => string;
+    sharedPresenceAlertTitle: (browsers: number) => string;
+    sharedPresenceAlertTitleWithUsers: (browsers: number, users: number) => string;
+    sharedPresenceParticipantsLine: (participants: string) => string;
+    sharedPresenceImpactNotice: string;
+    academyPersonalBadge: string;
+    academyTabsCount: (tabs: number) => string;
+    academyBadgeTooltip: (owner: string | null | undefined, idleTtlMinutes: number | null | undefined) => string;
+    academySessionNotice: (owner: string | null | undefined) => string;
+    academySessionLimitsLine: (
+        idleTtlMinutes: number | null | undefined,
+        hardDurationText: string,
+        hardExpiresAt: string | null,
+    ) => string;
+    academyResetSessionBtn: string;
+    academyResettingSessionBtn: string;
+    academyEndSessionBtn: string;
+    academyEndingSessionBtn: string;
+    academyResetConfirmPrompt: string;
+    academyEndConfirmPrompt: string;
+    academyResetConfirmBtn: string;
+    academyEndConfirmBtn: string;
+    academyCancelActionBtn: string;
 }
 
 function countPagesInParsedLayout(parsed: unknown): number {

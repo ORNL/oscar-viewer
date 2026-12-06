@@ -89,6 +89,51 @@ export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = {
         copiedNotice: "Copied to clipboard",
         certificateSuccessNotice: "Downloaded 1-page PDF Training Completion Record.",
         ttlRemainingLabel: (m) => `${m}m left`,
+        presenceSoloTooltip: "Solo session (1 browser connected)",
+        presenceBadgeBrowsersOnly: (b) => `${b} browsers connected`,
+        presenceBadgeBrowsersAndUsers: (b, u) => `${b} browsers · ${u} users`,
+        presenceMoreParticipants: (c) => `+${c} more`,
+        presenceSharedTooltip: (p) =>
+            p
+                ? `Shared sandbox — active: ${p}. Simulated alarm injections, lane edits, and track switches affect all connected browsers.`
+                : "Shared sandbox — simulated alarm injections, lane edits, and track switches affect all connected browsers.",
+        sharedPresenceAlertTitle: (b) => `Shared sandbox: ${b} browsers connected`,
+        sharedPresenceAlertTitleWithUsers: (b, u) => `Shared sandbox: ${b} browsers · ${u} users connected`,
+        sharedPresenceParticipantsLine: (p) => `Active participants: ${p}`,
+        sharedPresenceImpactNotice: "Simulated alarm injections, track switches, and track resets affect every connected browser on this shared sandbox.",
+        academyPersonalBadge: "PERSONAL ACADEMY",
+        academyTabsCount: (t) => `${t} tabs`,
+        academyBadgeTooltip: (owner, idle) => {
+            const parts = [
+                owner
+                    ? `Dedicated personal Academy container for ${owner}`
+                    : "Dedicated personal Academy container",
+            ];
+            if (typeof idle === "number" && idle > 0) {
+                parts.push(`Idle timeout: ${idle}m`);
+            }
+            parts.push("Isolated from other trainees and production");
+            return parts.join(" · ");
+        },
+        academySessionNotice: (owner) =>
+            owner
+                ? `Personal Academy session (${owner}) — fully isolated container. Your simulated alarms, lane edits, and track resets never affect other trainees.`
+                : "Personal Academy session — fully isolated container. Your simulated alarms, lane edits, and track resets never affect other trainees.",
+        academySessionLimitsLine: (idle, dur, at) => {
+            const hard = `Hard TTL: ${dur}${at ? ` (at ${at})` : ""}`;
+            return typeof idle === "number" && idle > 0
+                ? `Idle auto-stop: ${idle}m · ${hard}. Export your PDF Completion Record before ending.`
+                : `${hard}. Export your PDF Completion Record before ending.`;
+        },
+        academyResetSessionBtn: "Reset Session",
+        academyResettingSessionBtn: "Resetting...",
+        academyEndSessionBtn: "End Session",
+        academyEndingSessionBtn: "Ending...",
+        academyResetConfirmPrompt: "Reset your personal Academy container to a fresh state? All unsaved practice edits will be cleared.",
+        academyEndConfirmPrompt: "End and remove your personal Academy session now? Download your PDF Completion Record first if needed.",
+        academyResetConfirmBtn: "Confirm Reset",
+        academyEndConfirmBtn: "Confirm End",
+        academyCancelActionBtn: "Cancel",
     },
     es: {
         sandboxBadge: "ENTORNO DE PRÁCTICA",
@@ -143,6 +188,51 @@ export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = {
         copiedNotice: "Copiado al portapapeles",
         certificateSuccessNotice: "Se descargó el registro PDF de finalización de 1 página.",
         ttlRemainingLabel: (m) => `${m} min restantes`,
+        presenceSoloTooltip: "Sesión individual (1 navegador conectado)",
+        presenceBadgeBrowsersOnly: (b) => `${b} navegadores conectados`,
+        presenceBadgeBrowsersAndUsers: (b, u) => `${b} navegadores · ${u} usuarios`,
+        presenceMoreParticipants: (c) => `+${c} más`,
+        presenceSharedTooltip: (p) =>
+            p
+                ? `Entorno compartido — activos: ${p}. Las inyecciones de alarmas simuladas, ediciones de carriles y cambios de bloque afectan a todos los navegadores conectados.`
+                : "Entorno compartido — las inyecciones de alarmas simuladas, ediciones de carriles y cambios de bloque afectan a todos los navegadores conectados.",
+        sharedPresenceAlertTitle: (b) => `Entorno compartido: ${b} navegadores conectados`,
+        sharedPresenceAlertTitleWithUsers: (b, u) => `Entorno compartido: ${b} navegadores · ${u} usuarios conectados`,
+        sharedPresenceParticipantsLine: (p) => `Participantes activos: ${p}`,
+        sharedPresenceImpactNotice: "Las inyecciones de alarmas simuladas, los cambios de bloque y los reinicios afectan a todos los navegadores conectados a este entorno compartido.",
+        academyPersonalBadge: "ACADEMIA PERSONAL",
+        academyTabsCount: (t) => `${t} pestañas`,
+        academyBadgeTooltip: (owner, idle) => {
+            const parts = [
+                owner
+                    ? `Contenedor personal dedicado de Academia para ${owner}`
+                    : "Contenedor personal dedicado de Academia",
+            ];
+            if (typeof idle === "number" && idle > 0) {
+                parts.push(`Inactividad: ${idle} min`);
+            }
+            parts.push("Aislado de otros alumnos y de producción");
+            return parts.join(" · ");
+        },
+        academySessionNotice: (owner) =>
+            owner
+                ? `Sesión de Academia personal (${owner}) — contenedor totalmente aislado. Sus alarmas simuladas, ediciones y reinicios nunca afectan a otros alumnos.`
+                : "Sesión de Academia personal — contenedor totalmente aislado. Sus alarmas simuladas, ediciones y reinicios nunca afectan a otros alumnos.",
+        academySessionLimitsLine: (idle, dur, at) => {
+            const hard = `Límite máximo: ${dur}${at ? ` (a las ${at})` : ""}`;
+            return typeof idle === "number" && idle > 0
+                ? `Auto-parada por inactividad: ${idle} min · ${hard}. Exporte su PDF de finalización antes de terminar.`
+                : `${hard}. Exporte su PDF de finalización antes de terminar.`;
+        },
+        academyResetSessionBtn: "Reiniciar sesión",
+        academyResettingSessionBtn: "Reiniciando...",
+        academyEndSessionBtn: "Finalizar sesión",
+        academyEndingSessionBtn: "Finalizando...",
+        academyResetConfirmPrompt: "¿Reiniciar su contenedor personal de Academia a un estado nuevo? Se borrarán los cambios de práctica no guardados.",
+        academyEndConfirmPrompt: "¿Finalizar y eliminar ahora su sesión personal de Academia? Descargue antes su PDF de finalización si lo necesita.",
+        academyResetConfirmBtn: "Confirmar reinicio",
+        academyEndConfirmBtn: "Confirmar cierre",
+        academyCancelActionBtn: "Cancelar",
     },
     fr: {
         sandboxBadge: "BAC À SABLE DE FORMATION",
@@ -197,6 +287,51 @@ export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = {
         copiedNotice: "Copié dans le presse-papiers",
         certificateSuccessNotice: "Attestation PDF de formation (1 page) téléchargée.",
         ttlRemainingLabel: (m) => `${m} min restantes`,
+        presenceSoloTooltip: "Session individuelle (1 navigateur connecté)",
+        presenceBadgeBrowsersOnly: (b) => `${b} navigateurs connectés`,
+        presenceBadgeBrowsersAndUsers: (b, u) => `${b} navigateurs · ${u} utilisateurs`,
+        presenceMoreParticipants: (c) => `+${c} autres`,
+        presenceSharedTooltip: (p) =>
+            p
+                ? `Bac à sable partagé — actifs : ${p}. Les injections d’alarmes simulées, modifications de voies et changements de parcours affectent tous les navigateurs connectés.`
+                : "Bac à sable partagé — les injections d’alarmes simulées, modifications de voies et changements de parcours affectent tous les navigateurs connectés.",
+        sharedPresenceAlertTitle: (b) => `Bac à sable partagé : ${b} navigateurs connectés`,
+        sharedPresenceAlertTitleWithUsers: (b, u) => `Bac à sable partagé : ${b} navigateurs · ${u} utilisateurs connectés`,
+        sharedPresenceParticipantsLine: (p) => `Participants actifs : ${p}`,
+        sharedPresenceImpactNotice: "Les injections d’alarmes simulées, les changements de parcours et les réinitialisations affectent tous les navigateurs connectés à ce bac à sable partagé.",
+        academyPersonalBadge: "ACADÉMIE PERSONNELLE",
+        academyTabsCount: (t) => `${t} onglets`,
+        academyBadgeTooltip: (owner, idle) => {
+            const parts = [
+                owner
+                    ? `Conteneur d’Académie personnel dédié pour ${owner}`
+                    : "Conteneur d’Académie personnel dédié",
+            ];
+            if (typeof idle === "number" && idle > 0) {
+                parts.push(`Inactivité : ${idle} min`);
+            }
+            parts.push("Isolé des autres stagiaires et de la production");
+            return parts.join(" · ");
+        },
+        academySessionNotice: (owner) =>
+            owner
+                ? `Session d’Académie personnelle (${owner}) — conteneur entièrement isolé. Vos alarmes simulées, modifications et réinitialisations n’affectent jamais les autres stagiaires.`
+                : "Session d’Académie personnelle — conteneur entièrement isolé. Vos alarmes simulées, modifications et réinitialisations n’affectent jamais les autres stagiaires.",
+        academySessionLimitsLine: (idle, dur, at) => {
+            const hard = `Limite maximale : ${dur}${at ? ` (à ${at})` : ""}`;
+            return typeof idle === "number" && idle > 0
+                ? `Arrêt après inactivité : ${idle} min · ${hard}. Exportez votre PDF de réussite avant de terminer.`
+                : `${hard}. Exportez votre PDF de réussite avant de terminer.`;
+        },
+        academyResetSessionBtn: "Réinitialiser la session",
+        academyResettingSessionBtn: "Réinitialisation...",
+        academyEndSessionBtn: "Terminer la session",
+        academyEndingSessionBtn: "Arrêt en cours...",
+        academyResetConfirmPrompt: "Réinitialiser votre conteneur d’Académie personnel à neuf ? Toutes les modifications non exportées seront effacées.",
+        academyEndConfirmPrompt: "Terminer et supprimer votre session d’Académie personnelle maintenant ? Téléchargez votre PDF de réussite avant si besoin.",
+        academyResetConfirmBtn: "Confirmer la réinitialisation",
+        academyEndConfirmBtn: "Confirmer l’arrêt",
+        academyCancelActionBtn: "Annuler",
     },
     el: {
         sandboxBadge: "ΠΕΡΙΒΑΛΛΟΝ ΕΚΠΑΙΔΕΥΣΗΣ",
@@ -251,6 +386,51 @@ export const TRAINING_COACH_UI: Record<Locale, TrainingCoachUiStrings> = {
         copiedNotice: "Αντιγράφηκε στο πρόχειρο",
         certificateSuccessNotice: "Λήφθηκε το αρχείο PDF ολοκλήρωσης 1 σελίδας.",
         ttlRemainingLabel: (m) => `${m} λεπ. ακόμη`,
+        presenceSoloTooltip: "Ατομική συνεδρία (1 πρόγραμμα περιήγησης συνδεδεμένο)",
+        presenceBadgeBrowsersOnly: (b) => `${b} συνδεδεμένοι περιηγητές`,
+        presenceBadgeBrowsersAndUsers: (b, u) => `${b} περιηγητές · ${u} χρήστες`,
+        presenceMoreParticipants: (c) => `+${c} ακόμη`,
+        presenceSharedTooltip: (p) =>
+            p
+                ? `Κοινόχρηστο περιβάλλον — ενεργοί: ${p}. Οι εικονικοί συναγερμοί, οι αλλαγές λωρίδων και οι αλλαγές ενότητας επηρεάζουν όλα τα συνδεδεμένα προγράμματα περιήγησης.`
+                : "Κοινόχρηστο περιβάλλον — οι εικονικοί συναγερμοί, οι αλλαγές λωρίδων και οι αλλαγές ενότητας επηρεάζουν όλα τα συνδεδεμένα προγράμματα περιήγησης.",
+        sharedPresenceAlertTitle: (b) => `Κοινόχρηστο περιβάλλον: ${b} συνδεδεμένοι περιηγητές`,
+        sharedPresenceAlertTitleWithUsers: (b, u) => `Κοινόχρηστο περιβάλλον: ${b} περιηγητές · ${u} συνδεδεμένοι χρήστες`,
+        sharedPresenceParticipantsLine: (p) => `Ενεργοί συμμετέχοντες: ${p}`,
+        sharedPresenceImpactNotice: "Οι εγχύσεις εικονικών συναγερμών, οι αλλαγές ενότητας και οι επαναφορές επηρεάζουν κάθε συνδεδεμένο περιηγητή σε αυτό το κοινόχρηστο περιβάλλον.",
+        academyPersonalBadge: "ΠΡΟΣΩΠΙΚΗ ΑΚΑΔΗΜΙΑ",
+        academyTabsCount: (t) => `${t} καρτέλες`,
+        academyBadgeTooltip: (owner, idle) => {
+            const parts = [
+                owner
+                    ? `Αποκλειστικό προσωπικό κοντέινερ Ακαδημίας για ${owner}`
+                    : "Αποκλειστικό προσωπικό κοντέινερ Ακαδημίας",
+            ];
+            if (typeof idle === "number" && idle > 0) {
+                parts.push(`Αδράνεια: ${idle} λεπ.`);
+            }
+            parts.push("Απομονωμένο από άλλους εκπαιδευόμενους και την παραγωγή");
+            return parts.join(" · ");
+        },
+        academySessionNotice: (owner) =>
+            owner
+                ? `Προσωπική συνεδρία Ακαδημίας (${owner}) — πλήρως απομονωμένο κοντέινερ. Οι εικονικοί συναγερμοί, οι αλλαγές και οι επαναφορές σας δεν επηρεάζουν άλλους εκπαιδευόμενους.`
+                : "Προσωπική συνεδρία Ακαδημίας — πλήρως απομονωμένο κοντέινερ. Οι εικονικοί συναγερμοί, οι αλλαγές και οι επαναφορές σας δεν επηρεάζουν άλλους εκπαιδευόμενους.",
+        academySessionLimitsLine: (idle, dur, at) => {
+            const hard = `Μέγιστο όριο: ${dur}${at ? ` (στις ${at})` : ""}`;
+            return typeof idle === "number" && idle > 0
+                ? `Αυτόματη διακοπή αδράνειας: ${idle} λεπ. · ${hard}. Εξαγάγετε το PDF ολοκλήρωσης πριν από τη λήξη.`
+                : `${hard}. Εξαγάγετε το PDF ολοκλήρωσης πριν από τη λήξη.`;
+        },
+        academyResetSessionBtn: "Επαναφορά συνεδρίας",
+        academyResettingSessionBtn: "Επαναφορά...",
+        academyEndSessionBtn: "Τερματισμός συνεδρίας",
+        academyEndingSessionBtn: "Τερματισμός...",
+        academyResetConfirmPrompt: "Επαναφορά του προσωπικού κοντέινερ Ακαδημίας σε αρχική κατάσταση; Όλες οι μη αποθηκευμένες αλλαγές εξάσκησης θα διαγραφούν.",
+        academyEndConfirmPrompt: "Τερματισμός και διαγραφή της προσωπικής συνεδρίας Ακαδημίας τώρα; Κατεβάστε πρώτα το PDF ολοκλήρωσης αν το χρειάζεστε.",
+        academyResetConfirmBtn: "Επιβεβαίωση επαναφοράς",
+        academyEndConfirmBtn: "Επιβεβαίωση τερματισμού",
+        academyCancelActionBtn: "Ακύρωση",
     },
 };
 
