@@ -157,6 +157,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 1,
                 route: '/national-view?tab=oversight',
                 routeLabels: localizedFromCatalog('whatsNew420OperatorAssessmentRouteLabel'),
+                videoGuideSlug: '38-operator-assessment-and-bulk-oversight',
             },
             {
                 id: 'multi-year-operational-analytics',
@@ -166,6 +167,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 1,
                 route: '/national-view?tab=analytics',
                 routeLabels: localizedFromCatalog('whatsNew420OperationalAnalyticsRouteLabel'),
+                videoGuideSlug: '39-multi-year-operational-analytics-and-fleet-benchmarking',
             },
             {
                 id: 'post-maintenance-verification',
@@ -175,6 +177,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 2,
                 route: '/health?tab=issues',
                 routeLabels: localizedFromCatalog('whatsNew420PostMaintVerificationRouteLabel'),
+                videoGuideSlug: '37-predictive-subsystem-health',
             },
             {
                 id: 'cross-site-fleet-benchmarking',
@@ -184,6 +187,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 2,
                 route: '/national-view?tab=benchmark',
                 routeLabels: localizedFromCatalog('whatsNew420FleetBenchmarkRouteLabel'),
+                videoGuideSlug: '39-multi-year-operational-analytics-and-fleet-benchmarking',
             },
             {
                 id: 'visual-20-rule-threshold-editor',
@@ -193,6 +197,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 2,
                 route: '/extensions?tab=diagnostics',
                 routeLabels: localizedFromCatalog('whatsNew420VisualRuleEditorRouteLabel'),
+                videoGuideSlug: '40-visual-diagnostic-rule-editor-and-host-admin-console',
             },
             {
                 id: 'zero-ssh-host-admin-console',
@@ -202,6 +207,7 @@ export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
                 helpTab: 2,
                 route: '/health?tab=infrastructure',
                 routeLabels: localizedFromCatalog('whatsNew420ZeroSshHostAdminRouteLabel'),
+                videoGuideSlug: '40-visual-diagnostic-rule-editor-and-host-admin-console',
             },
         ],
     },
