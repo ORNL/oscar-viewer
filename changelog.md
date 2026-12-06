@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **OSCAR 4.2.0 (Ramen) Metadata, What's New & 4-Language Help/Glossary Synchronization:** Bumped `CURRENT_WHATS_NEW_RELEASE_ID` to `'4.2.0'` and prepended the 4-language (`en`, `es`, `fr`, `el`) `4.2.0 (Ramen)` release entry covering all 6 Milestone #12 capabilities (`WhatsNewCatalog.ts` + 20 `whatsNew420*` keys in `src/locales/{en,es,fr,el}.json`); updated `HelpDialog.tsx` (`OSCAR 4.2.0`) across all 4 locales with updated console page cards, `OPERATIONAL_ANALYTICS` & `OPERATOR_ASSESSMENT` report cards, and 6 new glossary entries; synchronized `4.2.0` fallback metadata (`SupportDiagnostics.ts`, `SystemUpdateCard.tsx`, `UsersAccessManager.tsx`, `README.md`) and Cypress assertions (`TrainingSandboxCoach.cy.tsx`).
+- **OSCAR 4.2.0 (Ramen) 40-Guide Video Catalog Integration (`VideoGuidesCatalog.ts`, `HelpDialog.tsx`, `WhatsNewCatalog.ts`):** Refreshed Video Guide `#37` (`71s`, Post-Maintenance Verification, NMT Handoff, Fleet Matrix, 20 Assessment Rules & 10-year Seasonal/YoY Stability) and added new Video Guides `#38` (Operator Assessment & Bulk Oversight, `44s`), `#39` (Multi-Year Operational Analytics & Cross-Site Fleet Benchmarking, `51.5s`), and `#40` (Visual 20-Rule Diagnostic Editor & Zero-SSH Host Administration, `57s`) across all 4 locales (`en`, `es`, `fr`, `el`) — bringing the bundled inline catalog to `40` captioned guides with contextual route/card/report/glossary wiring and What's New inline video triggers.
 
 ## 4.1.3 (Beignet) - 2026-12-05
 

@@ -32,8 +32,8 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         setTrainingSandboxRuntimeActiveForTests(false);
     });
 
-    it("maps all 23 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 37-guide entries", () => {
-        expect(VIDEO_GUIDES_CATALOG.length).to.equal(37);
+    it("maps all 23 curriculum labs across 3 role tracks with complete 4-locale copy, key terms, pitfalls, and valid 40-guide entries", () => {
+        expect(VIDEO_GUIDES_CATALOG.length).to.equal(40);
         expect(getVideoGuideBySlug("30-zero-login-github-system-update")?.badge).to.equal("30");
         expect(getVideoGuideBySlug("31-bare-metal-autoinstall-usb-creator")?.badge).to.equal("31");
         expect(getVideoGuideBySlug("32-custom-widget-dashboards")?.badge).to.equal("32");
@@ -42,6 +42,9 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         expect(getVideoGuideBySlug("35-federation-hub-setup-site-connect-and-patching")?.badge).to.equal("35");
         expect(getVideoGuideBySlug("36-ups-monitoring-and-controlled-shutdown")?.badge).to.equal("36");
         expect(getVideoGuideBySlug("37-predictive-subsystem-health")?.badge).to.equal("37");
+        expect(getVideoGuideBySlug("38-operator-assessment-and-bulk-oversight")?.badge).to.equal("38");
+        expect(getVideoGuideBySlug("39-multi-year-operational-analytics-and-fleet-benchmarking")?.badge).to.equal("39");
+        expect(getVideoGuideBySlug("40-visual-diagnostic-rule-editor-and-host-admin-console")?.badge).to.equal("40");
         const guide28 = getVideoGuideBySlug("28-hands-on-training-sandbox");
         expect(guide28).to.not.equal(undefined);
         expect(guide28?.badge).to.equal("28");
@@ -741,6 +744,12 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="whats-new-item-zero-ssh-host-admin-console"]')
             .should("contain.text", "Zero-SSH Host Administration Console")
             .and("contain.text", "/health?tab=infrastructure");
+        cy.get('[data-testid="whats-new-watch-operator-assessment-oversight"]').should("contain.text", "#38");
+        cy.get('[data-testid="whats-new-watch-multi-year-operational-analytics"]').should("contain.text", "#39");
+        cy.get('[data-testid="whats-new-watch-post-maintenance-verification"]').should("contain.text", "#37");
+        cy.get('[data-testid="whats-new-watch-cross-site-fleet-benchmarking"]').should("contain.text", "#39");
+        cy.get('[data-testid="whats-new-watch-visual-20-rule-threshold-editor"]').should("contain.text", "#40");
+        cy.get('[data-testid="whats-new-watch-zero-ssh-host-admin-console"]').should("contain.text", "#40");
         cy.get('[data-testid="whats-new-release-4.1.3"]')
             .should("be.visible")
             .and("contain.text", "Beignet")
@@ -782,6 +791,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             expect(window.localStorage.getItem(OSCAR_LAST_SEEN_RELEASE_KEY)).to.equal(CURRENT_WHATS_NEW_RELEASE_ID);
             expect(shouldShowWhatsNewBadge()).to.equal(false);
         });
+
+        // Clicking Watch #38 on a v4.2.0 What's New card opens the inline player with 4 caption tracks
+        cy.get('[data-testid="whats-new-watch-operator-assessment-oversight"]').click();
+        cy.get('[data-testid="help-inline-video-player"]').should("be.visible").and("contain.text", "#38");
+        cy.get('[data-testid="help-video-element"] source')
+            .should("have.attr", "src", "/video-guides/videos/38-operator-assessment-and-bulk-oversight.mp4");
+        cy.get('[data-testid="help-video-element"] track').should("have.length", 4);
 
         // Clicking Watch #34 opens the inline player directly inside HelpDialog
         cy.get('[data-testid="whats-new-watch-training-sandbox-extend-and-video-34"]').click();
