@@ -326,6 +326,7 @@ export default function EventTable({
     const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
     const [allFilteredSelected, setAllFilteredSelected] = useState(false);
     const [allFilteredTotal, setAllFilteredTotal] = useState(0);
+    const [allFilteredNeutronTotal, setAllFilteredNeutronTotal] = useState(0);
     const [excludedKeys, setExcludedKeys] = useState<Set<string>>(new Set());
     const [postSelectionKeys, setPostSelectionKeys] = useState<Set<string>>(new Set());
 
@@ -770,6 +771,12 @@ export default function EventTable({
         filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true", "adjudicatedIdsCount=0"),
     })), [queryPlans]);
 
+    const bulkNeutronQueryPlans = useMemo<QueryPlan[]>(() => queryPlans.map(plan => ({
+        ...plan,
+        key: `${plan.key}\u001fbulk-neutron-eligible`,
+        filter: combineServerFilters(plan.filter, "neutronAlarm=true", "adjudicatedIdsCount=0"),
+    })), [queryPlans]);
+
     const filterPhenomenonTimeBounds = useMemo(
         () => extractFilterPhenomenonTimeBounds(filter),
         [filter],
@@ -1174,6 +1181,7 @@ export default function EventTable({
         setPostSelectionKeys(new Set());
         setAllFilteredSelected(false);
         setAllFilteredTotal(0);
+        setAllFilteredNeutronTotal(0);
         allFilteredCutoffRef.current = null;
         failedBulkRef.current = [];
     }, []);
@@ -1538,10 +1546,21 @@ export default function EventTable({
 
     const selectedNeutronCount = useMemo(() => {
         if (allFilteredSelected) {
-            return activePageSourceRows
-                .filter(row => row.status !== "None" && !row.adjudicatedIds?.length)
-                .filter(row => !excludedKeys.has(eventSelectionKey(row)) && !postSelectionKeys.has(eventSelectionKey(row)))
-                .reduce((sum, row) => sum + (isNeutronAlarmStatus(row.status) ? 1 : 0), 0);
+            let activePageByKey: Map<string, EventTableData> | null = null;
+            let excludedNeutronCount = 0;
+            for (const key of excludedKeys) {
+                let event = eventCacheRef.current.get(key);
+                if (!event) {
+                    if (!activePageByKey) {
+                        activePageByKey = new Map(activePageSourceRows.map(row => [eventSelectionKey(row), row]));
+                    }
+                    event = activePageByKey.get(key);
+                }
+                if (event && isNeutronAlarmStatus(event.status)) {
+                    excludedNeutronCount += 1;
+                }
+            }
+            return Math.min(selectedCount, Math.max(0, allFilteredNeutronTotal - excludedNeutronCount));
         }
         let count = 0;
         for (const key of selectedKeys) {
@@ -1551,7 +1570,7 @@ export default function EventTable({
             }
         }
         return count;
-    }, [activePageSourceRows, allFilteredSelected, excludedKeys, postSelectionKeys, selectedKeys]);
+    }, [activePageSourceRows, allFilteredNeutronTotal, allFilteredSelected, excludedKeys, selectedCount, selectedKeys]);
 
     const unreadVisibleCount = useMemo(
         () => (isAlarmTable ? rows.reduce((sum, row) => sum + (isRowUnread(row) ? 1 : 0), 0) : 0),
@@ -2069,12 +2088,14 @@ export default function EventTable({
     const selectAllFilteredAlarms = async () => {
         const cutoff = advanceSnapshotCutoff();
         if (isVehicleSearchMode) {
-            const total = vehicleFilteredRows
+            const eligibleRows = vehicleFilteredRows
                 .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
-                .filter(event => !effectiveUnreadOnly || isRowUnread(event))
-                .length;
+                .filter(event => !effectiveUnreadOnly || isRowUnread(event));
+            const total = eligibleRows.length;
+            const neutronTotal = eligibleRows.filter(event => isNeutronAlarmStatus(event.status)).length;
             allFilteredCutoffRef.current = cutoff;
             setAllFilteredTotal(total);
+            setAllFilteredNeutronTotal(neutronTotal);
             setAllFilteredSelected(true);
             setSelectedKeys(new Set());
             setExcludedKeys(new Set());
@@ -2083,8 +2104,12 @@ export default function EventTable({
         }
         setLoading(true);
         try {
-            const counts = await runWithConcurrency(bulkQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true));
+            const [counts, neutronCounts] = await Promise.all([
+                runWithConcurrency(bulkQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true)),
+                runWithConcurrency(bulkNeutronQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true)),
+            ]);
             let total = counts.reduce((sum, count) => sum + count, 0);
+            let neutronTotal = neutronCounts.reduce((sum, count) => sum + count, 0);
             if (
                 effectiveUnreadOnly
                 && postWatermarkReadKeysSummary.hasPostWatermarkKeys
@@ -2096,10 +2121,13 @@ export default function EventTable({
                     if (count <= 0) return [];
                     return fetchPlanRows(plan, count, 0, cutoff, undefined, false);
                 });
-                total = deduplicateEvents(planRows.flat()).filter(isRowUnread).length;
+                const unreadRows = deduplicateEvents(planRows.flat()).filter(isRowUnread);
+                total = unreadRows.length;
+                neutronTotal = unreadRows.filter(row => isNeutronAlarmStatus(row.status)).length;
             }
             allFilteredCutoffRef.current = cutoff;
             setAllFilteredTotal(total);
+            setAllFilteredNeutronTotal(Math.min(total, neutronTotal));
             setAllFilteredSelected(true);
             setSelectedKeys(new Set());
             setExcludedKeys(new Set());
@@ -2176,6 +2204,7 @@ export default function EventTable({
         }
         setAllFilteredSelected(false);
         setAllFilteredTotal(0);
+        setAllFilteredNeutronTotal(0);
         allFilteredCutoffRef.current = null;
         setExcludedKeys(new Set());
         setPostSelectionKeys(new Set());

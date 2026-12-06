@@ -1,9 +1,17 @@
 import React from "react";
+import {configureStore} from "@reduxjs/toolkit";
+import {Provider} from "react-redux";
+import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
+import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
+import EventTable from "../../src/app/_components/event-table/EventTable";
 import BulkAdjudicationDialog, {
     BulkAdjudicationSummary,
 } from "../../src/app/_components/event-table/BulkAdjudicationDialog";
 import ReportTypeSelect from "../../src/app/_components/reportgen/ReportTypeSelector";
+import eventDataReducer from "../../src/lib/state/EventDataSlice";
+import oscarClientReducer from "../../src/lib/state/OSCARClientSlice";
+import eventPreviewReducer from "../../src/lib/state/EventPreviewSlice";
 import {
     adjudicateEvents,
     BulkAdjudicationValues,
@@ -308,5 +316,194 @@ describe("BulkAdjudicationDialog guardrails & Admin report RBAC", () => {
         cy.get('[role="combobox"]').click();
         cy.get('[data-testid="report-type-operator-assessment"]').should("exist").click();
         cy.wrap(onSelect).should("have.been.calledWith", "OPERATOR_ASSESSMENT");
+    });
+
+    it("uses server-wide O(1) Neutron /count (412) instead of Page 0 row count (15) under Select all filtered, and decrements to 411 when unchecking 1 Neutron row", () => {
+        cy.viewport(1400, 900);
+
+        const page0NeutronRows = Array.from({length: 15}, (_, idx) => {
+            const num = idx + 1;
+            const isoStart = new Date(Date.UTC(2026, 11, 5, 12, 0, num)).toISOString();
+            const isoEnd = new Date(Date.UTC(2026, 11, 5, 12, 0, num + 2)).toISOString();
+            return {
+                id: `obs-neutron-${num}`,
+                properties: {
+                    id: `obs-neutron-${num}`,
+                    "datastream@id": "ds-occ-1",
+                    "foi@id": "foi-lane-1",
+                },
+                resultTime: isoEnd,
+                phenomenonTime: isoStart,
+                result: {
+                    occupancyCount: String(1000 + num),
+                    startTime: isoStart,
+                    endTime: isoEnd,
+                    maxGamma: 850,
+                    maxNeutron: 14,
+                    gammaAlarm: true,
+                    neutronAlarm: true,
+                    adjudicatedIds: [],
+                    videoPaths: [],
+                },
+            };
+        });
+
+        let neutronCountCalls = 0;
+        cy.intercept("GET", "**/observations/count*", (req) => {
+            const parsed = new URL(req.url);
+            const filter = parsed.searchParams.get("filter") ?? "";
+            if (filter.includes("gammaAlarm=true AND neutronAlarm=true")) {
+                req.reply({statusCode: 200, body: {count: 200}});
+                return;
+            }
+            if (filter.includes("gammaAlarm=false AND neutronAlarm=true")) {
+                req.reply({statusCode: 200, body: {count: 212}});
+                return;
+            }
+            if (filter.includes("gammaAlarm=true AND neutronAlarm=false")) {
+                req.reply({statusCode: 200, body: {count: 2516}});
+                return;
+            }
+            if (filter.includes("(neutronAlarm=true)") || filter === "neutronAlarm=true") {
+                neutronCountCalls += 1;
+                req.reply({statusCode: 200, body: {count: 412}});
+                return;
+            }
+            if (filter.includes("gammaAlarm=true OR neutronAlarm=true")) {
+                req.reply({statusCode: 200, body: {count: 2928}});
+                return;
+            }
+            req.reply({statusCode: 200, body: {count: 2928}});
+        }).as("obsCount");
+
+        const mockReadStateFetch = async () =>
+            new Response(
+                JSON.stringify({
+                    schemaVersion: 1,
+                    revision: 1,
+                    updatedAt: new Date().toISOString(),
+                    lanes: {},
+                }),
+                {status: 200, headers: {ETag: '"rev-1"', "Content-Type": "application/json"}},
+            );
+
+        const fakeNode: any = {
+            id: "node-neutron-bulk-test",
+            name: "Port Alpha",
+            address: "127.0.0.1",
+            port: 8282,
+            isDefaultNode: true,
+            oshPathRoot: "/sensorhub",
+            bucketsEndpoint: "/buckets",
+            getConnectedSystemsEndpoint: () => "https://node.example/sensorhub/api",
+            getBasicAuthHeader: () => ({}),
+            fetchNodeControlStreams: async () => [],
+            fetchDataStreamWithObservedProperty: async () => undefined,
+            getObservationsApi: async () => ({
+                searchObservations: async (obsFilter: any) => {
+                    const filterStr = decodeURIComponent(obsFilter?.props?.filter ?? "");
+                    const matched = filterStr.includes("gammaAlarm=true AND neutronAlarm=true")
+                        ? page0NeutronRows
+                        : [];
+                    return {
+                        fetchData: async () => matched,
+                    };
+                },
+            }),
+        };
+
+        const fakeLane: any = {
+            laneName: "Lane1",
+            parentNode: fakeNode,
+            isRS350Backpack: false,
+            datastreams: [
+                {
+                    properties: {
+                        id: "ds-occ-1",
+                        "system@id": "sys-Lane1",
+                        observedProperties: [{definition: OCCUPANCY_PILLAR_DEF}],
+                    },
+                },
+            ],
+            controlStreams: [],
+            datastreamSourceMap: new Map(),
+            findDataStreamByObsProperty: () => null,
+            lookupSystemIdFromDataStreamId: () => "sys-Lane1",
+        };
+
+        const laneMap = new Map<string, any>([["Lane1", fakeLane]]);
+        const store = configureStore({
+            reducer: {
+                eventLogSlice: eventDataReducer,
+                oscarClientSlice: oscarClientReducer,
+                eventPreview: eventPreviewReducer,
+            },
+            middleware: getDefault => getDefault({serializableCheck: false}),
+        });
+        const mockRouter: any = {
+            push: cy.stub(),
+            replace: cy.stub(),
+            prefetch: cy.stub(),
+            back: cy.stub(),
+            forward: cy.stub(),
+            refresh: cy.stub(),
+        };
+
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <Provider store={store}>
+                    <LanguageProvider>
+                        <DataSourceContext.Provider
+                            value={{
+                                laneMapRef: {current: laneMap},
+                                laneMapReady: true,
+                                readyLaneNames: new Set(["Lane1"]),
+                                activeViewKey: null,
+                                viewError: null,
+                                scopedHref: (href: string) => href,
+                            } as any}
+                        >
+                            <EventTable
+                                tableMode="alarmtable"
+                                laneMap={laneMap}
+                                readStateFetch={mockReadStateFetch}
+                            />
+                        </DataSourceContext.Provider>
+                    </LanguageProvider>
+                </Provider>
+            </AppRouterContext.Provider>,
+        );
+
+        // Wait for Page 0 (15 rows) to populate
+        cy.get(".MuiDataGrid-row").should("have.length", 15);
+
+        // Click "Select all filtered" (selects all 2,928 alarms + fetches O(1) Neutron /count = 412)
+        cy.contains("button", /select all filtered/i).click();
+
+        // Open Bulk Adjudication dialog and assert full server-wide 412 Neutron count (not Page 0's 15)
+        cy.contains("button", /adjudicate.*2,?928/i).should("be.visible").click();
+        cy.get('[data-testid="bulk-neutron-warning-alert"]')
+            .should("be.visible")
+            .and("contain.text", "412")
+            .and("not.contain.text", "15 Neutron");
+        cy.get('[data-testid="bulk-neutron-confirm-checkbox"]')
+            .closest("label")
+            .should("contain.text", "412");
+        cy.then(() => {
+            expect(neutronCountCalls).to.be.at.least(1);
+        });
+
+        // Close dialog, uncheck 1 Neutron row on Page 0, and verify Neutron count decrements to 411
+        cy.contains("button", /^cancel$/i).click();
+        cy.get('[data-testid="bulk-neutron-warning-alert"]').should("not.exist");
+
+        cy.get('.MuiDataGrid-row [type="checkbox"]').first().click();
+        cy.contains("button", /adjudicate.*2,?927/i).should("be.visible").click();
+        cy.get('[data-testid="bulk-neutron-warning-alert"]')
+            .should("be.visible")
+            .and("contain.text", "411");
+        cy.get('[data-testid="bulk-neutron-confirm-checkbox"]')
+            .closest("label")
+            .should("contain.text", "411");
     });
 });
