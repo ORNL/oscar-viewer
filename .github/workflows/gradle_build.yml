@@ -39,10 +39,11 @@ jobs:
       - name: Audit production and development dependencies
         run: npm run audit:dependencies
 
-      - name: Validate dependency policy and locale catalogs
+      - name: Validate dependency policy, locale catalogs, and UI invariants
         run: |
           npm run validate:dependencies
           npm run validate:locales
+          npm run validate:invariants
 
       - name: Check TypeScript
         run: npm run lint
