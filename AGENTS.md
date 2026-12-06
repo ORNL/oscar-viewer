@@ -25,9 +25,13 @@ Both human contributors and AI coding agents (`Codex`, `Claude Code`, `Gemini` /
    - Acquire realtime `osh-js` stream connections exclusively via [`acquireSharedConnection`](src/lib/data/oscar/SharedConnectionPool.ts) and release both the callback (`removeRealtimeEventSubscription`) and lease (`lease.release()`) in `useEffect` cleanup. Never call `source.connect()` / `source.disconnect()` directly on shared lane datasources.
 5. **Scoped Multi-View & Zero-Reload Static RSC Navigation (`scopedHref` & `ensureTrailingSlashRoute`):**
    - Preserve `?view=<scope>` query parameters and canonical trailing slashes (`trailingSlash: true` in [`next.config.js`](next.config.js)) across internal navigation using `scopedHref(...)` / `ensureTrailingSlashRoute(...)` in [`DataSourceContext.tsx`](src/app/contexts/DataSourceContext.tsx) and [`Navbar.tsx`](src/app/_components/Navbar.tsx) so Next.js fetches `<route>/index.txt` without falling back to MPA document reloads that drop in-memory Federation Service Tokens.
-6. **4-Locale Translation Parity (`en`, `es`, `fr`, `el`):**
-   - Every user-visible string added to `src/locales/en.json` **must** have matching keys and placeholders in `es.json`, `fr.json`, and `el.json`, verified by `npm run validate:locales` (`node scripts/validate-locales.js`).
-   - Inline 4-locale catalogs in [`HelpDialog.tsx`](src/app/_components/HelpDialog.tsx), [`VideoGuidesCatalog.ts`](src/lib/data/oscar/VideoGuidesCatalog.ts), and **all built-in predictive/diagnostic rule titles, descriptions, parameter descriptions, and unit suffixes** in [`DiagnosticsRuleTranslations.ts`](src/lib/data/oscar/DiagnosticsRuleTranslations.ts) must ship complete `en`/`es`/`fr`/`el` translations (with graceful backend fallback for custom SPI rules) and wrap long localized labels cleanly onto multiple lines instead of mid-word ellipsis truncation.
+6. **Pluggable Locale Registry, Lazy Per-Locale JSON Packs & Built-In RTL Foundation:**
+   - [`src/locales/registry.json`](src/locales/registry.json) (consumed via [`src/lib/i18n/localeRegistry.ts`](src/lib/i18n/localeRegistry.ts)) is the single declarative source of truth for supported languages (`code`, `nativeName`, `englishName`, `dir`, `tier`, `dayjsLocale`, `hasManual`, `hasPdfManual`, `hasVideoCaptions`).
+   - All user-visible strings live in 6 lazy-loaded per-locale JSON packs under `src/locales/<lang>/`: `ui.json`, `diagnostics.json`, `rules.json`, `help.json`, `training.json`, and `admin.json`. Only English (`en`) is statically imported for instant zero-flash fallback; non-English packs load on demand via [`src/lib/i18n/localeLoader.ts`](src/lib/i18n/localeLoader.ts) so initial JS bundle size stays flat regardless of language count.
+   - **Never** add new inline multi-language dictionaries inside `.ts`/`.tsx` files; add English keys to `src/locales/en/*.json` and translate per-locale JSON packs instead.
+   - Two-tier validation via `npm run validate:locales` ([`scripts/validate-locales.js`](scripts/validate-locales.js)): `"tier": "full"` locales (`en`, `es`, `fr`, `el`) enforce strict **100% key and `{placeholder}` parity** across all 6 packs; `"tier": "ui"` locales enforce valid JSON, zero unknown keys, exact `{placeholder}` parity, and `>= 95%` coverage with graceful English fallback for omitted keys.
+   - Scaffold new languages (LTR or RTL) in one command via `npm run locale:add -- --code <code> --native "<Native>" --english "<English>" --dir <ltr|rtl> --tier <ui|full>` ([`scripts/add-locale.js`](scripts/add-locale.js)).
+   - **RTL & CSS Logical Properties Rule:** [`LanguageContext.tsx`](src/app/contexts/LanguageContext.tsx) syncs `<html dir="ltr|rtl">`, [`providers.tsx`](src/app/providers.tsx) wires `direction` into MUI `getTheme(...)` and mounts Emotion's [`RtlCacheBoundary`](src/app/style/RtlProvider.tsx) (`stylis-plugin-rtl`) **only when `dir === 'rtl'`** (zero LTR runtime cost). All plain `.css` files (which bypass Emotion) **must** use CSS logical properties (`margin-inline-start`, `margin-inline-end`, `padding-inline`, `inset-inline-start`, `inset-inline-end`, `text-align: start`) rather than physical `left`/`right` properties, and long localized labels must wrap cleanly rather than truncating mid-word.
 7. **Pagination-Scope & Aggregate-Truth Invariant ([`EventTable.tsx`](src/app/_components/event-table/EventTable.tsx), [`StatusTable.tsx`](src/app/_components/lane-view/StatusTable.tsx), [`VehiclePassComparisonDialog.tsx`](src/app/_components/vehicle/VehiclePassComparisonDialog.tsx)):**
    - **Never** compute multi-page selection totals, bulk-action target sets, Neutron confirmation counts, badge counts, or summary chips from only the currently rendered page (`activePageSourceRows` / Page 0 slice) when `Select all filtered` or a client-side filter (such as an UpSet mask or Vehicle Search) is active.
    - Always scope counts and enumerations strictly to the exact active filter/mask set (via O(1) ConSys `/observations/count` or the full filtered in-memory set, pruning/clearing hidden selections whenever an UpSet or scope filter narrows visible rows).
@@ -50,7 +54,22 @@ Both human contributors and AI coding agents (`Codex`, `Claude Code`, `Gemini` /
 
 ---
 
-## 2. Planned `v3.12.0` Feature Blueprints
+## 2. Repository Folder Map (Milestone #14 Modular Architecture)
+
+| Path | Responsibility |
+| --- | --- |
+| [`src/locales/registry.json`](src/locales/registry.json) & `src/locales/<lang>/` | Declarative locale registry (`en`, `es`, `fr`, `el`, plus any future LTR/RTL packs) and 6 lazy JSON packs per language (`ui`, `diagnostics`, `rules`, `help`, `training`, `admin`). |
+| [`src/lib/i18n/`](src/lib/i18n/localeRegistry.ts) | `localeRegistry.ts` (metadata, fallback resolution, template interpolation), `localeLoader.ts` (cached dynamic pack loader + `useLocaleBundle` hook), and `localePackTypes.ts`. |
+| [`src/app/style/`](src/app/style/theme.ts) | `theme.ts` (`getTheme(mode, direction)`), `RtlProvider.tsx` (lazy Emotion `stylis-plugin-rtl` cache activated only for `dir === 'rtl'`), and `global.css`. |
+| [`src/app/_components/extensions/panels/`](src/app/_components/extensions/panels/) | Decomposed Runtime Extensions domain panels (`Ocr`, `Maps`, `Spectroscopy`, `Ca`, `PolicyPack`, `Eml`, `CargoNii`, `Diagnostics`) orchestrated by `RuntimeExtensionsManager.tsx`. |
+| [`src/app/_components/users/panels/`](src/app/_components/users/panels/) | Decomposed Users & Access panels (`MyAccountPasskeys`, `UsersRoles`, `FederationTokens`, `SignInSsoPolicy`, `BackupRecovery`, `SystemUpdateHub`) orchestrated by `UsersAccessManager.tsx`. |
+| [`src/app/_components/health/host-admin/`](src/app/_components/health/host-admin/) | Decomposed Zero-SSH Host Admin cards (`StatusHeader`, `Tls`, `Ups`, `RemoteAccess`, `Archive`, `Discovery`, `SystemLogs`, `RecentTasksStrip`) orchestrated by `HostAdminConsole.tsx`. |
+| [`src/app/_components/event-table/`](src/app/_components/event-table/) | Decomposed Event Table helpers (`eventTableHelpers.ts`, `eventTableColumns.tsx`), domain hooks (`useEventTableBulkActions`, `useEventTableUnreadReconciliation`, `useEventTableUpSet`, `useEventTableVehicleSearch`, `useVehicleOcrMap`), and presentation dialogs/panels. |
+| [`scripts/`](scripts/) | Governance & i18n tooling: `validate-locales.js` (two-tier validator), `add-locale.js` (`npm run locale:add` scaffolder), `validate-ui-invariants.js`, `verify-dependencies.js`, `audit-dependencies.js`, and bundle/manifest verifiers. |
+
+---
+
+## 3. Planned `v3.12.0` Feature Blueprints
 
 ### A. Mobile Detector System UI (`ORNL/oscar-viewer#49`)
 Collaborate on shared branch `feat/v3.12.0-mobile-detector-system` rebased onto `main` (`v3.11.15`+):
@@ -65,15 +84,18 @@ Collaborate on shared branch `feat/v3.12.0-custom-dashboards` rebased onto `main
 
 ---
 
-## 3. Branch Workflow & Required Local Verification
+## 4. Branch Workflow & Required Local Verification
 
 Review-group developers have **Write (branch-maintainer)** access to push and collaborate directly on shared feature/fix branches in `ORNL/oscar-viewer` (`feat/*`, `fix/*`), running `.github/workflows/ci.yml` automatically. Merging to `main` and pushing `v*` tags are restricted to the Repository Admin.
 
 Run before opening or updating a PR:
 
 ```bash
+npm run audit:dependencies
+npm run validate:dependencies
 npm run validate:locales
+npm run validate:invariants
 npm run lint
 npm run build
-npx cypress run --component --browser chrome
+npm run test:component
 ```

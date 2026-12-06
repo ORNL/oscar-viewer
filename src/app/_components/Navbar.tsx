@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import {useEffect, useState} from 'react';
-import {CSSObject, styled, Theme} from '@mui/material/styles';
+import {CSSObject, styled, Theme, useTheme} from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import MuiDrawer from '@mui/material/Drawer';
 import MuiAppBar, {AppBarProps as MuiAppBarProps} from '@mui/material/AppBar';
@@ -14,6 +14,7 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -205,6 +206,7 @@ export default function Navbar({
     onAcademyRedirect?: (url: string) => void;
 }) {
     const { isDesktop } = useBreakpoint();
+    const theme = useTheme();
 
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null); // Anchor element for settings menu
     const settingsMenuOpen = Boolean(settingsAnchorEl); // Open state for settings menu
@@ -766,7 +768,7 @@ export default function Navbar({
         <>
             <DrawerHeader>
                 <IconButton onClick={handleDrawerClose} aria-label={t('closeDrawer')}>
-                    <ChevronLeftIcon/>
+                    {theme.direction === 'rtl' ? <ChevronRightIcon/> : <ChevronLeftIcon/>}
                 </IconButton>
             </DrawerHeader>
             <Divider/>
@@ -1366,7 +1368,7 @@ export default function Navbar({
                         overflow: 'visible',
                         height: 'auto',
                     },
-                    transition: theme.transitions.create(['margin-left'], {
+                    transition: theme.transitions.create(['margin'], {
                         easing: theme.transitions.easing.sharp,
                         duration: theme.transitions.duration.standard,
                     }),

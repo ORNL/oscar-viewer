@@ -264,7 +264,7 @@ function checkPrivateIpsAndTailscale(relPath, rawContent, errors) {
             // Allow the explicit synthetic TLS SAN placeholder example in locale catalogs.
             if (
                 hit === '10.20.30.40' &&
-                /^src\/locales\/[a-z]{2}\.json$/.test(relPath) &&
+                /^src\/locales\/[a-z]{2,3}(?:-[A-Za-z0-9]+)?\/ui\.json$/.test(relPath) &&
                 lineText.includes('"hostAdminTlsSansInputPlaceholder"')
             ) {
                 continue;

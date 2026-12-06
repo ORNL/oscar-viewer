@@ -1,0 +1,46 @@
+[
+  {
+    "code": "en",
+    "nativeName": "English",
+    "englishName": "English",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "en",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "es",
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "es",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "fr",
+    "nativeName": "Français",
+    "englishName": "French",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "fr",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  },
+  {
+    "code": "el",
+    "nativeName": "Ελληνικά",
+    "englishName": "Greek",
+    "dir": "ltr",
+    "tier": "full",
+    "dayjsLocale": "el",
+    "hasManual": true,
+    "hasPdfManual": true,
+    "hasVideoCaptions": true
+  }
+]

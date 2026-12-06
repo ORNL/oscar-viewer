@@ -191,7 +191,8 @@
         position-area: block-end span-inline-start;
         position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
         inset: auto;
-        margin: 0.25rem 0 0;
+        margin: 0;
+        margin-block-start: 0.25rem;
     }
 }
 

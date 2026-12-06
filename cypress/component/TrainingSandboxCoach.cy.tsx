@@ -44,8 +44,12 @@ import {
     OSCAR_LAST_SEEN_RELEASE_KEY,
     shouldShowWhatsNewBadge,
 } from "../../src/lib/data/oscar/WhatsNewCatalog";
+import { preloadAllLocaleBundles } from "../../src/lib/i18n/localeLoader";
 
 describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
+    before(() => {
+        cy.wrap(preloadAllLocaleBundles());
+    });
     beforeEach(() => {
         window.localStorage.clear();
         window.sessionStorage.clear();
