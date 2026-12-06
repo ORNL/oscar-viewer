@@ -358,7 +358,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.2.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.3.0 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -738,8 +738,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.2.0");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.3.0");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.3.0"]')
+            .should("be.visible")
+            .and("contain.text", "Multi-Tenant OSCAR Academy")
+            .and("contain.text", "Shared Sandbox Session Presence")
+            .and("contain.text", "Desktop Tab Overflow Menus");
         cy.get('[data-testid="whats-new-release-4.2.0"]')
             .should("be.visible")
             .and("contain.text", "Ramen")
@@ -855,7 +860,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.2.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.3.0 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
         cy.contains("/extensions?tab=diagnostics").should("be.visible");
@@ -880,10 +885,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Zero-SSH Host Administration Console").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.2.0").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.3.0").should("be.visible");
         cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
         cy.contains("Consola de administración del host sin SSH").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.0"]')
+            .should("contain.text", "OSCAR Academy")
+            .and("contain.text", "menús de desbordamiento");
         cy.get('[data-testid="whats-new-release-4.2.0"]')
             .should("contain.text", "Ramen")
             .and("contain.text", "Analítica operativa multianual")
@@ -895,9 +903,12 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.2.0").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.3.0").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.0"]')
+            .should("contain.text", "OSCAR Academy")
+            .and("contain.text", "débordement d’onglets");
         cy.get('[data-testid="whats-new-release-4.2.0"]')
             .should("contain.text", "Ramen")
             .and("contain.text", "Analyse opérationnelle pluriannuelle")
@@ -910,10 +921,13 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Console d’administration hôte sans SSH").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.2.0").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.3.0").should("be.visible");
         cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
         cy.contains("Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.0"]')
+            .should("contain.text", "OSCAR Academy")
+            .and("contain.text", "υπερχείλισης καρτελών");
         cy.get('[data-testid="whats-new-release-4.2.0"]')
             .should("contain.text", "Ramen")
             .and("contain.text", "Πολυετής λειτουργική ανάλυση")

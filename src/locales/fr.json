@@ -2565,5 +2565,16 @@
   "whatsNew420VisualRuleEditorRouteLabel": "Ouvrir Éditeur visuel de règles",
   "whatsNew420ZeroSshHostAdminTitle": "Console d’administration hôte sans SSH (/health?tab=infrastructure)",
   "whatsNew420ZeroSshHostAdminSummary": "Pilotez la maintenance quotidienne de l’hôte depuis le navigateur via un pont hôte détaché sans docker.sock dans /health?tab=infrastructure : politique UPS et simulation non destructive, téléchargement du certificat racine TLS .crt et actualisation SAN, vérification d’archive froide et Gels légaux de conservation, contrôle de préparation (host-check), télémétrie matérielle, 200 dernières lignes expurgées des journaux de conteneurs, découverte lecture seule du LAN capteurs, enrôlement au Hub de fédération Zero-Trust et état du proxy CAS RPM.",
-  "whatsNew420ZeroSshHostAdminRouteLabel": "Ouvrir Console d’administration hôte"
+  "whatsNew420ZeroSshHostAdminRouteLabel": "Ouvrir Console d’administration hôte",
+  "whatsNew430ReleaseTitle": "OSCAR 4.3.0 — OSCAR Academy multi-locataire, présence en bac à sable partagé et menus de débordement d’onglets",
+  "whatsNew430ReleaseSubtitle": "Ajoute les commandes de bac à sable distant personnel OSCAR Academy, les badges et pulsations de présence du bac à sable partagé :8444, des menus accessibles de débordement d’onglets (⋯) sur toutes les vues à onglets, ainsi que la traduction en 4 langues des 20 règles et unités de maintenance prédictive.",
+  "whatsNew430AcademySandboxTitle": "Bac à sable distant multi-locataire OSCAR Academy",
+  "whatsNew430AcademySandboxSummary": "Les apprenants en session dédiée OSCAR Academy bénéficient désormais de commandes personnelles pour réinitialiser leurs données d’exercice ou terminer leur session depuis le panneau Coach de formation, avec confirmation et retour direct vers l’accueil Academy sans perturber les autres participants.",
+  "whatsNew430AcademySandboxRouteLabel": "Ouvrir le Tableau de bord",
+  "whatsNew430SandboxPresenceTitle": "Présence en temps réel dans le bac à sable partagé :8444",
+  "whatsNew430SandboxPresenceSummary": "Les sites utilisant le bac à sable intégré sur :8444 affichent désormais un badge de présence en direct dans la barre de navigation et le Coach de formation afin de visualiser les autres opérateurs actifs avant toute réinitialisation ou arrêt.",
+  "whatsNew430SandboxPresenceRouteLabel": "Ouvrir Formation et manuel",
+  "whatsNew430OverflowMenuTitle": "Menus de débordement d’onglets (⋯) et règles de maintenance prédictive en 4 langues (/extensions)",
+  "whatsNew430OverflowMenuSummary": "Remplace les barres de défilement horizontales masquées sur /extensions, /health, /users, /national-view et les fenêtres d’Aide par un menu accessible (⋯) listant d’un coup d’œil les onglets masqués tout en gardant l’onglet actif visible, et traduit les 20 règles intégrées, paramètres et unités en anglais, espagnol, français et grec sans tronquer les libellés.",
+  "whatsNew430OverflowMenuRouteLabel": "Ouvrir Extensions d’exécution"
 }

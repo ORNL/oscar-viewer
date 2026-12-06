@@ -14,16 +14,15 @@ import {
     LinearProgress,
     Paper,
     Stack,
-    Tab,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
     TableRow,
-    Tabs,
     Typography,
 } from '@mui/material';
+import OverflowTabs from '@/app/_components/common/OverflowTabs';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import GpsFixedRoundedIcon from '@mui/icons-material/GpsFixedRounded';
@@ -147,7 +146,7 @@ interface LocalizedHelpContent {
 
 const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
     en: {
-        dialogTitle: 'OSCAR 4.2.0 Operator Quick Guide & Glossary',
+        dialogTitle: 'OSCAR 4.3.0 Operator Quick Guide & Glossary',
         dialogSubtitle: 'Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.',
         tabs: {
             pages: 'Console Pages',
@@ -428,7 +427,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Close',
     },
     es: {
-        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.2.0',
+        dialogTitle: 'Guía rápida y glosario del operador de OSCAR 4.3.0',
         dialogSubtitle: 'Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.',
         tabs: {
             pages: 'Páginas de consola',
@@ -709,7 +708,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Cerrar',
     },
     fr: {
-        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.2.0',
+        dialogTitle: 'Guide rapide opérateur et glossaire OSCAR 4.3.0',
         dialogSubtitle: 'Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.',
         tabs: {
             pages: 'Pages de la console',
@@ -990,7 +989,7 @@ const HELP_CONTENT: Record<Locale, LocalizedHelpContent> = {
         closeLabel: 'Fermer',
     },
     el: {
-        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.2.0',
+        dialogTitle: 'Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.3.0',
         dialogSubtitle: 'Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.',
         tabs: {
             pages: 'Σελίδες κονσόλας',
@@ -1529,34 +1528,36 @@ export default function HelpDialog({
                 </Typography>
             </DialogTitle>
             <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3 }}>
-                <Tabs
+                <OverflowTabs<number>
+                    items={[
+                        { value: 0, label: content.tabs.pages },
+                        { value: 1, label: content.tabs.reports },
+                        { value: 2, label: content.tabs.glossary },
+                        { value: 3, label: content.tabs.links },
+                        {
+                            value: 4,
+                            testId: 'help-tab-whats-new',
+                            icon: <NewReleasesRoundedIcon fontSize="small" color={whatsNewUnread ? 'info' : 'action'} />,
+                            label: whatsNewUi.tabLabel,
+                            badge: whatsNewUnread ? (
+                                <Chip
+                                    size="small"
+                                    color="info"
+                                    label={whatsNewUi.newBadge}
+                                    sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }}
+                                />
+                            ) : undefined,
+                        },
+                    ]}
                     value={tabIndex}
-                    onChange={(_event, nextValue: number) => setTabIndex(nextValue)}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                >
-                    <Tab label={content.tabs.pages} />
-                    <Tab label={content.tabs.reports} />
-                    <Tab label={content.tabs.glossary} />
-                    <Tab label={content.tabs.links} />
-                    <Tab
-                        data-testid="help-tab-whats-new"
-                        label={
-                            <Stack direction="row" spacing={0.75} alignItems="center">
-                                <NewReleasesRoundedIcon fontSize="small" color={whatsNewUnread ? 'info' : 'action'} />
-                                <span>{whatsNewUi.tabLabel}</span>
-                                {whatsNewUnread && (
-                                    <Chip
-                                        size="small"
-                                        color="info"
-                                        label={whatsNewUi.newBadge}
-                                        sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }}
-                                    />
-                                )}
-                            </Stack>
-                        }
-                    />
-                </Tabs>
+                    onChange={(nextValue) => setTabIndex(nextValue)}
+                    ariaLabel={content.dialogTitle}
+                    moreButtonTestId="help-tabs-more-btn"
+                    moreMenuTestId="help-tabs-more-menu"
+                    moreItemTestIdPrefix="help-more-item"
+                    bordered={false}
+                    recheckKey={`${open}-${activeLocale}-${whatsNewUnread}`}
+                />
             </Box>
             <DialogContent dividers sx={{ minHeight: 380 }}>
                 {contextualGuides.length > 0 && (

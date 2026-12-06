@@ -2565,5 +2565,16 @@
   "whatsNew420VisualRuleEditorRouteLabel": "Abrir Editor visual de reglas",
   "whatsNew420ZeroSshHostAdminTitle": "Consola de administración del host sin SSH (/health?tab=infrastructure)",
   "whatsNew420ZeroSshHostAdminSummary": "Ejecute el mantenimiento diario del host desde el navegador mediante un puente separado sin docker.sock en /health?tab=infrastructure: política UPS y simulación no destructiva, descarga del certificado raíz TLS .crt y actualización SAN, verificación del nivel frío y Retenciones legales, preparación del host (host-check), telemetría de hardware, últimas 200 líneas censuradas de registros de contenedores, descubrimiento de solo lectura en LAN de sensores, inscripción en el Centro de Federación Zero-Trust y estado del proxy CAS RPM.",
-  "whatsNew420ZeroSshHostAdminRouteLabel": "Abrir Consola de administración del host"
+  "whatsNew420ZeroSshHostAdminRouteLabel": "Abrir Consola de administración del host",
+  "whatsNew430ReleaseTitle": "OSCAR 4.3.0 — OSCAR Academy multiinquilino, presencia en entorno compartido y menús de desbordamiento de pestañas",
+  "whatsNew430ReleaseSubtitle": "Incorpora controles del entorno remoto personal OSCAR Academy, latido e insignias de presencia para el entorno compartido :8444, menús accesibles de desbordamiento (⋯) en todas las vistas con pestañas y localización completa en 4 idiomas de las 20 reglas y unidades de mantenimiento predictivo.",
+  "whatsNew430AcademySandboxTitle": "Entorno remoto de incorporación multiinquilino OSCAR Academy",
+  "whatsNew430AcademySandboxSummary": "Los participantes en sesiones dedicadas de OSCAR Academy disponen ahora de controles personales para restablecer sus datos de práctica y finalizar su sesión desde el panel del Instructor de Formación, con confirmación segura y regreso inmediato al portal de Academy sin afectar a otros usuarios.",
+  "whatsNew430AcademySandboxRouteLabel": "Abrir Panel",
+  "whatsNew430SandboxPresenceTitle": "Conciencia de presencia en el entorno compartido integrado :8444",
+  "whatsNew430SandboxPresenceSummary": "Los sitios que ejecutan el entorno práctico integrado en :8444 muestran ahora una insignia activa de presencia de participantes en la barra superior y en el Instructor de Formación para ver quién más está practicando antes de restablecer o detener el entorno compartido.",
+  "whatsNew430SandboxPresenceRouteLabel": "Abrir Formación y manual",
+  "whatsNew430OverflowMenuTitle": "Menús de desbordamiento de pestañas (⋯) y reglas de mantenimiento predictivo en 4 idiomas (/extensions)",
+  "whatsNew430OverflowMenuSummary": "Sustituye las barras de desplazamiento horizontal ocultas en /extensions, /health, /users, /national-view y los diálogos de Ayuda por un menú accesible de desbordamiento (⋯) que muestra al instante las categorías ocultas manteniendo visible la pestaña activa, y traduce las 20 reglas integradas, parámetros y unidades al inglés, español, francés y griego sin recortar etiquetas.",
+  "whatsNew430OverflowMenuRouteLabel": "Abrir Extensiones de ejecución"
 }

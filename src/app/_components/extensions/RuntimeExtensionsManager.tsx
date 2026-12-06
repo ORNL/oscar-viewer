@@ -54,6 +54,7 @@ import {
     uploadRuntimeExtensionWithProgress,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
 import DiagnosticsVisualRuleEditor from '@/app/_components/extensions/DiagnosticsVisualRuleEditor';
+import OverflowTabs, { OverflowTabItem } from '@/app/_components/common/OverflowTabs';
 import './RuntimeExtensionsManager.css';
 
 interface ExtUiCopy {
@@ -62,6 +63,7 @@ interface ExtUiCopy {
     adminRequired: string;
     upgradeSafeNote: string;
     tablistLabel: string;
+    moreTabsLabel: string;
     refreshBtn: string;
     shippedDefaultBadge: string;
     customOverrideBadge: string;
@@ -85,6 +87,7 @@ const EXT_COPY: Record<Locale, ExtUiCopy> = {
         upgradeSafeNote:
             'Upgrade-Safe Guarantee: All uploaded packs and certificates are stored in persistent state volumes (/var/lib/oscar/extensions/ including /var/lib/oscar/extensions/maps-storage/) and are never overwritten during OSCAR version upgrades. Resetting any tab immediately restores OSCAR’s shipped built-in default.',
         tablistLabel: 'Runtime extension categories',
+        moreTabsLabel: 'More extension categories',
         refreshBtn: 'Refresh Status',
         shippedDefaultBadge: 'SHIPPED DEFAULT ACTIVE',
         customOverrideBadge: 'CUSTOM OVERRIDE (UPGRADE-SAFE)',
@@ -116,6 +119,7 @@ const EXT_COPY: Record<Locale, ExtUiCopy> = {
         upgradeSafeNote:
             'Garantía ante actualizaciones: Todos los paquetes cargados se conservan en volúmenes persistentes y nunca se sobrescriben al actualizar OSCAR. Restablecer cualquier pestaña restaura de inmediato el valor predeterminado integrado.',
         tablistLabel: 'Categorías de extensiones de ejecución',
+        moreTabsLabel: 'Más categorías de extensiones',
         refreshBtn: 'Actualizar estado',
         shippedDefaultBadge: 'PREDETERMINADO INTEGRADO ACTIVO',
         customOverrideBadge: 'PERSONALIZADO ACTIVO (PERSISTENTE)',
@@ -147,6 +151,7 @@ const EXT_COPY: Record<Locale, ExtUiCopy> = {
         upgradeSafeNote:
             'Protection lors des mises à niveau : Les extensions téléversées sont stockées dans les volumes persistants et ne sont jamais écrasées lors des mises à niveau d’OSCAR. La réinitialisation rétablit immédiatement la configuration intégrée.',
         tablistLabel: 'Catégories d’extensions d’exécution',
+        moreTabsLabel: 'Autres catégories d’extensions',
         refreshBtn: 'Actualiser l’état',
         shippedDefaultBadge: 'DÉFAUT INTÉGRÉ ACTIF',
         customOverrideBadge: 'PERSONNALISÉ ACTIF (PERSISTANT)',
@@ -178,6 +183,7 @@ const EXT_COPY: Record<Locale, ExtUiCopy> = {
         upgradeSafeNote:
             'Εγγύηση αναβάθμισης: Όλα τα μεταφορτωμένα πακέτα αποθηκεύονται σε μόνιμους τόμους και δεν αντικαθίστανται ποτέ κατά τις αναβαθμίσεις του OSCAR. Η επαναφορά αποκαθιστά αμέσως την ενσωματωμένη προεπιλογή.',
         tablistLabel: 'Κατηγορίες επεκτάσεων εκτέλεσης',
+        moreTabsLabel: 'Περισσότερες κατηγορίες επεκτάσεων',
         refreshBtn: 'Ανανέωση κατάστασης',
         shippedDefaultBadge: 'ΕΝΣΩΜΑΤΩΜΕΝΗ ΠΡΟΕΠΙΛΟΓΗ ΕΝΕΡΓΗ',
         customOverrideBadge: 'ΠΡΟΣΑΡΜΟΣΜΕΝΟ ΕΝΕΡΓΟ (ΜΟΝΙΜΟ)',
@@ -607,18 +613,6 @@ export default function RuntimeExtensionsManager() {
         const requestedTab = parseExtensionTabFromLocation();
         if (requestedTab !== 'ocr') {
             setActiveTab(requestedTab);
-            const btn = tabRefs.current[requestedTab];
-            if (btn) {
-                try {
-                    btn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' } as ScrollIntoViewOptions);
-                } catch {
-                    try {
-                        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                    } catch {
-                        // ignore in older test environments
-                    }
-                }
-            }
         }
         void loadAll();
     }, [loadAll]);
@@ -686,43 +680,11 @@ export default function RuntimeExtensionsManager() {
         return () => cleanups.forEach((fn) => fn());
     }, [status]);
 
-    const selectTab = (domain: ExtensionDomain, moveFocus = false) => {
+    const selectTab = React.useCallback((domain: ExtensionDomain) => {
         setActiveTab(domain);
         setErrorMsg(null);
         setSuccessMsg(null);
-        const btn = tabRefs.current[domain];
-        if (btn) {
-            if (moveFocus) {
-                btn.focus();
-            }
-            try {
-                btn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' } as ScrollIntoViewOptions);
-            } catch {
-                try {
-                    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                } catch {
-                    // ignore in older test environments
-                }
-            }
-        }
-    };
-
-    const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-        let nextIdx: number | null = null;
-        if (e.key === 'ArrowRight') {
-            nextIdx = (idx + 1) % TAB_ORDER.length;
-        } else if (e.key === 'ArrowLeft') {
-            nextIdx = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
-        } else if (e.key === 'Home') {
-            nextIdx = 0;
-        } else if (e.key === 'End') {
-            nextIdx = TAB_ORDER.length - 1;
-        }
-        if (nextIdx !== null) {
-            e.preventDefault();
-            selectTab(TAB_ORDER[nextIdx], true);
-        }
-    };
+    }, []);
 
     const openConfirmDialog = (action: PendingConfirmAction) => {
         pendingConfirmRef.current = action;
@@ -978,31 +940,27 @@ export default function RuntimeExtensionsManager() {
                 )}
             </div>
 
-            <div role="tablist" aria-label={copy.tablistLabel} className="oscar-ext-tablist">
-                {TAB_ORDER.map((domain, idx) => {
-                    const selected = activeTab === domain;
-                    return (
-                        <button
-                            key={domain}
-                            ref={(el) => {
-                                tabRefs.current[domain] = el;
-                            }}
-                            id={`${baseId}-tab-${domain}`}
-                            type="button"
-                            role="tab"
-                            aria-selected={selected}
-                            tabIndex={selected ? 0 : -1}
-                            className="oscar-ext-tab"
-                            onClick={() => selectTab(domain, false)}
-                            onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                            data-testid={domain === 'diagnostics' ? 'extensions-tab-diagnostics' : `ext-tab-${domain}`}
-                        >
-                            {tabIcon(domain)}
-                            <span>{copy.tabs[domain]}</span>
-                        </button>
-                    );
-                })}
-            </div>
+            <OverflowTabs<ExtensionDomain>
+                items={TAB_ORDER.map((domain): OverflowTabItem<ExtensionDomain> => ({
+                    value: domain,
+                    label: copy.tabs[domain],
+                    icon: tabIcon(domain),
+                    id: `${baseId}-tab-${domain}`,
+                    testId: domain === 'diagnostics' ? 'extensions-tab-diagnostics' : `ext-tab-${domain}`,
+                }))}
+                value={activeTab}
+                onChange={selectTab}
+                ariaLabel={copy.tablistLabel}
+                moreButtonAriaLabel={copy.moreTabsLabel}
+                moreButtonTestId="ext-tabs-more-btn"
+                moreMenuTestId="ext-tabs-more-menu"
+                moreItemTestIdPrefix="ext-more-item"
+                className="oscar-ext-tabs-bar"
+                recheckKey={language}
+                onTabRef={(domain, el) => {
+                    tabRefs.current[domain] = el;
+                }}
+            />
 
             {status && (
                 <>

@@ -1,6 +1,18 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.0 - 2026-12-06
+
+### Added & Improved
+
+- **Multi-Tenant OSCAR Academy & Shared `:8444` Sandbox Presence Awareness (`ORNL/oscar-viewer#108`, `ORNL/oscar#187`):** Added live shared sandbox participant presence heartbeats and badges in `Navbar.tsx` and `TrainingCoachDock.tsx`, plus Personal Academy reset and end-session controls with confirmation guardrails.
+- **Accessible Desktop Tab Overflow Menu (`OverflowTabs`) Across All 8 Tabbed Views:** Extracted a shared `OverflowTabs` component (`src/app/_components/common/OverflowTabs.tsx`, `OverflowTabs.css`) implementing Strategy 2 Overflow Menu (`IntersectionObserver` + `ResizeObserver`, `visibility: hidden` clipped tabs, closest-first `display: none` displacement to keep the selected tab visible, external icon-only `⋯` trigger with `commandfor`/`command="toggle-popover"` + `popovertarget` fallback, `popover="auto"` + nested `focusgroup="menu nomemory"` + non-focusgroup fallback, CSS Anchor Positioning with JS viewport-clamped fallback, and `@starting-style` + `allow-discrete` motion), replacing horizontal tab scrolling across `/extensions`, `/users`, `/health`, `SubsystemDiagnosticsConsole`, `MaintenanceHandoffDialog`, `SeasonalYoyAnalysisCard`, `HelpDialog`, and `/national-view`.
+- **Complete 4-Language Predictive Maintenance Rule, Parameter & Unit Localization (`DiagnosticsRuleTranslations.ts`, `DiagnosticsVisualRuleEditor.tsx`):** Translated all 20 built-in `oscar.builtin.*` rule titles, descriptions, 67 parameter descriptions, and unit suffixes (`lanes`, `min`, `reboots`, `hours`, `errors`, `drops`, `ratio`, `kph`, etc.) across `es`, `fr`, and `el` with graceful backend fallback for custom SPI rules, multilingual search matching (localized + canonical DTC/ID), and wrapped multi-line parameter labels without mid-word ellipsis truncation next to `Default:` chips.
+
+### Changed
+
+- **OSCAR 4.3.0 Release Metadata & What's New Synchronization:** Bumped `package.json` / `package-lock.json` version to `4.3.0`, bumped `CURRENT_WHATS_NEW_RELEASE_ID` to `'4.3.0'` with 4-language What's New highlights (`WhatsNewCatalog.ts`, `src/locales/{en,es,fr,el}.json`), and updated fallback version metadata in `SupportDiagnostics.ts`, `HelpDialog.tsx`, `UsersAccessManager.tsx`, `SystemUpdateCard.tsx`, and `README.md`.
+
 ## 4.2.0 (Ramen) - 2026-12-05
 
 ### Added & Improved
