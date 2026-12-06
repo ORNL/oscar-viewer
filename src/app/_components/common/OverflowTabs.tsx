@@ -8,6 +8,7 @@
 import * as React from 'react';
 import { Box, useTheme } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
+import { getEnglishLocaleBundle, getLoadedAdminPack } from '@/lib/i18n/localeLoader';
 import './OverflowTabs.css';
 
 export interface OverflowTabItem<T extends string | number = string> {
@@ -51,21 +52,28 @@ export interface OverflowTabsProps<T extends string | number = string> {
     onTabRef?: (value: T, el: HTMLButtonElement | null) => void;
 }
 
-const DEFAULT_MORE_LABELS: Record<string, string> = {
-    en: 'More tabs',
-    es: 'Más pestañas',
-    fr: 'Plus d’onglets',
-    el: 'Περισσότερες καρτέλες',
-};
-
 function resolveDefaultMoreLabel(): string {
-    if (typeof document !== 'undefined') {
-        const lang = (document.documentElement?.lang || '').toLowerCase().slice(0, 2);
-        if (lang && DEFAULT_MORE_LABELS[lang]) {
-            return DEFAULT_MORE_LABELS[lang];
+    const lang =
+        typeof document !== 'undefined' && document.documentElement?.lang
+            ? document.documentElement.lang
+            : 'en';
+    return (
+        getLoadedAdminPack(lang).overflowTabs?.defaultMoreLabel ??
+        getEnglishLocaleBundle().admin.overflowTabs.defaultMoreLabel
+    );
+}
+
+function isElementRtl(el?: HTMLElement | null): boolean {
+    if (el && typeof getComputedStyle === 'function') {
+        try {
+            if (getComputedStyle(el).direction === 'rtl') {
+                return true;
+            }
+        } catch {
+            // Fall through to document check
         }
     }
-    return DEFAULT_MORE_LABELS.en;
+    return typeof document !== 'undefined' && document.documentElement?.dir === 'rtl';
 }
 
 function setsEqual(a: Set<string>, b: Set<string>): boolean {
@@ -104,7 +112,9 @@ function positionFallbackPopover(trigger: HTMLElement, popover: HTMLElement): vo
     const popWidth = popRect.width || 240;
     const popHeight = popRect.height || 200;
 
-    let left = triggerRect.right - popWidth;
+    const isRtl = isElementRtl(trigger);
+    // Align popover inline-end with trigger inline-end (right in LTR, left in RTL)
+    let left = isRtl ? triggerRect.left : triggerRect.right - popWidth;
     let top = triggerRect.bottom + gap;
 
     if (top + popHeight > window.innerHeight - pad && triggerRect.top - gap - popHeight >= pad) {
@@ -479,11 +489,12 @@ export default function OverflowTabs<T extends string | number = string>({
         if (enabledIndices.length === 0) return;
 
         const enabledPos = enabledIndices.indexOf(idx);
+        const isRtl = isElementRtl(e.currentTarget);
         let targetIdx: number | null = null;
         if (e.key === 'ArrowRight') {
-            targetIdx = enabledIndices[(enabledPos + 1) % enabledIndices.length];
+            targetIdx = enabledIndices[(enabledPos + (isRtl ? -1 : 1) + enabledIndices.length) % enabledIndices.length];
         } else if (e.key === 'ArrowLeft') {
-            targetIdx = enabledIndices[(enabledPos - 1 + enabledIndices.length) % enabledIndices.length];
+            targetIdx = enabledIndices[(enabledPos + (isRtl ? 1 : -1) + enabledIndices.length) % enabledIndices.length];
         } else if (e.key === 'Home') {
             targetIdx = enabledIndices[0];
         } else if (e.key === 'End') {
