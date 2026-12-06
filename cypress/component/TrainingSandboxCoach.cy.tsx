@@ -1,14 +1,35 @@
 import React from "react";
+import { configureStore } from "@reduxjs/toolkit";
+import { Provider } from "react-redux";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { DataSourceContext } from "../../src/app/contexts/DataSourceContext";
 import { LanguageProvider, Locale, useLanguage } from "../../src/app/contexts/LanguageContext";
 import HelpDialog from "../../src/app/_components/HelpDialog";
+import Navbar from "../../src/app/_components/Navbar";
 import TrainingCoachDock from "../../src/app/_components/sandbox/TrainingCoachDock";
+import AppReducer from "../../src/lib/state/Slice";
+import OSHReducer from "../../src/lib/state/OSHSlice";
+import EventDataReducer from "../../src/lib/state/EventDataSlice";
+import OSCARClientReducer from "../../src/lib/state/OSCARClientSlice";
+import OSCARLaneReducer from "../../src/lib/state/OSCARLaneSlice";
+import EventDetailsReducer from "../../src/lib/state/EventDetailsSlice";
+import EventPreviewReducer from "../../src/lib/state/EventPreviewSlice";
+import LaneViewReducer from "../../src/lib/state/LaneViewSlice";
+import PageLayoutReducer from "../../src/lib/state/PageLayoutSlice";
 import {
     getLocalizedTrainingLab,
+    TRAINING_COACH_UI,
     TRAINING_LABS,
     TRAINING_TRACKS,
 } from "../../src/lib/data/oscar/TrainingCurriculum";
 import {
+    endAcademySession,
+    getOrCreateSandboxTabId,
+    resetAcademySession,
     resolveSandboxLaunchTarget,
+    SANDBOX_TAB_ID_STORAGE_KEY,
     SandboxActiveStatus,
     SANDBOX_WATERMARK_TEXT,
     setTrainingSandboxRuntimeActiveForTests,
@@ -992,5 +1013,471 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[data-testid="training-coach-dock"]')
             .should("contain.text", "Προγνωστική υγεία υποσυστημάτων")
             .and("contain.text", "Μαζική διαλογή συντήρησης");
+    });
+
+    const mountNavbarHarness = (opts?: { onAcademyRedirect?: (url: string) => void }) => {
+        cy.intercept("GET", "/sensorhub/oscar/diagnostics/ups-status", {
+            statusCode: 200,
+            body: { configured: false, state: "NOT_CONFIGURED" },
+        });
+        const store = configureStore({
+            reducer: {
+                oscarClientSlice: OSCARClientReducer,
+                appState: AppReducer,
+                oshSlice: OSHReducer,
+                eventLogSlice: EventDataReducer,
+                laneSlice: OSCARLaneReducer,
+                eventPreview: EventPreviewReducer,
+                laneView: LaneViewReducer,
+                eventDetails: EventDetailsReducer,
+                pageLayoutSlice: PageLayoutReducer,
+            },
+            middleware: (getDefaultMiddleware) =>
+                getDefaultMiddleware({ serializableCheck: false }),
+        });
+        const mockRouter: any = {
+            push: () => {},
+            replace: () => {},
+            prefetch: async () => {},
+            back: () => {},
+            forward: () => {},
+            refresh: () => {},
+        };
+        const emptyLaneMap = new Map<string, any>();
+        const theme = createTheme();
+        cy.mount(
+            <AppRouterContext.Provider value={mockRouter}>
+                <PathnameContext.Provider value="/">
+                    <Provider store={store}>
+                        <ThemeProvider theme={theme}>
+                            <LanguageProvider>
+                                <DataSourceContext.Provider
+                                    value={{
+                                        laneMapRef: { current: emptyLaneMap },
+                                        laneMapReady: true,
+                                        readyLaneNames: new Set(),
+                                        activeViewKey: null,
+                                        viewError: null,
+                                        availableViews: [],
+                                        totalCatalogLaneCount: 0,
+                                        setActiveView: () => {},
+                                        scopedHref: (p: string) => p,
+                                        currentSession: {
+                                            username: "admin",
+                                            displayName: "admin",
+                                            roles: ["admin"],
+                                            isAdmin: true,
+                                            isReadOnly: false,
+                                            allowedViews: [],
+                                        },
+                                        refreshSession: async () => {},
+                                    } as any}
+                                >
+                                    <Navbar onAcademyRedirect={opts?.onAcademyRedirect}>
+                                        <div data-testid="navbar-sandbox-test-content">Main</div>
+                                    </Navbar>
+                                </DataSourceContext.Provider>
+                            </LanguageProvider>
+                        </ThemeProvider>
+                    </Provider>
+                </PathnameContext.Provider>
+            </AppRouterContext.Provider>,
+        );
+    };
+
+    it("sends valid tabId presence heartbeat and keeps top bar clean in solo shared sandbox mode (activeBrowsers=1)", () => {
+        cy.viewport(1440, 900);
+        const soloPresence = {
+            sessionMode: "shared" as const,
+            activeBrowsers: 1,
+            activeUsers: 1,
+            participants: [{ username: "admin", browserCount: 1, activeTrack: "operator" }],
+            ttlSeconds: 45,
+        };
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: {
+                sandboxMode: true,
+                watermark: SANDBOX_WATERMARK_TEXT,
+                activeTrack: "operator",
+                sessionMode: "shared",
+                remainingSeconds: 6000,
+                ttlMinutes: 120,
+                presence: soloPresence,
+            },
+        }).as("getActiveSolo");
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", (req) => {
+            expect(req.headers["x-requested-with"]).to.equal("XMLHttpRequest");
+            expect(req.body.tabId).to.be.a("string").and.match(/^[A-Za-z0-9._-]{8,64}$/);
+            expect(req.body.activeTrack).to.equal("operator");
+            expect(req.body.leaving).to.not.equal(true);
+            req.reply({ statusCode: 200, body: soloPresence });
+        }).as("postPresenceSolo");
+
+        mountNavbarHarness();
+
+        cy.wait("@getActiveSolo");
+        cy.wait("@postPresenceSolo").then(({ request }) => {
+            const persisted = window.sessionStorage.getItem(SANDBOX_TAB_ID_STORAGE_KEY);
+            expect(persisted).to.equal(request.body.tabId);
+            expect(getOrCreateSandboxTabId()).to.equal(persisted);
+        });
+
+        cy.get('[data-testid="navbar-sandbox-indicator"]').should("be.visible");
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]').should("not.exist");
+        cy.get('[data-testid="navbar-academy-session-badge"]').should("not.exist");
+        cy.get('[data-testid="coach-shared-presence-alert"]').should("not.exist");
+
+        // Solo presence stays cleanly in the TRAINING SANDBOX badge tooltip
+        cy.get('[data-testid="navbar-sandbox-indicator"]').trigger("mouseover");
+        cy.get('[role="tooltip"]')
+            .should("be.visible")
+            .and("contain.text", "Solo session (1 browser connected)");
+    });
+
+    it("renders shared multi-browser presence badge with participant tooltip and TrainingCoachDock warning alert", () => {
+        cy.viewport(1440, 900);
+        const multiPresence = {
+            sessionMode: "shared" as const,
+            activeBrowsers: 2,
+            activeUsers: 2,
+            participants: [
+                { username: "admin", browserCount: 1, activeTrack: "operator" },
+                { username: "operator2", browserCount: 1, activeTrack: "supervisor" },
+            ],
+            ttlSeconds: 45,
+        };
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: {
+                sandboxMode: true,
+                watermark: SANDBOX_WATERMARK_TEXT,
+                activeTrack: "operator",
+                sessionMode: "shared",
+                remainingSeconds: 5400,
+                ttlMinutes: 120,
+                presence: multiPresence,
+            },
+        }).as("getActiveMulti");
+
+        let leaveSeen = false;
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", (req) => {
+            expect(req.headers["x-requested-with"]).to.equal("XMLHttpRequest");
+            if (req.body?.leaving === true) {
+                leaveSeen = true;
+            }
+            req.reply({ statusCode: 200, body: multiPresence });
+        }).as("postPresenceMulti");
+
+        mountNavbarHarness();
+
+        cy.wait("@getActiveMulti");
+        cy.wait("@postPresenceMulti");
+
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]')
+            .should("be.visible")
+            .and("contain.text", "2 browsers · 2 users");
+        cy.get('[data-testid="navbar-academy-session-badge"]').should("not.exist");
+
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]').trigger("mouseover");
+        cy.get('[role="tooltip"]')
+            .should("be.visible")
+            .and("contain.text", "admin")
+            .and("contain.text", "operator2")
+            .and("contain.text", "track switches");
+
+        cy.get('[data-testid="coach-shared-presence-alert"]')
+            .should("be.visible")
+            .and("contain.text", "2 browsers · 2 users")
+            .and("contain.text", "admin, operator2")
+            .and("contain.text", "affect every connected browser");
+
+        // pagehide sends best-effort leaving: true heartbeat
+        cy.window().then((win) => {
+            win.dispatchEvent(new Event("pagehide"));
+        });
+        cy.wait("@postPresenceMulti").then(() => {
+            expect(leaveSeen).to.equal(true);
+        });
+    });
+
+    it("formats single-user multi-tab shared badge as '2 browsers connected' and solo Academy badge without tab count", () => {
+        cy.viewport(1440, 900);
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: {
+                sandboxMode: true,
+                watermark: SANDBOX_WATERMARK_TEXT,
+                activeTrack: "operator",
+                sessionMode: "shared",
+                remainingSeconds: 5000,
+                ttlMinutes: 120,
+                presence: {
+                    sessionMode: "shared",
+                    activeBrowsers: 2,
+                    activeUsers: 1,
+                    participants: [{ username: "admin", browserCount: 2, activeTrack: "operator" }],
+                    ttlSeconds: 45,
+                },
+            },
+        }).as("getActiveTwoTabsShared");
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", {
+            statusCode: 200,
+            body: {
+                sessionMode: "shared",
+                activeBrowsers: 2,
+                activeUsers: 1,
+                participants: [{ username: "admin", browserCount: 2, activeTrack: "operator" }],
+                ttlSeconds: 45,
+            },
+        }).as("postPresenceTwoTabsShared");
+
+        mountNavbarHarness();
+        cy.wait("@getActiveTwoTabsShared");
+        cy.wait("@postPresenceTwoTabsShared");
+
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]')
+            .should("be.visible")
+            .and("have.text", "2 browsers connected");
+        cy.get('[data-testid="coach-shared-presence-alert"]')
+            .should("be.visible")
+            .and("contain.text", "admin (2)");
+
+        // Solo Personal Academy tab shows PERSONAL ACADEMY without 'tabs' suffix
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: {
+                sandboxMode: true,
+                watermark: SANDBOX_WATERMARK_TEXT,
+                activeTrack: "operator",
+                academyMode: true,
+                sessionMode: "dedicated",
+                academyOwner: "admin",
+                idleTtlMinutes: 30,
+                academyControlBase: "/_academy/api/session",
+                remainingSeconds: 7000,
+                ttlMinutes: 120,
+                presence: {
+                    sessionMode: "dedicated",
+                    activeBrowsers: 1,
+                    activeUsers: 1,
+                    participants: [{ username: "admin", browserCount: 1, activeTrack: "operator" }],
+                    ttlSeconds: 45,
+                },
+            },
+        }).as("getActiveSoloAcademy");
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", {
+            statusCode: 200,
+            body: {
+                sessionMode: "dedicated",
+                activeBrowsers: 1,
+                activeUsers: 1,
+                participants: [{ username: "admin", browserCount: 1, activeTrack: "operator" }],
+                ttlSeconds: 45,
+            },
+        }).as("postPresenceSoloAcademy");
+
+        mountNavbarHarness();
+        cy.wait("@getActiveSoloAcademy");
+        cy.wait("@postPresenceSoloAcademy");
+
+        cy.get('[data-testid="navbar-academy-session-badge"]')
+            .should("be.visible")
+            .and("have.text", "PERSONAL ACADEMY");
+    });
+
+    it("renders Personal OSCAR Academy badge, session notice, and confirmed Reset/End controls in dedicated Academy mode", () => {
+        cy.viewport(1440, 900);
+        const academyPresence = {
+            sessionMode: "dedicated" as const,
+            activeBrowsers: 2,
+            activeUsers: 1,
+            participants: [{ username: "admin", browserCount: 2, activeTrack: "operator" }],
+            ttlSeconds: 45,
+        };
+        const redirects: string[] = [];
+        let resetCalls = 0;
+        let endCalls = 0;
+
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: {
+                sandboxMode: true,
+                watermark: SANDBOX_WATERMARK_TEXT,
+                activeTrack: "operator",
+                academyMode: true,
+                sessionMode: "dedicated",
+                academyOwner: "admin",
+                idleTtlMinutes: 30,
+                academyControlBase: "/_academy/api/session",
+                remainingSeconds: 7000,
+                ttlMinutes: 120,
+                canExtend: false,
+                presence: academyPresence,
+            },
+        }).as("getActiveAcademy");
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", {
+            statusCode: 200,
+            body: academyPresence,
+        }).as("postPresenceAcademy");
+
+        cy.intercept("POST", "/_academy/api/session/reset", (req) => {
+            resetCalls += 1;
+            expect(req.headers["x-requested-with"]).to.equal("XMLHttpRequest");
+            req.reply({
+                statusCode: 200,
+                body: { ok: true, redirectUrl: "/_academy/starting" },
+            });
+        }).as("academyReset");
+
+        cy.intercept("POST", "/_academy/api/session/end", (req) => {
+            endCalls += 1;
+            expect(req.headers["x-requested-with"]).to.equal("XMLHttpRequest");
+            req.reply({
+                statusCode: 200,
+                body: { ok: true, redirectUrl: "/_academy/ended" },
+            });
+        }).as("academyEnd");
+
+        mountNavbarHarness({ onAcademyRedirect: (url) => redirects.push(url) });
+
+        cy.wait("@getActiveAcademy");
+        cy.wait("@postPresenceAcademy");
+
+        cy.get('[data-testid="navbar-academy-session-badge"]')
+            .should("be.visible")
+            .and("contain.text", "PERSONAL ACADEMY · 2 tabs");
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]').should("not.exist");
+        cy.get('[data-testid="coach-shared-presence-alert"]').should("not.exist");
+        cy.get('[data-testid="training-sandbox-extend-btn"]').should("not.exist");
+
+        cy.get('[data-testid="navbar-academy-session-badge"]').trigger("mouseover");
+        cy.get('[role="tooltip"]')
+            .should("be.visible")
+            .and("contain.text", "admin")
+            .and("contain.text", "Idle timeout: 30m");
+
+        cy.get('[data-testid="coach-sandbox-session-banner"]')
+            .should("be.visible")
+            .and("contain.text", "Personal Academy session (admin)")
+            .and("contain.text", "Idle auto-stop: 30m")
+            .and("contain.text", "Hard TTL:");
+
+        // Clicking Reset opens inline confirmation without sending a request yet; Cancel aborts cleanly
+        cy.get('[data-testid="academy-reset-session-btn"]').should("be.visible").click();
+        cy.get('[data-testid="academy-confirm-bar"]').should("be.visible");
+        cy.get('[data-testid="academy-cancel-action-btn"]').click();
+        cy.get('[data-testid="academy-confirm-bar"]').should("not.exist");
+        cy.then(() => {
+            expect(resetCalls).to.equal(0);
+        });
+
+        // Confirmed Reset dispatches POST /_academy/api/session/reset and redirects to /_academy/starting
+        cy.get('[data-testid="academy-reset-session-btn"]').click();
+        cy.get('[data-testid="academy-confirm-action-btn"]').should("contain.text", "Confirm Reset").click();
+        cy.wait("@academyReset");
+        cy.then(() => {
+            expect(resetCalls).to.equal(1);
+            expect(redirects).to.deep.equal(["/_academy/starting"]);
+        });
+
+        // Confirmed End dispatches POST /_academy/api/session/end and redirects to /_academy/ended
+        cy.get('[data-testid="academy-end-session-btn"]').should("be.visible").click();
+        cy.get('[data-testid="academy-confirm-action-btn"]').should("contain.text", "Confirm End").click();
+        cy.wait("@academyEnd");
+        cy.then(() => {
+            expect(endCalls).to.equal(1);
+            expect(redirects).to.deep.equal(["/_academy/starting", "/_academy/ended"]);
+        });
+    });
+
+    it("issues ZERO POST /sensorhub/oscar/sandbox/presence calls on live operational :443 portals (sandboxMode=false)", () => {
+        cy.viewport(1440, 900);
+        let presenceCalls = 0;
+
+        cy.intercept("GET", "/sensorhub/oscar/sandbox/active", {
+            statusCode: 200,
+            body: { sandboxMode: false },
+        }).as("getActiveOperational");
+
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/presence", (req) => {
+            presenceCalls += 1;
+            req.reply({ statusCode: 403, body: { error: "Disabled on operational node" } });
+        });
+
+        mountNavbarHarness();
+
+        cy.wait("@getActiveOperational");
+        cy.get('[data-testid="navbar-sandbox-test-content"]').should("be.visible");
+        cy.get('[data-testid="navbar-sandbox-indicator"]').should("not.exist");
+        cy.get('[data-testid="navbar-sandbox-presence-badge"]').should("not.exist");
+        cy.get('[data-testid="navbar-academy-session-badge"]').should("not.exist");
+
+        cy.window().then((win) => {
+            win.document.dispatchEvent(new Event("visibilitychange"));
+            win.dispatchEvent(new Event("pagehide"));
+        });
+        cy.wait(250);
+        cy.then(() => {
+            expect(presenceCalls).to.equal(0);
+        });
+    });
+
+    it("enforces same-origin relative path guard on Academy control helpers and complete 4-locale presence/Academy UI copy", () => {
+        // Guard rejects cross-origin and protocol-relative control paths without issuing fetch
+        cy.wrap(null).then(async () => {
+            let rejectedCrossOrigin = false;
+            try {
+                await resetAcademySession("https://evil.example/_academy/api/session");
+            } catch {
+                rejectedCrossOrigin = true;
+            }
+            expect(rejectedCrossOrigin).to.equal(true);
+
+            let rejectedProtocolRelative = false;
+            try {
+                await endAcademySession("//evil.example/_academy/api/session");
+            } catch {
+                rejectedProtocolRelative = true;
+            }
+            expect(rejectedProtocolRelative).to.equal(true);
+        });
+
+        // 4-locale parity across en, es, fr, el
+        for (const loc of ["en", "es", "fr", "el"] as Locale[]) {
+            const ui = TRAINING_COACH_UI[loc];
+            expect(ui.presenceSoloTooltip.trim().length, `${loc} presenceSoloTooltip`).to.be.greaterThan(5);
+            expect(ui.presenceBadgeBrowsersOnly(2), `${loc} presenceBadgeBrowsersOnly`).to.include("2");
+            expect(ui.presenceBadgeBrowsersAndUsers(3, 2), `${loc} presenceBadgeBrowsersAndUsers`)
+                .to.include("3")
+                .and.include("2");
+            expect(ui.presenceSharedTooltip("admin, operator2"), `${loc} presenceSharedTooltip`).to.include("admin, operator2");
+            expect(ui.sharedPresenceAlertTitle(2), `${loc} sharedPresenceAlertTitle`).to.include("2");
+            expect(ui.sharedPresenceAlertTitleWithUsers(2, 2), `${loc} sharedPresenceAlertTitleWithUsers`).to.include("2");
+            expect(ui.sharedPresenceParticipantsLine("admin"), `${loc} sharedPresenceParticipantsLine`).to.include("admin");
+            expect(ui.sharedPresenceImpactNotice.trim().length, `${loc} sharedPresenceImpactNotice`).to.be.greaterThan(10);
+            expect(ui.academyPersonalBadge.trim().length, `${loc} academyPersonalBadge`).to.be.greaterThan(5);
+            expect(ui.academyTabsCount(2), `${loc} academyTabsCount`).to.include("2");
+            expect(ui.academyBadgeTooltip("admin", 30), `${loc} academyBadgeTooltip`)
+                .to.include("admin")
+                .and.include("30");
+            expect(ui.academySessionNotice("admin"), `${loc} academySessionNotice`).to.include("admin");
+            expect(ui.academySessionLimitsLine(30, "2h", "14:00"), `${loc} academySessionLimitsLine`)
+                .to.include("30")
+                .and.include("2h");
+            expect(ui.academyResetSessionBtn.trim().length, `${loc} academyResetSessionBtn`).to.be.greaterThan(3);
+            expect(ui.academyEndSessionBtn.trim().length, `${loc} academyEndSessionBtn`).to.be.greaterThan(3);
+            expect(ui.academyResetConfirmBtn.trim().length, `${loc} academyResetConfirmBtn`).to.be.greaterThan(3);
+            expect(ui.academyEndConfirmBtn.trim().length, `${loc} academyEndConfirmBtn`).to.be.greaterThan(3);
+            expect(ui.academyCancelActionBtn.trim().length, `${loc} academyCancelActionBtn`).to.be.greaterThan(3);
+            if (loc === "el") {
+                expect(ui.academyPersonalBadge).to.match(/[\u0370-\u03ff]/);
+                expect(ui.sharedPresenceImpactNotice).to.match(/[\u0370-\u03ff]/);
+            }
+        }
     });
 });

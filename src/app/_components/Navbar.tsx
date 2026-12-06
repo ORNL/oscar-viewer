@@ -84,12 +84,19 @@ import {
 } from "@/lib/data/oscar/WhatsNewCatalog";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import SplitscreenRoundedIcon from "@mui/icons-material/SplitscreenRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
 import TrainingCoachDock from "@/app/_components/sandbox/TrainingCoachDock";
 import {TRAINING_COACH_UI} from "@/lib/data/oscar/TrainingCurriculum";
 import {
     dispatchSandboxRefreshEvents,
     fetchSandboxActiveStatus,
+    formatSandboxParticipantList,
+    getOrCreateSandboxTabId,
+    isDedicatedAcademySession,
+    postSandboxPresenceHeartbeat,
     SandboxActiveStatus,
+    SandboxTrackId,
     SandboxVerificationSnapshot,
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {RootState} from "@/lib/state/Store";
@@ -190,7 +197,13 @@ const Drawer = styled(MuiDrawer, {shouldForwardProp: (prop) => prop !== 'open'})
     }),
 );
 
-export default function Navbar({children}: { children: React.ReactNode }) {
+export default function Navbar({
+    children,
+    onAcademyRedirect,
+}: {
+    children: React.ReactNode;
+    onAcademyRedirect?: (url: string) => void;
+}) {
     const { isDesktop } = useBreakpoint();
 
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null); // Anchor element for settings menu
@@ -335,7 +348,10 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             }
         }
         prevSandboxVerificationRef.current = nextVer;
-        setSandboxStatus(next);
+        setSandboxStatus((prev) => ({
+            ...next,
+            presence: next.presence !== undefined ? next.presence : prev.presence,
+        }));
     }, []);
 
     const refreshSandboxStatus = React.useCallback(() => {
@@ -376,6 +392,113 @@ export default function Navbar({children}: { children: React.ReactNode }) {
             if (pollTimer) clearInterval(pollTimer);
         };
     }, [applyNextSandboxStatus]);
+
+    const sandboxActiveTrackRef = React.useRef<SandboxTrackId | undefined>(sandboxStatus.activeTrack);
+    sandboxActiveTrackRef.current = sandboxStatus.activeTrack;
+    const prevHeartbeatTrackRef = React.useRef<SandboxTrackId | undefined>(undefined);
+
+    useEffect(() => {
+        if (!sandboxStatus.sandboxMode) {
+            prevHeartbeatTrackRef.current = undefined;
+            return;
+        }
+        let cancelled = false;
+        let leaveSent = false;
+        const tabId = getOrCreateSandboxTabId();
+        prevHeartbeatTrackRef.current = sandboxActiveTrackRef.current;
+
+        const sendHeartbeat = () => {
+            if (cancelled) return;
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+                return;
+            }
+            leaveSent = false;
+            void postSandboxPresenceHeartbeat(tabId, sandboxActiveTrackRef.current).then((snap) => {
+                if (!cancelled && snap) {
+                    setSandboxStatus((prev) => (prev.sandboxMode ? { ...prev, presence: snap } : prev));
+                }
+            });
+        };
+
+        const sendLeave = () => {
+            if (leaveSent) return;
+            leaveSent = true;
+            void postSandboxPresenceHeartbeat(tabId, sandboxActiveTrackRef.current, true);
+        };
+
+        const onVisibilityChange = () => {
+            if (typeof document !== "undefined" && document.visibilityState === "visible" && !cancelled) {
+                sendHeartbeat();
+            }
+        };
+
+        const onPageShow = (event: PageTransitionEvent) => {
+            if (event.persisted && !cancelled) {
+                sendHeartbeat();
+            }
+        };
+
+        sendHeartbeat();
+        const heartbeatTimer = setInterval(sendHeartbeat, 15_000);
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", onVisibilityChange);
+        }
+        if (typeof window !== "undefined") {
+            window.addEventListener("pagehide", sendLeave);
+            window.addEventListener("pageshow", onPageShow);
+        }
+
+        return () => {
+            cancelled = true;
+            clearInterval(heartbeatTimer);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", onVisibilityChange);
+            }
+            if (typeof window !== "undefined") {
+                window.removeEventListener("pagehide", sendLeave);
+                window.removeEventListener("pageshow", onPageShow);
+            }
+            sendLeave();
+        };
+    }, [sandboxStatus.sandboxMode]);
+
+    useEffect(() => {
+        if (!sandboxStatus.sandboxMode) return;
+        const nextTrack = sandboxStatus.activeTrack;
+        const prevTrack = prevHeartbeatTrackRef.current;
+        prevHeartbeatTrackRef.current = nextTrack;
+        if (!nextTrack || !prevTrack || nextTrack === prevTrack) {
+            return;
+        }
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+            return;
+        }
+        let cancelled = false;
+        const tabId = getOrCreateSandboxTabId();
+        void postSandboxPresenceHeartbeat(tabId, nextTrack).then((snap) => {
+            if (!cancelled && snap) {
+                setSandboxStatus((prev) => (prev.sandboxMode ? { ...prev, presence: snap } : prev));
+            }
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [sandboxStatus.sandboxMode, sandboxStatus.activeTrack]);
+
+    const isAcademySession = isDedicatedAcademySession(sandboxStatus);
+    const presenceSnapshot = sandboxStatus.presence ?? null;
+    const activePresenceBrowsers = presenceSnapshot?.activeBrowsers ?? 0;
+    const activePresenceUsers = presenceSnapshot?.activeUsers ?? 0;
+    const presenceParticipantList = React.useMemo(
+        () => formatSandboxParticipantList(presenceSnapshot, coachUi.presenceMoreParticipants),
+        [presenceSnapshot, coachUi],
+    );
+    const sandboxIndicatorTooltip = React.useMemo(() => {
+        if (!isAcademySession && presenceSnapshot !== null && activePresenceBrowsers <= 1) {
+            return `${coachUi.sandboxBannerNote} · ${coachUi.presenceSoloTooltip}`;
+        }
+        return coachUi.sandboxBannerNote;
+    }, [isAcademySession, presenceSnapshot, activePresenceBrowsers, coachUi]);
 
     useEffect(() => {
         if (!authenticatedUsername) {
@@ -828,7 +951,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                 {t('appTitle')}
                             </Typography>
                             {sandboxStatus.sandboxMode && (
-                                <Tooltip title={coachUi.sandboxBannerNote} arrow>
+                                <Tooltip title={sandboxIndicatorTooltip} arrow>
                                     <Chip
                                         size="small"
                                         color="warning"
@@ -838,6 +961,51 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                                                 : coachUi.sandboxBadge
                                         }
                                         data-testid="navbar-sandbox-indicator"
+                                        sx={{fontWeight: 800, flexShrink: 0}}
+                                    />
+                                </Tooltip>
+                            )}
+                            {sandboxStatus.sandboxMode && !isAcademySession && activePresenceBrowsers >= 2 && (
+                                <Tooltip
+                                    title={coachUi.presenceSharedTooltip(presenceParticipantList)}
+                                    arrow
+                                >
+                                    <Chip
+                                        size="small"
+                                        color="warning"
+                                        variant="outlined"
+                                        icon={<GroupRoundedIcon fontSize="small" />}
+                                        label={
+                                            activePresenceUsers >= 2
+                                                ? coachUi.presenceBadgeBrowsersAndUsers(
+                                                      activePresenceBrowsers,
+                                                      activePresenceUsers,
+                                                  )
+                                                : coachUi.presenceBadgeBrowsersOnly(activePresenceBrowsers)
+                                        }
+                                        data-testid="navbar-sandbox-presence-badge"
+                                        sx={{fontWeight: 700, flexShrink: 0}}
+                                    />
+                                </Tooltip>
+                            )}
+                            {sandboxStatus.sandboxMode && isAcademySession && (
+                                <Tooltip
+                                    title={coachUi.academyBadgeTooltip(
+                                        sandboxStatus.academyOwner,
+                                        sandboxStatus.idleTtlMinutes,
+                                    )}
+                                    arrow
+                                >
+                                    <Chip
+                                        size="small"
+                                        color="success"
+                                        icon={<VerifiedUserRoundedIcon fontSize="small" />}
+                                        label={
+                                            activePresenceBrowsers >= 2
+                                                ? `${coachUi.academyPersonalBadge} · ${coachUi.academyTabsCount(activePresenceBrowsers)}`
+                                                : coachUi.academyPersonalBadge
+                                        }
+                                        data-testid="navbar-academy-session-badge"
                                         sx={{fontWeight: 800, flexShrink: 0}}
                                     />
                                 </Tooltip>
@@ -1280,6 +1448,7 @@ export default function Navbar({children}: { children: React.ReactNode }) {
                     splitAdminOpen={splitAdminOpen}
                     onToggleSplitAdmin={setSplitAdminOpen}
                     onMinimize={() => setCoachOpen(false)}
+                    onAcademyRedirect={onAcademyRedirect}
                 />
             )}
         </Box>
