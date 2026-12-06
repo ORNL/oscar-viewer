@@ -18,7 +18,7 @@ const localizedFromCatalog = (key: LocaleCatalogKey): Record<Locale, string> => 
     el: elCatalog[key],
 });
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.2.0';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.3.0';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -143,6 +143,39 @@ export const WHATS_NEW_UI_STRINGS: Record<Locale, WhatsNewUiStrings> = {
 };
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.3.0',
+        titles: localizedFromCatalog('whatsNew430ReleaseTitle'),
+        subtitles: localizedFromCatalog('whatsNew430ReleaseSubtitle'),
+        items: [
+            {
+                id: 'multi-tenant-oscar-academy',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew430AcademySandboxTitle'),
+                summaries: localizedFromCatalog('whatsNew430AcademySandboxSummary'),
+                helpTab: 3,
+                route: '/',
+                routeLabels: localizedFromCatalog('whatsNew430AcademySandboxRouteLabel'),
+            },
+            {
+                id: 'shared-sandbox-presence-awareness',
+                audience: 'all',
+                titles: localizedFromCatalog('whatsNew430SandboxPresenceTitle'),
+                summaries: localizedFromCatalog('whatsNew430SandboxPresenceSummary'),
+                helpTab: 3,
+                routeLabels: localizedFromCatalog('whatsNew430SandboxPresenceRouteLabel'),
+            },
+            {
+                id: 'extensions-overflow-menu-and-rule-i18n',
+                audience: 'admin',
+                titles: localizedFromCatalog('whatsNew430OverflowMenuTitle'),
+                summaries: localizedFromCatalog('whatsNew430OverflowMenuSummary'),
+                helpTab: 0,
+                route: '/extensions?tab=diagnostics',
+                routeLabels: localizedFromCatalog('whatsNew430OverflowMenuRouteLabel'),
+            },
+        ],
+    },
     {
         version: '4.2.0',
         codename: 'Ramen',

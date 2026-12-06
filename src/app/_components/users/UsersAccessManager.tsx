@@ -24,16 +24,15 @@ import {
     Select,
     Stack,
     Switch,
-    Tab,
     Table,
     TableBody,
     TableCell,
     TableHead,
     TableRow,
-    Tabs,
     TextField,
     Typography,
 } from '@mui/material';
+import OverflowTabs, { OverflowTabItem } from '@/app/_components/common/OverflowTabs';
 import KeyRoundedIcon from '@mui/icons-material/KeyRounded';
 import PersonAddAlt1RoundedIcon from '@mui/icons-material/PersonAddAlt1Rounded';
 import VpnKeyRoundedIcon from '@mui/icons-material/VpnKeyRounded';
@@ -1275,7 +1274,7 @@ export default function UsersAccessManager() {
         const hostname = typeof window !== 'undefined' ? window.location.hostname : 'oscar.local';
         const lines = [
             '========================================================================',
-            `OSCAR 4.2.0 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
+            `OSCAR 4.3.0 — NON-IT INSTALL, BACKUP & HARDWARE REPLACEMENT CHECKLIST`,
             `Generated: ${new Date().toISOString()} | Node: ${hostname}`,
             '========================================================================',
             '',
@@ -1294,7 +1293,7 @@ export default function UsersAccessManager() {
             '     * Encrypted Zero-Trust WireGuard remote-access tunnel state & config (remote-access/)',
             '',
             '3. FULL HARDWARE REPLACEMENT (IF SERVER FAILS):',
-            '   Step A: Extract oscar-4.2.0.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
+            '   Step A: Extract oscar-4.3.0.zip on the replacement Ubuntu 24.04/26.04 LTS or Windows 11 PC.',
             '   Step B: Attach your backup drive and place secrets/backup-key.txt in place.',
             '   Step C: Run:',
             '           Linux:   sudo bash oscar.sh restore --backup <BACKUP_ID> --confirm <BACKUP_ID>',
@@ -1370,43 +1369,59 @@ export default function UsersAccessManager() {
             )}
 
             <Paper variant="outlined" sx={{ borderRadius: 2 }}>
-                <Tabs
+                <OverflowTabs<number>
+                    items={[
+                        {
+                            value: 0,
+                            icon: <KeyRoundedIcon fontSize="small" />,
+                            label: copy.tabs.myAccount,
+                        },
+                        ...(isAdmin
+                            ? ([
+                                {
+                                    value: 1,
+                                    icon: <PersonAddAlt1RoundedIcon fontSize="small" />,
+                                    label: copy.tabs.users,
+                                },
+                                {
+                                    value: 2,
+                                    icon: <VpnKeyRoundedIcon fontSize="small" />,
+                                    label: copy.tabs.federation,
+                                },
+                                {
+                                    value: 3,
+                                    icon: <ShieldRoundedIcon fontSize="small" />,
+                                    label: copy.tabs.policy,
+                                },
+                                {
+                                    value: 4,
+                                    icon: <DownloadRoundedIcon fontSize="small" />,
+                                    label: copy.tabs.recovery,
+                                },
+                                {
+                                    value: 5,
+                                    icon: <SystemUpdateAltRoundedIcon fontSize="small" />,
+                                    label: copy.tabs.systemUpdate,
+                                    testId: 'users-tab-system-update',
+                                },
+                                {
+                                    value: 6,
+                                    icon: <AssessmentRoundedIcon fontSize="small" />,
+                                    label: copy.tabs.operatorOversight,
+                                    testId: 'users-tab-operator-oversight',
+                                },
+                            ] as OverflowTabItem<number>[])
+                            : []),
+                    ]}
                     value={activeTab}
-                    onChange={(_e, next) => setActiveTab(next)}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                    sx={{ borderBottom: 1, borderColor: 'divider', px: 1 }}
-                >
-                    <Tab icon={<KeyRoundedIcon fontSize="small" />} iconPosition="start" label={copy.tabs.myAccount} />
-                    {isAdmin && (
-                        <Tab icon={<PersonAddAlt1RoundedIcon fontSize="small" />} iconPosition="start" label={copy.tabs.users} />
-                    )}
-                    {isAdmin && (
-                        <Tab icon={<VpnKeyRoundedIcon fontSize="small" />} iconPosition="start" label={copy.tabs.federation} />
-                    )}
-                    {isAdmin && (
-                        <Tab icon={<ShieldRoundedIcon fontSize="small" />} iconPosition="start" label={copy.tabs.policy} />
-                    )}
-                    {isAdmin && (
-                        <Tab icon={<DownloadRoundedIcon fontSize="small" />} iconPosition="start" label={copy.tabs.recovery} />
-                    )}
-                    {isAdmin && (
-                        <Tab
-                            icon={<SystemUpdateAltRoundedIcon fontSize="small" />}
-                            iconPosition="start"
-                            label={copy.tabs.systemUpdate}
-                            data-testid="users-tab-system-update"
-                        />
-                    )}
-                    {isAdmin && (
-                        <Tab
-                            icon={<AssessmentRoundedIcon fontSize="small" />}
-                            iconPosition="start"
-                            label={copy.tabs.operatorOversight}
-                            data-testid="users-tab-operator-oversight"
-                        />
-                    )}
-                </Tabs>
+                    onChange={(next) => setActiveTab(next)}
+                    ariaLabel={copy.pageTitle}
+                    moreButtonTestId="users-tabs-more-btn"
+                    moreMenuTestId="users-tabs-more-menu"
+                    moreItemTestIdPrefix="users-more-item"
+                    recheckKey={`${locale}-${isAdmin}`}
+                    sx={{ px: 1 }}
+                />
 
                 <Box sx={{ p: { xs: 2, md: 3 } }}>
                     {/* ========================================================= */}
@@ -2506,7 +2521,7 @@ export default function UsersAccessManager() {
                                                 3. Drop-In Hardware Replacement
                                             </Typography>
                                             <Typography variant="body2" color="text.secondary">
-                                                If a server PC fails, extract <code>oscar-4.2.0.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
+                                                If a server PC fails, extract <code>oscar-4.3.0.zip</code> on replacement hardware, supply <code>backup-key.txt</code>, and run <code>oscar restore</code>. All users, Passkeys, alarms, and the Zero-Trust WireGuard tunnel come back online automatically.
                                             </Typography>
                                         </CardContent>
                                     </Card>

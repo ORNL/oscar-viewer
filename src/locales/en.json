@@ -2565,5 +2565,16 @@
   "whatsNew420VisualRuleEditorRouteLabel": "Open Visual Rule Editor",
   "whatsNew420ZeroSshHostAdminTitle": "Zero-SSH Host Administration Console (/health?tab=infrastructure)",
   "whatsNew420ZeroSshHostAdminSummary": "Manage day-to-day host maintenance directly from the browser via a detached, zero-docker.sock host bridge in /health?tab=infrastructure: UPS policy and non-destructive dry-run, TLS Root CA .crt download and SAN refresh, cold-tier archive verify and Legal Retention Holds, Host Readiness (host-check), Host Health telemetry, redacted last-200-line container logs, read-only Sensor-LAN discovery, Zero-Trust Federation Hub enrollment, and CAS RPM Proxy status.",
-  "whatsNew420ZeroSshHostAdminRouteLabel": "Open Host Admin Console"
+  "whatsNew420ZeroSshHostAdminRouteLabel": "Open Host Admin Console",
+  "whatsNew430ReleaseTitle": "OSCAR 4.3.0 — Multi-Tenant OSCAR Academy, Shared Sandbox Presence Awareness & Desktop Tab Overflow Menus",
+  "whatsNew430ReleaseSubtitle": "Adds Personal Academy remote onboarding sandbox controls, built-in :8444 shared sandbox presence heartbeat & participant badges, accessible desktop overflow menus (⋯) across every tabbed console view, and full 4-language predictive maintenance rule & unit localization.",
+  "whatsNew430AcademySandboxTitle": "Multi-Tenant OSCAR Academy Remote Onboarding Sandbox",
+  "whatsNew430AcademySandboxSummary": "Trainees launching dedicated OSCAR Academy sessions now get personal Reset My Practice Data and End My Practice Session controls inside the Training Coach dock with confirmation guardrails, clean session teardown, and instant return to the Academy lobby without impacting other participants.",
+  "whatsNew430AcademySandboxRouteLabel": "Open Dashboard",
+  "whatsNew430SandboxPresenceTitle": "Built-In :8444 Shared Sandbox Session Presence Awareness",
+  "whatsNew430SandboxPresenceSummary": "Sites running the built-in :8444 Hands-On Training Sandbox now display a live participant presence heartbeat badge in the top navigation bar and Training Coach dock so operators can see who else is actively practicing before resetting or stopping the shared sandbox.",
+  "whatsNew430SandboxPresenceRouteLabel": "Open Training & Manual",
+  "whatsNew430OverflowMenuTitle": "Desktop Tab Overflow Menus (⋯) & 4-Language Predictive Maintenance Rules (/extensions)",
+  "whatsNew430OverflowMenuSummary": "Replaced hidden horizontal tab scrollbars across /extensions, /health, /users, /national-view, and Help dialogs with an accessible desktop overflow menu (⋯) that lists off-screen categories at a glance and keeps the selected tab visible, while translating all 20 built-in predictive maintenance rules, parameters, and units into English, Spanish, French, and Greek without truncating labels.",
+  "whatsNew430OverflowMenuRouteLabel": "Open Runtime Extensions"
 }

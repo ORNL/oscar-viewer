@@ -1,6 +1,24 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.0 - 2026-12-06
+
+### Added & Improved
+
+- **Multi-Tenant OSCAR Academy & Shared `:8444` Sandbox Presence Awareness (`ORNL/oscar-viewer#108`, `ORNL/oscar#187`):** Added live shared sandbox participant presence heartbeats and badges in `Navbar.tsx` and `TrainingCoachDock.tsx`, plus Personal Academy reset and end-session controls with confirmation guardrails.
+- **Accessible Desktop Tab Overflow Menu (`OverflowTabs`) Across All 8 Tabbed Views:** Extracted a shared `OverflowTabs` component (`src/app/_components/common/OverflowTabs.tsx`, `OverflowTabs.css`) implementing Strategy 2 Overflow Menu (`IntersectionObserver` + `ResizeObserver`, `visibility: hidden` clipped tabs, closest-first `display: none` displacement to keep the selected tab visible, external icon-only `⋯` trigger with `commandfor`/`command="toggle-popover"` + `popovertarget` fallback, `popover="auto"` + nested `focusgroup="menu nomemory"` + non-focusgroup fallback, CSS Anchor Positioning with JS viewport-clamped fallback, and `@starting-style` + `allow-discrete` motion), replacing horizontal tab scrolling across `/extensions`, `/users`, `/health`, `SubsystemDiagnosticsConsole`, `MaintenanceHandoffDialog`, `SeasonalYoyAnalysisCard`, `HelpDialog`, and `/national-view`.
+- **Complete 4-Language Predictive Maintenance Rule, Parameter & Unit Localization (`DiagnosticsRuleTranslations.ts`, `DiagnosticsVisualRuleEditor.tsx`):** Translated all 20 built-in `oscar.builtin.*` rule titles, descriptions, 67 parameter descriptions, and unit suffixes (`lanes`, `min`, `reboots`, `hours`, `errors`, `drops`, `ratio`, `kph`, etc.) across `es`, `fr`, and `el` with graceful backend fallback for custom SPI rules, multilingual search matching (localized + canonical DTC/ID), and wrapped multi-line parameter labels without mid-word ellipsis truncation next to `Default:` chips.
+
+### Fixed
+
+- **Server-Wide O(1) Neutron Alarm Count Under `Select all filtered alarms` (`EventTable.tsx`, `BulkAdjudicationGuardrails.cy.tsx`):** Fixed `selectedNeutronCount` under `allFilteredSelected` so `BulkAdjudicationDialog` queries the exact O(1) ConSys `/observations/count` for `neutronAlarm=true AND adjudicatedIdsCount=0` across all filtered pages (subtracting individually excluded Neutron rows and protecting excluded keys in `cacheEventBounded`) instead of counting only Page 0 rows.
+- **UpSet Filter vs. Bulk Selection & Batch Adjudication Isolation (`EventTable.tsx`, `VehiclePassComparisonDialog.tsx`):** Scoped `EventTable` checkboxes, `Select all filtered`, `enumerateAllFiltered`, and `BulkAdjudicationDialog` truncation notices strictly to `upSetMatchedRows` when an UpSet filter is active (clearing selection when changing or closing the UpSet filter), and scoped `VehiclePassComparisonDialog` `openAlarmPasses`, `selectedPasses`, `Select all open alarms`, and `Batch Adjudicate` strictly to `displayedPassEntries` while pruning hidden pass keys on UpSet filter changes.
+- **Dashboard Unread Reconciliation, Server-Paginated Sort/Filter Alignment & Vehicle Summary Accuracy (`EventTable.tsx`, `StatusTable.tsx`, `CustomToolbar.tsx`):** Included `canUseZeroQueryPage0VisibleCount` in the unread reconciliation `useEffect` (clearing stale `scopedUnreadReady` when widening from `<= 15`-row Page-0 windows without adding pagination `/count` calls), disabled misleading 15-row client-side column sorting/filtering on server-paginated grids (`StatusTable.tsx` and server-paged `EventTable.tsx` while preserving the server-backed `Newest first` / Priority toggle), and derived `distinctLanes` / `distinctNodes` in the Vehicle Search summary chip directly from `vehicleFilteredRows`.
+
+### Changed
+
+- **OSCAR 4.3.0 Release Metadata & What's New Synchronization:** Bumped `package.json` / `package-lock.json` version to `4.3.0`, bumped `CURRENT_WHATS_NEW_RELEASE_ID` to `'4.3.0'` with 4-language What's New highlights (`WhatsNewCatalog.ts`, `src/locales/{en,es,fr,el}.json`), and updated fallback version metadata in `SupportDiagnostics.ts`, `HelpDialog.tsx`, `UsersAccessManager.tsx`, `SystemUpdateCard.tsx`, and `README.md`.
+
 ## 4.2.0 (Ramen) - 2026-12-05
 
 ### Added & Improved

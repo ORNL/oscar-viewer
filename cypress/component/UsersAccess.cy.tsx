@@ -138,6 +138,7 @@ describe("Users, Passkeys & Access Control Console", () => {
     });
 
     it("enables Administrators to provision scoped users with temporary passwords and mint Federation Service Tokens", () => {
+        cy.viewport(1440, 900);
         const users: any[] = [
             {
                 username: "admin",

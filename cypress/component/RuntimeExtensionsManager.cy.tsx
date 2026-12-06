@@ -212,6 +212,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
     });
 
     it('renders all 6 accessible tabs, navigates via keyboard arrows, and confirms reset via native dialog', () => {
+        cy.viewport(2100, 900);
         cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
             statusCode: 200,
             body: {
@@ -302,6 +303,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
     });
 
     it('polls every 2s during async Cargo UFF indexing and displays truncation notice when capped', () => {
+        cy.viewport(2100, 900);
         cy.clock();
         cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
             statusCode: 200,
@@ -418,6 +420,7 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
         });
 
         it('renders Tab #8 shipped defaults (19 rules, 6 advisors), 4-language tab labels, and artifact download/health links', () => {
+            cy.viewport(2100, 900);
             cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
                 statusCode: 200,
                 body: ADMIN_SESSION,
@@ -740,6 +743,165 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
                 cy.get('[data-testid="diagnostics-kpi-rules"]').should('contain.text', '19 built-in + 0 custom');
                 cy.get('[data-testid="diagnostics-reset-default-btn"]').should('not.exist');
             });
+        });
+    });
+
+    describe('Desktop Overflow Menu (Strategy 2: tabs + menu)', () => {
+        beforeEach(() => {
+            window.localStorage.setItem('language', 'en');
+            cy.intercept({ method: 'GET', pathname: '/sensorhub/session' }, {
+                statusCode: 200,
+                body: ADMIN_SESSION,
+            }).as('sessionMe');
+
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+        });
+
+        it('shows external ⋯ trigger on narrow viewports, selects Predictive Maintenance from menu, reveals tab inside tablist, and keeps focus on the selected tab', () => {
+            cy.viewport(1024, 720);
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            // Trigger must sit outside role="tablist" and expose menu button semantics
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-haspopup', 'menu')
+                .and('have.attr', 'aria-expanded', 'false')
+                .and('have.attr', 'aria-label', 'More extension categories')
+                .then(($btn) => {
+                    expect($btn.closest('[role="tablist"]').length).to.equal(0);
+                });
+
+            // Predictive Maintenance (Tab #8) is clipped out of sight at 1024px while OCR is selected
+            cy.get('[data-testid="extensions-tab-diagnostics"]')
+                .should('have.class', 'oscar-overflow-tab--clipped')
+                .and('not.be.visible');
+
+            // Open overflow menu via pointer click -> shows overflowed Predictive Maintenance item
+            cy.get('[data-testid="ext-tabs-more-btn"]').click();
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'true');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('be.visible');
+            cy.get('[data-testid="ext-more-item-ocr"]').should('have.attr', 'hidden');
+            cy.get('[data-testid="ext-more-item-diagnostics"]')
+                .should('be.visible')
+                .and('contain.text', 'Predictive Maintenance')
+                .click();
+
+            // Menu closes, Tab #8 is selected & revealed inside tablist bounds, panel activates, and focus stays on Tab #8
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'false');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('not.be.visible');
+            cy.get('[data-testid="extensions-tab-diagnostics"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-selected', 'true')
+                .then(($tab) => {
+                    const tabEl = $tab[0];
+                    const listEl = tabEl.closest('[role="tablist"]') as HTMLElement;
+                    const tabRect = tabEl.getBoundingClientRect();
+                    const listRect = listEl.getBoundingClientRect();
+                    expect(tabRect.left).to.be.at.least(listRect.left - 1);
+                    expect(tabRect.right).to.be.at.most(listRect.right + 1);
+                    expect(document.activeElement).to.equal(tabEl);
+                });
+            cy.get('[data-testid="diagnostics-extension-panel"]').should('be.visible');
+
+            // Preceding displaced tab (Cargo NII) is now listed in the overflow menu
+            cy.get('[data-testid="ext-tabs-more-btn"]').click();
+            cy.get('[data-testid="ext-more-item-uff"]').should('be.visible');
+            cy.get('[data-testid="ext-more-item-diagnostics"]').should('have.attr', 'hidden');
+        });
+
+        it('supports ArrowDown keyboard open/navigation and Escape close restoring focus to trigger', () => {
+            cy.viewport(960, 720);
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('be.visible').focus().type('{downarrow}');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'true');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('be.visible');
+
+            // Focus lands on the first visible overflowed menu item inside the popover
+            cy.focused()
+                .should('be.visible')
+                .and('have.attr', 'data-testid')
+                .and('match', /^ext-more-item-/);
+
+            // End jumps to the last overflowed item (Predictive Maintenance)
+            cy.focused().type('{end}');
+            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-diagnostics');
+
+            // Escape closes menu and restores focus to the ⋯ trigger button
+            cy.focused().type('{esc}');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('have.attr', 'aria-expanded', 'false');
+            cy.get('[data-testid="ext-tabs-more-menu"]').should('not.be.visible');
+            cy.focused().should('have.attr', 'data-testid', 'ext-tabs-more-btn');
+        });
+
+        it('hides the ⋯ button on wide viewports where all 8 tabs fit and localizes aria-label across 4 languages', () => {
+            cy.viewport(2200, 900);
+
+            const LocaleHarness = () => {
+                const { setLanguage } = useLanguage();
+                return (
+                    <div>
+                        {(['en', 'es', 'fr', 'el'] as Locale[]).map((loc) => (
+                            <button
+                                key={loc}
+                                type="button"
+                                data-testid={`overflow-set-locale-${loc}`}
+                                onClick={() => setLanguage(loc)}
+                            >
+                                {loc}
+                            </button>
+                        ))}
+                        <RuntimeExtensionsManager />
+                    </div>
+                );
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <LocaleHarness />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+
+            // Wide viewport: all 8 tabs fit and ⋯ trigger is hidden
+            cy.get('[data-testid="extensions-tab-diagnostics"]').should('be.visible');
+            cy.get('[data-testid="ext-tabs-more-btn"]').should('not.be.visible').and('have.attr', 'hidden');
+
+            // Narrow viewport: ⋯ trigger appears with localized 4-language aria-label
+            cy.viewport(960, 720);
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('be.visible')
+                .and('have.attr', 'aria-label', 'More extension categories');
+
+            cy.get('[data-testid="overflow-set-locale-es"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Más categorías de extensiones');
+
+            cy.get('[data-testid="overflow-set-locale-fr"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Autres catégories d’extensions');
+
+            cy.get('[data-testid="overflow-set-locale-el"]').click({ force: true });
+            cy.get('[data-testid="ext-tabs-more-btn"]')
+                .should('have.attr', 'aria-label', 'Περισσότερες κατηγορίες επεκτάσεων');
         });
     });
 });

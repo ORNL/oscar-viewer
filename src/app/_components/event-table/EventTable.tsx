@@ -326,6 +326,7 @@ export default function EventTable({
     const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
     const [allFilteredSelected, setAllFilteredSelected] = useState(false);
     const [allFilteredTotal, setAllFilteredTotal] = useState(0);
+    const [allFilteredNeutronTotal, setAllFilteredNeutronTotal] = useState(0);
     const [excludedKeys, setExcludedKeys] = useState<Set<string>>(new Set());
     const [postSelectionKeys, setPostSelectionKeys] = useState<Set<string>>(new Set());
 
@@ -423,6 +424,7 @@ export default function EventTable({
         setPostSelectionKeys(new Set());
         setAllFilteredSelected(false);
         setAllFilteredTotal(0);
+        setAllFilteredNeutronTotal(0);
     }
 
     const latestCutoffRef = useRef<string>(
@@ -449,6 +451,7 @@ export default function EventTable({
     const allFilteredCutoffRef = useRef<string | null>(null);
     const eventCacheRef = useRef<Map<string, EventTableData>>(new Map());
     const selectedKeysRef = useRef<Set<string>>(selectedKeys);
+    const excludedKeysRef = useRef<Set<string>>(excludedKeys);
     const selectedRowIdRef = useRef(selectedRowId);
     const realtimeResolutionJobsRef = useRef<Set<{
         controller: AbortController;
@@ -770,6 +773,12 @@ export default function EventTable({
         filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true", "adjudicatedIdsCount=0"),
     })), [queryPlans]);
 
+    const bulkNeutronQueryPlans = useMemo<QueryPlan[]>(() => queryPlans.map(plan => ({
+        ...plan,
+        key: `${plan.key}\u001fbulk-neutron-eligible`,
+        filter: combineServerFilters(plan.filter, "neutronAlarm=true", "adjudicatedIdsCount=0"),
+    })), [queryPlans]);
+
     const filterPhenomenonTimeBounds = useMemo(
         () => extractFilterPhenomenonTimeBounds(filter),
         [filter],
@@ -819,6 +828,10 @@ export default function EventTable({
         selectedKeysRef.current = selectedKeys;
     }, [selectedKeys]);
 
+    useEffect(() => {
+        excludedKeysRef.current = excludedKeys;
+    }, [excludedKeys]);
+
     const advanceSnapshotCutoff = useCallback((candidateTime?: string): string => {
         const nowIso = new Date().toISOString();
         let next = latestCutoffRef.current > nowIso ? latestCutoffRef.current : nowIso;
@@ -834,7 +847,7 @@ export default function EventTable({
         eventCacheRef.current.set(key, event);
         if (eventCacheRef.current.size > MAX_EVENT_CACHE_ENTRIES) {
             for (const candidateKey of eventCacheRef.current.keys()) {
-                if (!selectedKeysRef.current.has(candidateKey)) {
+                if (!selectedKeysRef.current.has(candidateKey) && !excludedKeysRef.current.has(candidateKey)) {
                     eventCacheRef.current.delete(candidateKey);
                     if (eventCacheRef.current.size <= MAX_EVENT_CACHE_ENTRIES) break;
                 }
@@ -1174,6 +1187,7 @@ export default function EventTable({
         setPostSelectionKeys(new Set());
         setAllFilteredSelected(false);
         setAllFilteredTotal(0);
+        setAllFilteredNeutronTotal(0);
         allFilteredCutoffRef.current = null;
         failedBulkRef.current = [];
     }, []);
@@ -1459,13 +1473,325 @@ export default function EventTable({
         return matched;
     }, [currentLane, filter, isVehicleSearchMode, tableMode, vehicleSearchResult]);
 
+    const vehicleFilteredSummary = useMemo(() => {
+        const lanes = new Set<string>();
+        const nodes = new Set<string>();
+        for (const row of vehicleFilteredRows) {
+            if (row.laneId) lanes.add(row.laneId);
+            if (row.parentNode) nodes.add(row.parentNode);
+        }
+        return {
+            passes: vehicleFilteredRows.length,
+            distinctLanes: lanes.size,
+            distinctNodes: nodes.size,
+        };
+    }, [vehicleFilteredRows]);
+
     const vehiclePageRows = useMemo<EventTableData[]>(() => {
         if (!isVehicleSearchMode) return [];
         const startIdx = paginationModel.page * PAGE_SIZE;
         return vehicleFilteredRows.slice(startIdx, startIdx + PAGE_SIZE);
     }, [isVehicleSearchMode, paginationModel.page, vehicleFilteredRows]);
 
-    const activePageSourceRows = isVehicleSearchMode ? vehiclePageRows : rows;
+    const visibleOcrLanes = useMemo<LaneMapEntry[]>(() => {
+        if (!wantsVehicleIdColumn) return [];
+        const result: LaneMapEntry[] = [];
+        for (const lane of stableLaneMap.values()) {
+            if (tableMode === "lanelog" && currentLane && lane.laneName !== currentLane) continue;
+            result.push(lane);
+        }
+        return result;
+    }, [currentLane, stableLaneMap, tableMode, wantsVehicleIdColumn]);
+
+    const ocrWindowStartIso = useMemo(() => {
+        if (!wantsVehicleIdColumn) return pageLoadedTime;
+        let earliestMs = Number.POSITIVE_INFINITY;
+        for (const row of rows) {
+            const ms = Date.parse(row.startTime || row.endTime);
+            if (Number.isFinite(ms) && ms < earliestMs) {
+                earliestMs = ms;
+            }
+        }
+        if (Number.isFinite(earliestMs)) {
+            const bucketedMs = Math.floor(Math.max(0, earliestMs - 60_000) / 900_000) * 900_000;
+            return new Date(bucketedMs).toISOString();
+        }
+        const fallbackBaseMs = Date.parse(pageLoadedTime);
+        const baseMs = Number.isFinite(fallbackBaseMs) ? fallbackBaseMs : Date.now();
+        return new Date(Math.max(0, baseMs - 86_400_000)).toISOString();
+    }, [pageLoadedTime, rows, wantsVehicleIdColumn]);
+
+    const ocrWindowEndIso = useMemo(() => {
+        if (!wantsVehicleIdColumn || paginationModel.page === 0 || rows.length === 0) {
+            return null;
+        }
+        let latestMs = Number.NEGATIVE_INFINITY;
+        for (const row of rows) {
+            const ms = Date.parse(row.endTime || row.startTime);
+            if (Number.isFinite(ms) && ms > latestMs) {
+                latestMs = ms;
+            }
+        }
+        if (!Number.isFinite(latestMs)) {
+            return null;
+        }
+        const paddedUpperMs = Math.ceil((latestMs + 15 * 60_000) / 900_000) * 900_000;
+        return new Date(paddedUpperMs).toISOString();
+    }, [paginationModel.page, rows, wantsVehicleIdColumn]);
+
+    const {ocrByObsId, adjudicatedVehicleIdByObsId} = useVehicleOcrMap({
+        enabled: wantsVehicleIdColumn && !isVehicleSearchMode,
+        lanes: visibleOcrLanes,
+        windowStartIso: ocrWindowStartIso,
+        windowEndIso: ocrWindowEndIso,
+    });
+
+    const pendingQuietResolutionIdsRef = useRef<Set<string>>(new Set());
+    useEffect(() => {
+        if (!wantsVehicleIdColumn || rows.length === 0) return;
+        const unresolved = rows.filter(
+            row => !row.occupancyObsId && !pendingQuietResolutionIdsRef.current.has(eventSelectionKey(row)),
+        );
+        if (unresolved.length === 0) return;
+        const controller = new AbortController();
+        let active = true;
+        for (const row of unresolved) {
+            const lane = findLaneByDataStreamId(row.dataStreamId) ?? stableLaneMap.get(row.laneId);
+            if (!lane) continue;
+            const rowKey = eventSelectionKey(row);
+            pendingQuietResolutionIdsRef.current.add(rowKey);
+            void resolveRealtimeEventForNotification(row, lane, controller.signal)
+                .then(resolved => {
+                    if (!active || controller.signal.aborted) return;
+                    if (resolved.occupancyObsId && resolved !== row) {
+                        replaceRealtimeEventIdentity(row, resolved);
+                    }
+                })
+                .catch((): void => {})
+                .finally(() => {
+                    pendingQuietResolutionIdsRef.current.delete(rowKey);
+                });
+        }
+        return () => {
+            active = false;
+            controller.abort();
+        };
+    }, [findLaneByDataStreamId, replaceRealtimeEventIdentity, rows, stableLaneMap, wantsVehicleIdColumn]);
+
+    const enrichRowsWithVehicleId = useCallback((sourceRows: EventTableData[]): EventTableData[] => {
+        if (!wantsVehicleIdColumn) return sourceRows;
+        if (ocrByObsId.size === 0 && adjudicatedVehicleIdByObsId.size === 0) return sourceRows;
+        let changed = false;
+        const mapped = sourceRows.map(row => {
+            const obsId = row.occupancyObsId;
+            if (!obsId) return row;
+            const adjVehicleId = adjudicatedVehicleIdByObsId.get(obsId);
+            if (adjVehicleId) {
+                if (row.vehicleId === adjVehicleId && !row.vehicleIdFromOcr) return row;
+                changed = true;
+                const clone = row.clone();
+                clone.setVehicleId(adjVehicleId, false);
+                return clone;
+            }
+            const ocrCandidate = ocrByObsId.get(obsId);
+            if (ocrCandidate?.value) {
+                const formatted = ocrCandidate.kind === "container" && ocrCandidate.isoChecksumValid
+                    ? formatIso6346(ocrCandidate.value)
+                    : ocrCandidate.value;
+                if (row.vehicleId === formatted && row.vehicleIdFromOcr) return row;
+                changed = true;
+                const clone = row.clone();
+                clone.setVehicleId(formatted, true);
+                return clone;
+            }
+            return row;
+        });
+        return changed ? mapped : sourceRows;
+    }, [adjudicatedVehicleIdByObsId, ocrByObsId, wantsVehicleIdColumn]);
+
+    const displayRows = useMemo<EventTableData[]>(() => {
+        if (isVehicleSearchMode) return vehiclePageRows;
+        return enrichRowsWithVehicleId(rows);
+    }, [enrichRowsWithVehicleId, isVehicleSearchMode, rows, vehiclePageRows]);
+
+    const [upSetExpanded, setUpSetExpanded] = useState(false);
+    const [selectedUpSetFilter, setSelectedUpSetFilter] = useState<UpSetFilterSelection | null>(null);
+    const [upSetRefreshNonce, setUpSetRefreshNonce] = useState(0);
+    const [upSetFetchState, setUpSetFetchState] = useState<{
+        loading: boolean;
+        error: boolean;
+        events: EventTableData[];
+        totalAlarmCount: number;
+        capped: boolean;
+    }>({
+        loading: false,
+        error: false,
+        events: [],
+        totalAlarmCount: 0,
+        capped: false,
+    });
+
+    const upSetAlarmQueryPlans = useMemo<QueryPlan[]>(() => {
+        if (!isEventLog || !upSetExpanded || isVehicleSearchMode) return [];
+        return queryPlans.map(plan => ({
+            ...plan,
+            key: `${plan.key}\u001fupset-alarms`,
+            filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true"),
+        }));
+    }, [isEventLog, isVehicleSearchMode, queryPlans, upSetExpanded]);
+
+    useEffect(() => {
+        if (!isEventLog || !upSetExpanded || isVehicleSearchMode) {
+            setUpSetFetchState(previous => (
+                previous.loading || previous.error || previous.events.length > 0 || previous.totalAlarmCount > 0
+                    ? {loading: false, error: false, events: [], totalAlarmCount: 0, capped: false}
+                    : previous
+            ));
+            return;
+        }
+        if (upSetAlarmQueryPlans.length === 0) {
+            setUpSetFetchState({loading: false, error: false, events: [], totalAlarmCount: 0, capped: false});
+            return;
+        }
+
+        const controller = new AbortController();
+        const cutoff = latestCutoffRef.current > pageLoadedTime ? latestCutoffRef.current : pageLoadedTime;
+        setUpSetFetchState(previous => ({...previous, loading: true, error: false}));
+
+        void (async () => {
+            try {
+                const perPlanCap = Math.max(1, Math.ceil(MAX_UPSET_SUMMARY_EVENTS / upSetAlarmQueryPlans.length));
+                const collectedBatches = await runWithConcurrency(
+                    upSetAlarmQueryPlans,
+                    4,
+                    plan => fetchPlanRows(plan, perPlanCap, 0, cutoff, controller.signal, false),
+                );
+                if (controller.signal.aborted) return;
+
+                const deduped = deduplicateEvents(collectedBatches.flat())
+                    .sort(sortEventsByAlarmPriority)
+                    .slice(0, MAX_UPSET_SUMMARY_EVENTS);
+                for (const ev of deduped.slice(0, MAX_EVENT_CACHE_ENTRIES)) {
+                    cacheEventBounded(eventSelectionKey(ev), ev);
+                }
+
+                const hitCap = collectedBatches.some(batch => batch.length >= perPlanCap)
+                    || deduped.length >= MAX_UPSET_SUMMARY_EVENTS;
+                setUpSetFetchState({
+                    loading: false,
+                    error: false,
+                    events: deduped,
+                    totalAlarmCount: deduped.length,
+                    capped: hitCap,
+                });
+
+                if (hitCap) {
+                    const planCounts = await runWithConcurrency(
+                        upSetAlarmQueryPlans,
+                        4,
+                        plan => fetchPlanCount(plan, cutoff, false, {
+                            signal: controller.signal,
+                            lowPriority: true,
+                        }),
+                    );
+                    if (controller.signal.aborted) return;
+                    const exactTotal = planCounts.reduce((sum, count) => sum + count, 0);
+                    if (exactTotal >= deduped.length) {
+                        setUpSetFetchState(previous => ({
+                            ...previous,
+                            totalAlarmCount: exactTotal,
+                            capped: exactTotal > deduped.length,
+                        }));
+                    }
+                }
+            } catch (error) {
+                if (controller.signal.aborted || isAbortRequestError(error)) return;
+                console.error("Unable to summarize filtered events for UpSet plot", error);
+                setUpSetFetchState({loading: false, error: true, events: [], totalAlarmCount: 0, capped: false});
+            }
+        })();
+
+        return () => {
+            controller.abort();
+        };
+    }, [
+        cacheEventBounded,
+        fetchPlanCount,
+        fetchPlanRows,
+        isEventLog,
+        isVehicleSearchMode,
+        pageLoadedTime,
+        upSetAlarmQueryPlans,
+        upSetExpanded,
+        upSetRefreshNonce,
+    ]);
+
+    const upSetSourceEvents = useMemo<EventTableData[]>(() => {
+        if (!isEventLog || !upSetExpanded) return [];
+        if (isVehicleSearchMode) return vehicleFilteredRows;
+        if (!hasFilterVehicleRule) return upSetFetchState.events;
+        const enriched = enrichRowsWithVehicleId(upSetFetchState.events);
+        return enriched.filter(ev => {
+            const lane = findLaneByDataStreamId(ev.dataStreamId) ?? stableLaneMap.get(ev.laneId);
+            return eventMatchesFilter(filter, ev, {
+                nodeId: lane?.parentNode.id ?? "",
+                nodeName: lane?.parentNode.name ?? ev.parentNode,
+                laneId: lane?.laneName ?? ev.laneId,
+            });
+        });
+    }, [
+        enrichRowsWithVehicleId,
+        filter,
+        findLaneByDataStreamId,
+        hasFilterVehicleRule,
+        isEventLog,
+        isVehicleSearchMode,
+        stableLaneMap,
+        upSetExpanded,
+        upSetFetchState.events,
+        vehicleFilteredRows,
+    ]);
+
+    const eventLogUpSetData = useMemo(
+        () => (isEventLog && upSetExpanded ? buildUpSetCoOccurrenceFromEvents(upSetSourceEvents) : null),
+        [isEventLog, upSetExpanded, upSetSourceEvents],
+    );
+
+    const upSetSummaryLoading = isEventLog && upSetExpanded && (isVehicleSearchMode ? vehicleSearchLoading : upSetFetchState.loading);
+    const isUpSetMaskFiltered = isEventLog && upSetExpanded && selectedUpSetFilter != null;
+
+    useEffect(() => {
+        if (selectedUpSetFilter == null) return;
+        if (!upSetExpanded) {
+            setSelectedUpSetFilter(null);
+            clearSelection();
+            return;
+        }
+        if (!upSetSummaryLoading && !isUpSetFilterValidForData(eventLogUpSetData, selectedUpSetFilter)) {
+            setSelectedUpSetFilter(null);
+            clearSelection();
+        }
+    }, [clearSelection, eventLogUpSetData, selectedUpSetFilter, upSetExpanded, upSetSummaryLoading]);
+
+    const upSetMatchedRows = useMemo<EventTableData[]>(() => {
+        if (!isUpSetMaskFiltered || selectedUpSetFilter == null) return [];
+        return upSetSourceEvents.filter(row => matchesUpSetFilter(computeEventUpSetMask(row), selectedUpSetFilter));
+    }, [isUpSetMaskFiltered, selectedUpSetFilter, upSetSourceEvents]);
+
+    const upSetPageRows = useMemo<EventTableData[]>(() => {
+        if (!isUpSetMaskFiltered) return [];
+        const startIdx = paginationModel.page * paginationModel.pageSize;
+        return upSetMatchedRows.slice(startIdx, startIdx + paginationModel.pageSize);
+    }, [isUpSetMaskFiltered, paginationModel.page, paginationModel.pageSize, upSetMatchedRows]);
+
+    const effectiveDisplayRows = useMemo<EventTableData[]>(() => {
+        if (!isUpSetMaskFiltered) return displayRows;
+        return isVehicleSearchMode ? upSetPageRows : enrichRowsWithVehicleId(upSetPageRows);
+    }, [displayRows, enrichRowsWithVehicleId, isUpSetMaskFiltered, isVehicleSearchMode, upSetPageRows]);
+
+    const activePageSourceRows = isUpSetMaskFiltered
+        ? upSetPageRows
+        : (isVehicleSearchMode ? vehiclePageRows : rows);
 
     const handleVehicleSearchSubmit = useCallback(
         (event?: React.FormEvent) => {
@@ -1518,7 +1844,12 @@ export default function EventTable({
                 const next = new Set(previous);
                 activePageSourceRows.filter(row => row.status !== "None" && !row.adjudicatedIds?.length).forEach(row => {
                     const key = eventSelectionKey(row);
-                    if (visible.has(key)) next.delete(key); else next.add(key);
+                    if (visible.has(key)) {
+                        next.delete(key);
+                    } else {
+                        cacheEventBounded(key, row);
+                        next.add(key);
+                    }
                 });
                 return next;
             });
@@ -1527,7 +1858,12 @@ export default function EventTable({
                 const next = new Set(previous);
                 activePageSourceRows.filter(row => row.status !== "None" && !row.adjudicatedIds?.length).forEach(row => {
                     const key = eventSelectionKey(row);
-                    if (visible.has(key)) next.add(key); else next.delete(key);
+                    if (visible.has(key)) {
+                        cacheEventBounded(key, row);
+                        next.add(key);
+                    } else {
+                        next.delete(key);
+                    }
                 });
                 return next;
             });
@@ -1538,10 +1874,21 @@ export default function EventTable({
 
     const selectedNeutronCount = useMemo(() => {
         if (allFilteredSelected) {
-            return activePageSourceRows
-                .filter(row => row.status !== "None" && !row.adjudicatedIds?.length)
-                .filter(row => !excludedKeys.has(eventSelectionKey(row)) && !postSelectionKeys.has(eventSelectionKey(row)))
-                .reduce((sum, row) => sum + (isNeutronAlarmStatus(row.status) ? 1 : 0), 0);
+            let activePageByKey: Map<string, EventTableData> | null = null;
+            let excludedNeutronCount = 0;
+            for (const key of excludedKeys) {
+                let event = eventCacheRef.current.get(key);
+                if (!event) {
+                    if (!activePageByKey) {
+                        activePageByKey = new Map(activePageSourceRows.map(row => [eventSelectionKey(row), row]));
+                    }
+                    event = activePageByKey.get(key);
+                }
+                if (event && isNeutronAlarmStatus(event.status)) {
+                    excludedNeutronCount += 1;
+                }
+            }
+            return Math.min(selectedCount, Math.max(0, allFilteredNeutronTotal - excludedNeutronCount));
         }
         let count = 0;
         for (const key of selectedKeys) {
@@ -1551,7 +1898,7 @@ export default function EventTable({
             }
         }
         return count;
-    }, [activePageSourceRows, allFilteredSelected, excludedKeys, postSelectionKeys, selectedKeys]);
+    }, [activePageSourceRows, allFilteredNeutronTotal, allFilteredSelected, excludedKeys, selectedCount, selectedKeys]);
 
     const unreadVisibleCount = useMemo(
         () => (isAlarmTable ? rows.reduce((sum, row) => sum + (isRowUnread(row) ? 1 : 0), 0) : 0),
@@ -1576,9 +1923,6 @@ export default function EventTable({
     const canUseZeroQueryUnreadOnlyCount = isAlarmTable
         && effectiveUnreadOnly
         && !postWatermarkReadKeysSummary.hasPostWatermarkKeys;
-
-    const canUseZeroQueryPage0VisibleCountRef = useRef(canUseZeroQueryPage0VisibleCount);
-    canUseZeroQueryPage0VisibleCountRef.current = canUseZeroQueryPage0VisibleCount;
 
     useEffect(() => {
         if (!canUseZeroQueryPage0VisibleCount) return;
@@ -1606,7 +1950,11 @@ export default function EventTable({
             setScopedUnreadReady(false);
             return;
         }
-        if (canUseZeroQueryPage0VisibleCountRef.current) {
+        if (canUseZeroQueryPage0VisibleCount) {
+            unreadReconcileAbortRef.current?.abort();
+            unreadReconcileAbortRef.current = null;
+            inFlightUnreadKeyRef.current = null;
+            settledUnreadKeyRef.current = null;
             return;
         }
         if (unreadScopePlanBundle.plans.length === 0) {
@@ -1649,6 +1997,7 @@ export default function EventTable({
         const controller = new AbortController();
         unreadReconcileAbortRef.current = controller;
         inFlightUnreadKeyRef.current = reconcileKey;
+        setScopedUnreadReady(false);
 
         void (async () => {
             try {
@@ -1735,6 +2084,7 @@ export default function EventTable({
             }
         })();
     }, [
+        canUseZeroQueryPage0VisibleCount,
         canUseZeroQueryTotalCount,
         canUseZeroQueryUnreadOnlyCount,
         fetchPlanCount,
@@ -1859,6 +2209,12 @@ export default function EventTable({
     };
 
     const enumerateAllFiltered = useCallback(async (signal?: AbortSignal): Promise<EventTableData[]> => {
+        if (isUpSetMaskFiltered) {
+            return upSetMatchedRows
+                .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
+                .filter(event => !effectiveUnreadOnly || isRowUnread(event))
+                .filter(event => !excludedKeys.has(eventSelectionKey(event)));
+        }
         if (isVehicleSearchMode) {
             return vehicleFilteredRows
                 .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
@@ -1886,7 +2242,7 @@ export default function EventTable({
         return deduplicateEvents(planRows.flat())
             .filter(event => !effectiveUnreadOnly || isRowUnread(event))
             .filter(event => !excludedKeys.has(eventSelectionKey(event)));
-    }, [advanceSnapshotCutoff, bulkQueryPlans, effectiveUnreadOnly, excludedKeys, fetchPlanCount, fetchPlanRows, isRowUnread, isVehicleSearchMode, vehicleFilteredRows]);
+    }, [advanceSnapshotCutoff, bulkQueryPlans, effectiveUnreadOnly, excludedKeys, fetchPlanCount, fetchPlanRows, isRowUnread, isUpSetMaskFiltered, isVehicleSearchMode, upSetMatchedRows, vehicleFilteredRows]);
 
     const computeScopedAcknowledgeTargets = useCallback((): ScopedLaneTarget[] => {
         let maxVisibleMs = Date.now();
@@ -2068,13 +2424,30 @@ export default function EventTable({
 
     const selectAllFilteredAlarms = async () => {
         const cutoff = advanceSnapshotCutoff();
-        if (isVehicleSearchMode) {
-            const total = vehicleFilteredRows
+        if (isUpSetMaskFiltered) {
+            const eligibleRows = upSetMatchedRows
                 .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
-                .filter(event => !effectiveUnreadOnly || isRowUnread(event))
-                .length;
+                .filter(event => !effectiveUnreadOnly || isRowUnread(event));
+            const total = eligibleRows.length;
+            const neutronTotal = eligibleRows.filter(event => isNeutronAlarmStatus(event.status)).length;
             allFilteredCutoffRef.current = cutoff;
             setAllFilteredTotal(total);
+            setAllFilteredNeutronTotal(neutronTotal);
+            setAllFilteredSelected(true);
+            setSelectedKeys(new Set());
+            setExcludedKeys(new Set());
+            setPostSelectionKeys(new Set());
+            return;
+        }
+        if (isVehicleSearchMode) {
+            const eligibleRows = vehicleFilteredRows
+                .filter(event => event.status !== "None" && !event.adjudicatedIds?.length)
+                .filter(event => !effectiveUnreadOnly || isRowUnread(event));
+            const total = eligibleRows.length;
+            const neutronTotal = eligibleRows.filter(event => isNeutronAlarmStatus(event.status)).length;
+            allFilteredCutoffRef.current = cutoff;
+            setAllFilteredTotal(total);
+            setAllFilteredNeutronTotal(neutronTotal);
             setAllFilteredSelected(true);
             setSelectedKeys(new Set());
             setExcludedKeys(new Set());
@@ -2083,8 +2456,12 @@ export default function EventTable({
         }
         setLoading(true);
         try {
-            const counts = await runWithConcurrency(bulkQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true));
+            const [counts, neutronCounts] = await Promise.all([
+                runWithConcurrency(bulkQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true)),
+                runWithConcurrency(bulkNeutronQueryPlans, 6, plan => fetchPlanCount(plan, cutoff, true)),
+            ]);
             let total = counts.reduce((sum, count) => sum + count, 0);
+            let neutronTotal = neutronCounts.reduce((sum, count) => sum + count, 0);
             if (
                 effectiveUnreadOnly
                 && postWatermarkReadKeysSummary.hasPostWatermarkKeys
@@ -2096,10 +2473,13 @@ export default function EventTable({
                     if (count <= 0) return [];
                     return fetchPlanRows(plan, count, 0, cutoff, undefined, false);
                 });
-                total = deduplicateEvents(planRows.flat()).filter(isRowUnread).length;
+                const unreadRows = deduplicateEvents(planRows.flat()).filter(isRowUnread);
+                total = unreadRows.length;
+                neutronTotal = unreadRows.filter(row => isNeutronAlarmStatus(row.status)).length;
             }
             allFilteredCutoffRef.current = cutoff;
             setAllFilteredTotal(total);
+            setAllFilteredNeutronTotal(Math.min(total, neutronTotal));
             setAllFilteredSelected(true);
             setSelectedKeys(new Set());
             setExcludedKeys(new Set());
@@ -2174,8 +2554,26 @@ export default function EventTable({
                 setFilterEpoch(previous => previous + 1);
             }
         }
+        if (isUpSetMaskFiltered && successful.length > 0) {
+            setUpSetFetchState(previous => ({
+                ...previous,
+                events: previous.events.map(event => {
+                    if (successfulKeys.has(eventSelectionKey(event))) {
+                        event.adjudicatedIds = [
+                            "bulk-adjudicated",
+                            adjudicationCodeMarker(values.adjudicationCode.code),
+                        ];
+                    }
+                    return event;
+                }),
+            }));
+            if (!isVehicleSearchMode) {
+                setUpSetRefreshNonce(previous => previous + 1);
+            }
+        }
         setAllFilteredSelected(false);
         setAllFilteredTotal(0);
+        setAllFilteredNeutronTotal(0);
         allFilteredCutoffRef.current = null;
         setExcludedKeys(new Set());
         setPostSelectionKeys(new Set());
@@ -2190,144 +2588,6 @@ export default function EventTable({
         setSelectedKeys(failedSelectionKeys);
         return {success: successful.length, failed: failed.length};
     };
-
-    const visibleOcrLanes = useMemo<LaneMapEntry[]>(() => {
-        if (!wantsVehicleIdColumn) return [];
-        const result: LaneMapEntry[] = [];
-        for (const lane of stableLaneMap.values()) {
-            if (tableMode === "lanelog" && currentLane && lane.laneName !== currentLane) continue;
-            result.push(lane);
-        }
-        return result;
-    }, [currentLane, stableLaneMap, tableMode, wantsVehicleIdColumn]);
-
-    const ocrWindowStartIso = useMemo(() => {
-        if (!wantsVehicleIdColumn) return pageLoadedTime;
-        let earliestMs = Number.POSITIVE_INFINITY;
-        for (const row of rows) {
-            const ms = Date.parse(row.startTime || row.endTime);
-            if (Number.isFinite(ms) && ms < earliestMs) {
-                earliestMs = ms;
-            }
-        }
-        if (Number.isFinite(earliestMs)) {
-            const bucketedMs = Math.floor(Math.max(0, earliestMs - 60_000) / 900_000) * 900_000;
-            return new Date(bucketedMs).toISOString();
-        }
-        const fallbackBaseMs = Date.parse(pageLoadedTime);
-        const baseMs = Number.isFinite(fallbackBaseMs) ? fallbackBaseMs : Date.now();
-        return new Date(Math.max(0, baseMs - 86_400_000)).toISOString();
-    }, [pageLoadedTime, rows, wantsVehicleIdColumn]);
-
-    const ocrWindowEndIso = useMemo(() => {
-        if (!wantsVehicleIdColumn || paginationModel.page === 0 || rows.length === 0) {
-            return null;
-        }
-        let latestMs = Number.NEGATIVE_INFINITY;
-        for (const row of rows) {
-            const ms = Date.parse(row.endTime || row.startTime);
-            if (Number.isFinite(ms) && ms > latestMs) {
-                latestMs = ms;
-            }
-        }
-        if (!Number.isFinite(latestMs)) {
-            return null;
-        }
-        const paddedUpperMs = Math.ceil((latestMs + 15 * 60_000) / 900_000) * 900_000;
-        return new Date(paddedUpperMs).toISOString();
-    }, [paginationModel.page, rows, wantsVehicleIdColumn]);
-
-    const {ocrByObsId, adjudicatedVehicleIdByObsId} = useVehicleOcrMap({
-        enabled: wantsVehicleIdColumn && !isVehicleSearchMode,
-        lanes: visibleOcrLanes,
-        windowStartIso: ocrWindowStartIso,
-        windowEndIso: ocrWindowEndIso,
-    });
-
-    const pendingQuietResolutionIdsRef = useRef<Set<string>>(new Set());
-    useEffect(() => {
-        if (!wantsVehicleIdColumn || rows.length === 0) return;
-        const unresolved = rows.filter(
-            row => !row.occupancyObsId && !pendingQuietResolutionIdsRef.current.has(eventSelectionKey(row)),
-        );
-        if (unresolved.length === 0) return;
-        const controller = new AbortController();
-        let active = true;
-        for (const row of unresolved) {
-            const lane = findLaneByDataStreamId(row.dataStreamId) ?? stableLaneMap.get(row.laneId);
-            if (!lane) continue;
-            const rowKey = eventSelectionKey(row);
-            pendingQuietResolutionIdsRef.current.add(rowKey);
-            void resolveRealtimeEventForNotification(row, lane, controller.signal)
-                .then(resolved => {
-                    if (!active || controller.signal.aborted) return;
-                    if (resolved.occupancyObsId && resolved !== row) {
-                        replaceRealtimeEventIdentity(row, resolved);
-                    }
-                })
-                .catch((): void => {})
-                .finally(() => {
-                    pendingQuietResolutionIdsRef.current.delete(rowKey);
-                });
-        }
-        return () => {
-            active = false;
-            controller.abort();
-        };
-    }, [findLaneByDataStreamId, replaceRealtimeEventIdentity, rows, stableLaneMap, wantsVehicleIdColumn]);
-
-    const enrichRowsWithVehicleId = useCallback((sourceRows: EventTableData[]): EventTableData[] => {
-        if (!wantsVehicleIdColumn) return sourceRows;
-        if (ocrByObsId.size === 0 && adjudicatedVehicleIdByObsId.size === 0) return sourceRows;
-        let changed = false;
-        const mapped = sourceRows.map(row => {
-            const obsId = row.occupancyObsId;
-            if (!obsId) return row;
-            const adjVehicleId = adjudicatedVehicleIdByObsId.get(obsId);
-            if (adjVehicleId) {
-                if (row.vehicleId === adjVehicleId && !row.vehicleIdFromOcr) return row;
-                changed = true;
-                const clone = row.clone();
-                clone.setVehicleId(adjVehicleId, false);
-                return clone;
-            }
-            const ocrCandidate = ocrByObsId.get(obsId);
-            if (ocrCandidate?.value) {
-                const formatted = ocrCandidate.kind === "container" && ocrCandidate.isoChecksumValid
-                    ? formatIso6346(ocrCandidate.value)
-                    : ocrCandidate.value;
-                if (row.vehicleId === formatted && row.vehicleIdFromOcr) return row;
-                changed = true;
-                const clone = row.clone();
-                clone.setVehicleId(formatted, true);
-                return clone;
-            }
-            return row;
-        });
-        return changed ? mapped : sourceRows;
-    }, [adjudicatedVehicleIdByObsId, ocrByObsId, wantsVehicleIdColumn]);
-
-    const displayRows = useMemo<EventTableData[]>(() => {
-        if (isVehicleSearchMode) return vehiclePageRows;
-        return enrichRowsWithVehicleId(rows);
-    }, [enrichRowsWithVehicleId, isVehicleSearchMode, rows, vehiclePageRows]);
-
-    const [upSetExpanded, setUpSetExpanded] = useState(false);
-    const [selectedUpSetFilter, setSelectedUpSetFilter] = useState<UpSetFilterSelection | null>(null);
-    const [upSetRefreshNonce, setUpSetRefreshNonce] = useState(0);
-    const [upSetFetchState, setUpSetFetchState] = useState<{
-        loading: boolean;
-        error: boolean;
-        events: EventTableData[];
-        totalAlarmCount: number;
-        capped: boolean;
-    }>({
-        loading: false,
-        error: false,
-        events: [],
-        totalAlarmCount: 0,
-        capped: false,
-    });
 
     const activeCriteria = useMemo<EventLogQueryCriteria>(() => ({
         filter,
@@ -2507,157 +2767,6 @@ export default function EventTable({
         [activeCriteria, hasActiveQuery, t],
     );
 
-    const upSetAlarmQueryPlans = useMemo<QueryPlan[]>(() => {
-        if (!isEventLog || !upSetExpanded || isVehicleSearchMode) return [];
-        return queryPlans.map(plan => ({
-            ...plan,
-            key: `${plan.key}\u001fupset-alarms`,
-            filter: combineServerFilters(plan.filter, "gammaAlarm=true OR neutronAlarm=true"),
-        }));
-    }, [isEventLog, isVehicleSearchMode, queryPlans, upSetExpanded]);
-
-    useEffect(() => {
-        if (!isEventLog || !upSetExpanded || isVehicleSearchMode) {
-            setUpSetFetchState(previous => (
-                previous.loading || previous.error || previous.events.length > 0 || previous.totalAlarmCount > 0
-                    ? {loading: false, error: false, events: [], totalAlarmCount: 0, capped: false}
-                    : previous
-            ));
-            return;
-        }
-        if (upSetAlarmQueryPlans.length === 0) {
-            setUpSetFetchState({loading: false, error: false, events: [], totalAlarmCount: 0, capped: false});
-            return;
-        }
-
-        const controller = new AbortController();
-        const cutoff = latestCutoffRef.current > pageLoadedTime ? latestCutoffRef.current : pageLoadedTime;
-        setUpSetFetchState(previous => ({...previous, loading: true, error: false}));
-
-        void (async () => {
-            try {
-                const perPlanCap = Math.max(1, Math.ceil(MAX_UPSET_SUMMARY_EVENTS / upSetAlarmQueryPlans.length));
-                const collectedBatches = await runWithConcurrency(
-                    upSetAlarmQueryPlans,
-                    4,
-                    plan => fetchPlanRows(plan, perPlanCap, 0, cutoff, controller.signal, false),
-                );
-                if (controller.signal.aborted) return;
-
-                const deduped = deduplicateEvents(collectedBatches.flat())
-                    .sort(sortEventsByAlarmPriority)
-                    .slice(0, MAX_UPSET_SUMMARY_EVENTS);
-                for (const ev of deduped.slice(0, MAX_EVENT_CACHE_ENTRIES)) {
-                    cacheEventBounded(eventSelectionKey(ev), ev);
-                }
-
-                const hitCap = collectedBatches.some(batch => batch.length >= perPlanCap)
-                    || deduped.length >= MAX_UPSET_SUMMARY_EVENTS;
-                setUpSetFetchState({
-                    loading: false,
-                    error: false,
-                    events: deduped,
-                    totalAlarmCount: deduped.length,
-                    capped: hitCap,
-                });
-
-                if (hitCap) {
-                    const planCounts = await runWithConcurrency(
-                        upSetAlarmQueryPlans,
-                        4,
-                        plan => fetchPlanCount(plan, cutoff, false, {
-                            signal: controller.signal,
-                            lowPriority: true,
-                        }),
-                    );
-                    if (controller.signal.aborted) return;
-                    const exactTotal = planCounts.reduce((sum, count) => sum + count, 0);
-                    if (exactTotal >= deduped.length) {
-                        setUpSetFetchState(previous => ({
-                            ...previous,
-                            totalAlarmCount: exactTotal,
-                            capped: exactTotal > deduped.length,
-                        }));
-                    }
-                }
-            } catch (error) {
-                if (controller.signal.aborted || isAbortRequestError(error)) return;
-                console.error("Unable to summarize filtered events for UpSet plot", error);
-                setUpSetFetchState({loading: false, error: true, events: [], totalAlarmCount: 0, capped: false});
-            }
-        })();
-
-        return () => {
-            controller.abort();
-        };
-    }, [
-        cacheEventBounded,
-        fetchPlanCount,
-        fetchPlanRows,
-        isEventLog,
-        isVehicleSearchMode,
-        pageLoadedTime,
-        upSetAlarmQueryPlans,
-        upSetExpanded,
-        upSetRefreshNonce,
-    ]);
-
-    const upSetSourceEvents = useMemo<EventTableData[]>(() => {
-        if (!isEventLog || !upSetExpanded) return [];
-        if (isVehicleSearchMode) return vehicleFilteredRows;
-        if (!hasFilterVehicleRule) return upSetFetchState.events;
-        const enriched = enrichRowsWithVehicleId(upSetFetchState.events);
-        return enriched.filter(ev => {
-            const lane = findLaneByDataStreamId(ev.dataStreamId) ?? stableLaneMap.get(ev.laneId);
-            return eventMatchesFilter(filter, ev, {
-                nodeId: lane?.parentNode.id ?? "",
-                nodeName: lane?.parentNode.name ?? ev.parentNode,
-                laneId: lane?.laneName ?? ev.laneId,
-            });
-        });
-    }, [
-        enrichRowsWithVehicleId,
-        filter,
-        findLaneByDataStreamId,
-        hasFilterVehicleRule,
-        isEventLog,
-        isVehicleSearchMode,
-        stableLaneMap,
-        upSetExpanded,
-        upSetFetchState.events,
-        vehicleFilteredRows,
-    ]);
-
-    const eventLogUpSetData = useMemo(
-        () => (isEventLog && upSetExpanded ? buildUpSetCoOccurrenceFromEvents(upSetSourceEvents) : null),
-        [isEventLog, upSetExpanded, upSetSourceEvents],
-    );
-
-    const upSetSummaryLoading = isEventLog && upSetExpanded && (isVehicleSearchMode ? vehicleSearchLoading : upSetFetchState.loading);
-
-    useEffect(() => {
-        if (selectedUpSetFilter == null) return;
-        if (!upSetExpanded) {
-            setSelectedUpSetFilter(null);
-            return;
-        }
-        if (!upSetSummaryLoading && !isUpSetFilterValidForData(eventLogUpSetData, selectedUpSetFilter)) {
-            setSelectedUpSetFilter(null);
-        }
-    }, [eventLogUpSetData, selectedUpSetFilter, upSetExpanded, upSetSummaryLoading]);
-
-    const upSetMatchedRows = useMemo<EventTableData[]>(() => {
-        if (!isEventLog || !upSetExpanded || selectedUpSetFilter == null) return [];
-        return upSetSourceEvents.filter(row => matchesUpSetFilter(computeEventUpSetMask(row), selectedUpSetFilter));
-    }, [isEventLog, selectedUpSetFilter, upSetExpanded, upSetSourceEvents]);
-
-    const effectiveDisplayRows = useMemo<EventTableData[]>(() => {
-        if (!isEventLog || !upSetExpanded || selectedUpSetFilter == null) return displayRows;
-        const startIdx = paginationModel.page * PAGE_SIZE;
-        const sliced = upSetMatchedRows.slice(startIdx, startIdx + PAGE_SIZE);
-        return isVehicleSearchMode ? sliced : enrichRowsWithVehicleId(sliced);
-    }, [displayRows, enrichRowsWithVehicleId, isEventLog, isVehicleSearchMode, paginationModel.page, selectedUpSetFilter, upSetExpanded, upSetMatchedRows]);
-
     const renderCompactHeader = useCallback((label: string) => {
         const unitMatch = label.match(/^(.*?)\s*(\([^)]+\))$/);
         if (unitMatch) {
@@ -2701,12 +2810,15 @@ export default function EventTable({
         );
     }, [locale]);
 
+    const isClientPagedMode = isVehicleSearchMode || isUpSetMaskFiltered;
+
     const columns = useMemo<GridColDef<EventTableData>[]>(() => [
         {
             field: "laneId",
             headerName: t("laneId"),
             minWidth: 76,
             flex: 0.7,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("laneId")),
             renderCell: params => {
                 const unread = isRowUnread(params.row);
@@ -2747,6 +2859,7 @@ export default function EventTable({
             headerName: t("occupancyId"),
             minWidth: 78,
             flex: 0.58,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("occupancyId")),
             renderCell: params => (
                 <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
@@ -2760,6 +2873,7 @@ export default function EventTable({
             minWidth: 88,
             flex: 0.78,
             type: "dateTime",
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("startTime")),
             valueGetter: value => new Date(value),
             valueFormatter: value => new Date(value).toLocaleString(locale),
@@ -2771,6 +2885,7 @@ export default function EventTable({
             minWidth: 88,
             flex: 0.78,
             type: "dateTime",
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("endTime")),
             valueGetter: value => new Date(value),
             valueFormatter: value => new Date(value).toLocaleString(locale),
@@ -2781,6 +2896,7 @@ export default function EventTable({
             headerName: t("maxGamma"),
             minWidth: 90,
             flex: 0.68,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxGamma")),
             renderCell: params => (
                 <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
@@ -2793,6 +2909,7 @@ export default function EventTable({
             headerName: t("maxNeutron"),
             minWidth: 96,
             flex: 0.72,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("maxNeutron")),
             renderCell: params => (
                 <Box component="span" className="alarm-cell-primary" sx={{fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: "0.83rem"}}>
@@ -2805,6 +2922,7 @@ export default function EventTable({
             headerName: t("status"),
             minWidth: 126,
             flex: 0.98,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("status")),
             valueFormatter: (value: string) => formatOccupancyStatus(value, t),
             renderCell: params => {
@@ -2866,6 +2984,7 @@ export default function EventTable({
             headerName: t("adjudicated"),
             minWidth: 86,
             flex: 0.65,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("adjudicated")),
             valueFormatter: (value: any) => hasEmlNonThreatMarker(value)
                 ? t("emlNonThreat")
@@ -2897,6 +3016,7 @@ export default function EventTable({
             headerName: t("adjudicationCode"),
             minWidth: 132,
             flex: 1.05,
+            sortable: isClientPagedMode,
             renderHeader: () => renderCompactHeader(t("adjudicationCode")),
             valueGetter: (_value, row) => extractLatestAdjudicationCode(row.adjudicatedIds),
             valueFormatter: (value: number | null) => value === null || value === undefined ? "—" : formatAdjudicationCodeLabel(value),
@@ -2988,7 +3108,7 @@ export default function EventTable({
             disableColumnMenu: true,
             getActions: params => [<GridActionsCellItem key="details" icon={<VisibilityRoundedIcon />} label={t("details")} onClick={() => previewEvent(params.row, true)} showInMenu />],
         },
-    ], [formatAdjudicationCodeLabel, isRowUnread, locale, renderCompactHeader, renderCompactTimestamp, t]);
+    ], [formatAdjudicationCodeLabel, isClientPagedMode, isRowUnread, locale, renderCompactHeader, renderCompactTimestamp, t]);
 
     const resolvedColumnSettings = useMemo(
         () => (columnSettings ? resolveEventTableColumns(columnSettings) : undefined),
@@ -3051,7 +3171,6 @@ export default function EventTable({
         return new Date(Date.now() - VEHICLE_SEARCH_WINDOW_MS[activeVehicleQuery.window]).toISOString();
     }, [activeVehicleQuery]);
 
-    const isUpSetMaskFiltered = isEventLog && upSetExpanded && selectedUpSetFilter != null;
     const tableRowCount = isUpSetMaskFiltered
         ? upSetMatchedRows.length
         : (isVehicleSearchMode ? vehicleFilteredRows.length : effectiveRowCount);
@@ -3253,9 +3372,9 @@ export default function EventTable({
                                         color={vehicleFilteredRows.length > 0 ? "primary" : "default"}
                                         variant="outlined"
                                         label={t("vehicleSearchSummaryChip", {
-                                            passes: vehicleFilteredRows.length,
-                                            lanes: vehicleSearchResult.summary.distinctLanes,
-                                            nodes: vehicleSearchResult.summary.distinctNodes,
+                                            passes: vehicleFilteredSummary.passes,
+                                            lanes: vehicleFilteredSummary.distinctLanes,
+                                            nodes: vehicleFilteredSummary.distinctNodes,
                                         })}
                                         data-testid="vehicle-search-summary-chip"
                                     />
@@ -3378,9 +3497,9 @@ export default function EventTable({
                     <Stack spacing={0.25}>
                         <span>
                             {t("vehicleSearchSummaryChip", {
-                                passes: vehicleFilteredRows.length,
-                                lanes: vehicleSearchResult.summary.distinctLanes,
-                                nodes: vehicleSearchResult.summary.distinctNodes,
+                                passes: vehicleFilteredSummary.passes,
+                                lanes: vehicleFilteredSummary.distinctLanes,
+                                nodes: vehicleFilteredSummary.distinctNodes,
                             })}
                         </span>
                         {vehicleSearchResult.truncated && (
@@ -3422,6 +3541,7 @@ export default function EventTable({
                         setUpSetExpanded(nextOpen);
                         if (!nextOpen && selectedUpSetFilter !== null) {
                             setSelectedUpSetFilter(null);
+                            clearSelection();
                             setPaginationModel(previous => (previous.page === 0 ? previous : {...previous, page: 0}));
                         }
                     }}
@@ -3513,6 +3633,7 @@ export default function EventTable({
                                         selectedFilter={selectedUpSetFilter}
                                         onSelectFilter={nextFilter => {
                                             setSelectedUpSetFilter(nextFilter);
+                                            clearSelection();
                                             setPaginationModel(previous => (
                                                 previous.page === 0 ? previous : {...previous, page: 0}
                                             ));
@@ -3541,6 +3662,7 @@ export default function EventTable({
                     loading={tableLoading}
                     paginationMode="server"
                     filterMode="server"
+                    sortingMode={isClientPagedMode ? "client" : "server"}
                     paginationModel={paginationModel}
                     onPaginationModelChange={model => {
                         if (isEventLog && model.page !== paginationModel.page) {
@@ -3623,7 +3745,7 @@ export default function EventTable({
                         },
                         columnsManagement: {getTogglableColumns: getColumnList},
                     }}
-                    sortModel={sortModel}
+                    sortModel={isClientPagedMode ? sortModel : []}
                     onSortModelChange={setSortModel}
                     getCellClassName={(params: GridCellParams<any, any, string>) => {
                         if (params.value === "Gamma") return "highlightGamma";
@@ -3760,7 +3882,10 @@ export default function EventTable({
                 count={selectedCount}
                 neutronCount={selectedNeutronCount}
                 allFiltered={allFilteredSelected}
-                vehicleSearchTruncated={Boolean(isVehicleSearchMode && vehicleSearchResult?.truncated)}
+                vehicleSearchTruncated={Boolean(
+                    (isVehicleSearchMode && vehicleSearchResult?.truncated)
+                    || (isUpSetMaskFiltered && upSetFetchState.capped),
+                )}
                 t={t}
                 onClose={() => setBulkDialogOpen(false)}
                 onSubmit={handleBulkSubmit}
