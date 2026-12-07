@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "将所有预测性维护规则重置为默认值？",
   "diagRuleEditorResetDialogBody": "OSCAR 将移除当前生效的自定义诊断规则包，并立即恢复所有内置阈值与启用状态，且通道监测零停机。",
   "diagRuleEditorResetDialogConfirm": "重置全部规则",
-  "diagRuleEditorCancelBtn": "取消"
+  "diagRuleEditorCancelBtn": "取消",
+  "diagObsNetNicIssue": "主机网卡异常（{details}）",
+  "diagObsNetNicDowngraded": "链路速率从 {priorMbps} Mbps 降级至 {speedMbps} Mbps",
+  "diagObsNetNicSpeedLow": "链路速率降至 {speedMbps} Mbps",
+  "diagObsNetNicErrors": "24 小时内发生 {errors} 次硬件 RX/TX 错误",
+  "diagObsNetNicCarrierChanges": "24 小时内发生 {changes} 次链路载波变化",
+  "diagObsNetNicDropped": "24 小时内发生 {dropped} 次 RX 丢包",
+  "diagObsHostSmartUsbOnly": "SMART 存储警告（USB 备份 SSD 损耗度 {usbWearPct}%）",
+  "diagObsHostSmartWithUsb": "SMART 存储警告（NVMe 损耗度 {wearPct}%，备用块 {sparePct}%，介质错误 {mediaErrors}，USB 备份 SSD 损耗度 {usbWearPct}%）",
+  "diagObsPowerLossSimultaneousWithLabels": "{lanes} 条通道（{laneLabels}）在 ≤30 秒内同步触发机柜/电源防拆告警",
+  "diagObsGammaDriftSlowRampPeer": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps）。",
+  "diagObsGammaDriftSlowRampPeerValues": "多月渐进式伽马基线老化漂移：在 {cleanDays} 个洁净日内，相对站点同站中位数的归一化基线{direction}了 {shiftPct}%（通道原始值 {baseline} → {recent} cps，站点中位数 {peerBaseline} → {peerRecent} cps）。"
 }

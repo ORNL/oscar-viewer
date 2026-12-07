@@ -24,6 +24,7 @@ import WarningRoundedIcon from '@mui/icons-material/WarningRounded';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import UsbRoundedIcon from '@mui/icons-material/UsbRounded';
 import ExtensionRoundedIcon from '@mui/icons-material/ExtensionRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
@@ -115,7 +116,7 @@ import {
 } from "@/lib/data/oscar/UpsStatusApi";
 
 const drawerWidth = 276;
-const drawerWidthMobile = 236;
+const drawerWidthMobile = 264;
 
 const openedMixin = (theme: Theme): CSSObject => ({
     width: drawerWidth,
@@ -167,14 +168,6 @@ const AppBar = styled(MuiAppBar, {
         width: `calc(100% - ${drawerWidth}px)`,
         // Entrance transition
         transition: theme.transitions.create(['width', 'margin'], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
-        }),
-    }),
-    ...((open && !isDesktop) && {
-        width: `calc(100% - ${drawerWidthMobile}px)`,
-        // Entrance transition
-        transition: theme.transitions.create(['transform'], {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
         }),
@@ -254,6 +247,7 @@ export default function Navbar({
     const scopedHref = dataSourceCtx?.scopedHref ?? ensureTrailingSlashRoute;
     const currentSession = dataSourceCtx?.currentSession ?? null;
     const scopedViewLabelId = React.useId();
+    const drawerScopedViewLabelId = React.useId();
     const scopedViewDropdown = React.useMemo(
         () => resolveScopedViewDropdownState({
             availableViews,
@@ -767,8 +761,14 @@ export default function Navbar({
     const drawerContent = (
         <>
             <DrawerHeader>
-                <IconButton onClick={handleDrawerClose} aria-label={t('closeDrawer')}>
-                    {theme.direction === 'rtl' ? <ChevronRightIcon/> : <ChevronLeftIcon/>}
+                <IconButton
+                    onClick={handleDrawerClose}
+                    aria-label={t('closeDrawer')}
+                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
+                >
+                    {theme.direction === 'rtl'
+                        ? <ChevronRightIcon aria-hidden="true"/>
+                        : <ChevronLeftIcon aria-hidden="true"/>}
                 </IconButton>
             </DrawerHeader>
             <Divider/>
@@ -917,6 +917,146 @@ export default function Navbar({
         </>
     )
 
+    const settingsMenuHorizontal = theme.direction === 'rtl' ? 'left' : 'right';
+
+    const mobileDrawerFooter = (
+        <Box
+            data-testid="mobile-drawer-footer"
+            sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}
+        >
+            {scopedViewDropdown.mode === "badge" && activeViewKey && (
+                <Chip
+                    label={t('operationalViewValue', {view: activeViewKey})}
+                    color="primary"
+                    variant="outlined"
+                    size="small"
+                    data-testid="drawer-scoped-view-badge"
+                    sx={{ alignSelf: 'flex-start', maxInlineSize: '100%' }}
+                />
+            )}
+            {scopedViewDropdown.mode === "dropdown" && (
+                <FormControl size="small" fullWidth>
+                    <InputLabel id={drawerScopedViewLabelId}>{t('scopedViewMenuLabel')}</InputLabel>
+                    <Select
+                        labelId={drawerScopedViewLabelId}
+                        label={t('scopedViewMenuLabel')}
+                        value={scopedSelectValue}
+                        displayEmpty={scopedSelectValue === "" && Boolean(activeViewKey)}
+                        renderValue={
+                            scopedSelectValue === "" && activeViewKey
+                                ? () => activeViewKey
+                                : undefined
+                        }
+                        onOpen={() => {
+                            void dataSourceCtx?.refreshOperationalViews?.();
+                        }}
+                        onChange={(event) => {
+                            handleScopedViewChange(event);
+                            handleDrawerClose();
+                        }}
+                        data-testid="drawer-scoped-view-select"
+                        sx={{ minBlockSize: 44 }}
+                    >
+                        {scopedViewDropdown.includeAllLanes && (
+                            <MenuItem value={ALL_LANES_SELECT_VALUE} sx={{ minBlockSize: 44 }}>
+                                {totalCatalogLaneCount > 0
+                                    ? t('scopedViewAllLanesCount', {count: totalCatalogLaneCount})
+                                    : t('scopedViewAllLanes')}
+                            </MenuItem>
+                        )}
+                        {scopedViewDropdown.options.map((option) => (
+                            <MenuItem key={option.key} value={option.key} sx={{ minBlockSize: 44 }}>
+                                {typeof option.laneCount === "number"
+                                    ? t('scopedViewOptionWithCount', {view: option.key, count: option.laneCount})
+                                    : option.key}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            )}
+            {sandboxStatus.sandboxMode && (
+                <Button
+                    size="small"
+                    fullWidth
+                    variant={coachOpen ? "contained" : "outlined"}
+                    color="warning"
+                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
+                    onClick={() => {
+                        handleDrawerClose();
+                        setCoachOpen((prev) => !prev);
+                    }}
+                    data-testid="drawer-training-coach-toggle"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', fontWeight: 700, minBlockSize: 44 }}
+                >
+                    {coachUi.coachButtonLabel}
+                </Button>
+            )}
+            {!sandboxStatus.sandboxMode && (
+                <Button
+                    size="small"
+                    fullWidth
+                    color={coachOpen ? "primary" : "inherit"}
+                    variant={coachOpen ? "contained" : "outlined"}
+                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
+                    aria-pressed={coachOpen}
+                    onClick={() => {
+                        handleDrawerClose();
+                        setCoachOpen((prev) => !prev);
+                    }}
+                    data-testid="drawer-walkthrough-button"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', fontWeight: 600, minBlockSize: 44 }}
+                >
+                    {coachUi.walkthroughButtonLabel}
+                </Button>
+            )}
+            <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                    {t('languageSelector')}
+                </Typography>
+                <LanguageSelector
+                    variant="full"
+                    testId="drawer-language-selector"
+                    fullWidth
+                    onLanguageSelected={handleDrawerClose}
+                />
+            </Box>
+            {authenticatedUsername && (
+                <Button
+                    component={Link}
+                    prefetch={false}
+                    href={scopedHref('/users')}
+                    onClick={handleDrawerClose}
+                    color="inherit"
+                    variant="outlined"
+                    size="small"
+                    fullWidth
+                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
+                    data-testid="drawer-user-account-btn"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', minBlockSize: 44 }}
+                >
+                    <Typography variant="body2" noWrap sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {t('signedInAs', {username: currentSession?.displayName || authenticatedUsername})}
+                    </Typography>
+                </Button>
+            )}
+            <Button
+                color="inherit"
+                variant="outlined"
+                size="small"
+                fullWidth
+                startIcon={<LogoutRoundedIcon fontSize="small" aria-hidden="true" />}
+                onClick={() => {
+                    handleDrawerClose();
+                    void handleLogout();
+                }}
+                data-testid="drawer-logout-btn"
+                sx={{ justifyContent: 'flex-start', minBlockSize: 44 }}
+            >
+                {t('logOut')}
+            </Button>
+        </Box>
+    );
+
     return (
         <Box sx={{display: 'flex', minInlineSize: 0, maxInlineSize: '100%'}}>
             <CssBaseline/>
@@ -933,22 +1073,24 @@ export default function Navbar({
                 }}
                 isDesktop={isDesktop}
             >
-                <Toolbar>
+                <Toolbar sx={{ px: { xs: 1, sm: 2 }, minBlockSize: { xs: 56, sm: 64 } }}>
                     <IconButton
                         color="inherit"
                         aria-label={t('openDrawer')}
                         data-testid="navbar-drawer-toggle"
                         onClick={handleDrawerOpen}
-                        edge="start"
                         sx={{
-                            marginRight: 5,
+                            marginInlineEnd: { xs: 0.5, sm: 2, md: 4 },
+                            minInlineSize: 44,
+                            minBlockSize: 44,
+                            flexShrink: 0,
                             ...(drawerOpen && {display: 'none'}),
                         }}
                     >
-                        <MenuIcon/>
+                        <MenuIcon aria-hidden="true"/>
                     </IconButton>
-                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: 1}} alignItems="center" justifyContent="space-between">
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
+                    <Stack direction="row" sx={{flex: '1 1 0%', minInlineSize: 0, gap: { xs: 0.5, sm: 1 }}} alignItems="center" justifyContent="space-between">
+                        <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center" sx={{minInlineSize: 0, flexShrink: 1}}>
                             <Typography variant="h6" noWrap component="div" sx={{minInlineSize: 0, flexShrink: 1}}>
                                 {t('appTitle')}
                             </Typography>
@@ -963,7 +1105,7 @@ export default function Navbar({
                                                 : coachUi.sandboxBadge
                                         }
                                         data-testid="navbar-sandbox-indicator"
-                                        sx={{fontWeight: 800, flexShrink: 0}}
+                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                                     />
                                 </Tooltip>
                             )}
@@ -986,7 +1128,7 @@ export default function Navbar({
                                                 : coachUi.presenceBadgeBrowsersOnly(activePresenceBrowsers)
                                         }
                                         data-testid="navbar-sandbox-presence-badge"
-                                        sx={{fontWeight: 700, flexShrink: 0}}
+                                        sx={{fontWeight: 700, flexShrink: 0, display: { xs: 'none', md: 'inline-flex' }}}
                                     />
                                 </Tooltip>
                             )}
@@ -1008,7 +1150,7 @@ export default function Navbar({
                                                 : coachUi.academyPersonalBadge
                                         }
                                         data-testid="navbar-academy-session-badge"
-                                        sx={{fontWeight: 800, flexShrink: 0}}
+                                        sx={{fontWeight: 800, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                                     />
                                 </Tooltip>
                             )}
@@ -1017,10 +1159,10 @@ export default function Navbar({
                                     size="small"
                                     variant={coachOpen ? "contained" : "outlined"}
                                     color="warning"
-                                    startIcon={<SchoolRoundedIcon fontSize="small" />}
+                                    startIcon={<SchoolRoundedIcon fontSize="small" aria-hidden="true" />}
                                     onClick={() => setCoachOpen((prev) => !prev)}
                                     data-testid="navbar-training-coach-toggle"
-                                    sx={{textTransform: 'none', fontWeight: 700, flexShrink: 0}}
+                                    sx={{textTransform: 'none', fontWeight: 700, flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                                 >
                                     {coachUi.coachButtonLabel}
                                 </Button>
@@ -1034,7 +1176,7 @@ export default function Navbar({
                                 alignItems: 'center',
                                 gap: 1,
                                 flex: '1 1 0%',
-                                minWidth: 0,
+                                minInlineSize: 0,
                                 overflow: 'hidden',
                             }}
                         />
@@ -1045,16 +1187,17 @@ export default function Navbar({
                                 variant="outlined"
                                 size="small"
                                 data-testid="navbar-scoped-view-badge"
-                                sx={{flexShrink: 0}}
+                                sx={{flexShrink: 0, display: { xs: 'none', sm: 'inline-flex' }}}
                             />
                         )}
                         {scopedViewDropdown.mode === "dropdown" && (
                             <FormControl
                                 size="small"
                                 sx={{
+                                    display: { xs: 'none', md: 'inline-flex' },
                                     flexShrink: 0,
-                                    minInlineSize: {xs: 136, sm: 184},
-                                    maxInlineSize: {xs: 180, sm: 260},
+                                    minInlineSize: {md: 168, lg: 184},
+                                    maxInlineSize: {md: 220, lg: 260},
                                 }}
                             >
                                 <InputLabel id={scopedViewLabelId}>{t('scopedViewMenuLabel')}</InputLabel>
@@ -1099,7 +1242,7 @@ export default function Navbar({
                                 </Select>
                             </FormControl>
                         )}
-                        <Stack direction="row" alignItems="center" spacing={1} sx={{flexShrink: 0}}>
+                        <Stack direction="row" alignItems="center" spacing={{ xs: 0.25, sm: 1 }} sx={{flexShrink: 0}}>
                             {authenticatedUsername && (
                                 <Button
                                     component={Link}
@@ -1107,9 +1250,13 @@ export default function Navbar({
                                     href={scopedHref('/users')}
                                     color="inherit"
                                     size="small"
-                                    startIcon={<ManageAccountsRoundedIcon fontSize="small" />}
+                                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
                                     data-testid="navbar-user-account-btn"
-                                    sx={{textTransform: 'none', maxWidth: {xs: 130, sm: 260}}}
+                                    sx={{
+                                        display: { xs: 'none', sm: 'inline-flex' },
+                                        textTransform: 'none',
+                                        maxInlineSize: { sm: 160, md: 220, lg: 260 },
+                                    }}
                                 >
                                     <Typography variant="body2" noWrap sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
                                         {t('signedInAs', {username: currentSession?.displayName || authenticatedUsername})}
@@ -1125,7 +1272,12 @@ export default function Navbar({
                                     sx={{display: {xs: 'none', md: 'inline-flex'}}}
                                 />
                             )}
-                            <Button color="inherit" size="small" onClick={handleLogout}>
+                            <Button
+                                color="inherit"
+                                size="small"
+                                onClick={handleLogout}
+                                sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                            >
                                 {t('logOut')}
                             </Button>
                             <LanguageSelector />
@@ -1141,6 +1293,7 @@ export default function Navbar({
                                         data-testid="navbar-walkthrough-button"
                                         onClick={() => setCoachOpen((prev) => !prev)}
                                         sx={{
+                                            display: { xs: 'none', sm: 'inline-flex' },
                                             textTransform: "none",
                                             fontWeight: 600,
                                             flexShrink: 0,
@@ -1148,8 +1301,8 @@ export default function Navbar({
                                             "@media (pointer: coarse)": { minBlockSize: "44px" },
                                             px: { xs: 1, lg: 1.25 },
                                             "& .MuiButton-startIcon": {
-                                                mr: { xs: 0, lg: 0.75 },
-                                                ml: 0,
+                                                marginInlineEnd: { xs: 0, lg: 0.75 },
+                                                marginInlineStart: 0,
                                             },
                                         }}
                                     >
@@ -1168,6 +1321,7 @@ export default function Navbar({
                                         setHelpInitialTab(0);
                                         setHelpDialogOpen(true);
                                     }}
+                                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
                                 >
                                     <Badge
                                         color="info"
@@ -1175,7 +1329,7 @@ export default function Navbar({
                                         invisible={!whatsNewUnread}
                                         data-testid="navbar-help-whats-new-badge"
                                     >
-                                        <HelpOutlineRoundedIcon />
+                                        <HelpOutlineRoundedIcon aria-hidden="true" />
                                     </Badge>
                                 </IconButton>
                             </Tooltip>
@@ -1186,6 +1340,7 @@ export default function Navbar({
                                     aria-label={t('openSettings')}
                                     data-testid="navbar-settings-button"
                                     onClick={handleSettingsMenuOpen}
+                                    sx={{ minInlineSize: 44, minBlockSize: 44 }}
                                 >
                                     <Badge
                                         color="warning"
@@ -1231,14 +1386,14 @@ export default function Navbar({
                 }}
                 anchorOrigin={{
                     vertical: 'bottom',
-                    horizontal: 'right',
+                    horizontal: settingsMenuHorizontal,
                 }}
                 transformOrigin={{
                     vertical: 'top',
-                    horizontal: 'right',
+                    horizontal: settingsMenuHorizontal,
                 }}
                 PaperProps={{
-                    sx: { width: 320, maxWidth: '100%' }
+                    sx: { inlineSize: 320, maxInlineSize: 'calc(100dvw - 16px)' }
                 }}
             >
                 <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
@@ -1259,7 +1414,7 @@ export default function Navbar({
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 2}}>
+                                <Box sx={{marginInlineStart: 2}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('browserNotificationPermission')}
                                     </Typography>
@@ -1278,7 +1433,7 @@ export default function Navbar({
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 1.5}}>
+                                <Box sx={{marginInlineStart: 1.5}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('visualUnreadAlert')}
                                     </Typography>
@@ -1300,7 +1455,7 @@ export default function Navbar({
                                 />
                             }
                             label={
-                                <Box sx={{marginLeft: 1.5}}>
+                                <Box sx={{marginInlineStart: 1.5}}>
                                     <Typography variant="body2" fontWeight={500}>
                                         {t('continuousAlarmAudio')}
                                     </Typography>
@@ -1318,7 +1473,7 @@ export default function Navbar({
                         {t('alarmVolume')}
                     </Typography>
                     <Stack spacing={2} direction="row" sx={{ alignItems: 'center', mt: 1.5 }}>
-                        <VolumeDown fontSize="small" color="action"/>
+                        <VolumeDown fontSize="small" color="action" aria-hidden="true"/>
                         <Slider
                             aria-label={t('alarmVolume')}
                             value={volumeValue}
@@ -1328,8 +1483,19 @@ export default function Navbar({
                             max={100}
                             size="small"
                         />
-                        <VolumeUp fontSize="small"/>
+                        <VolumeUp fontSize="small" aria-hidden="true"/>
                     </Stack>
+                </Box>
+                <Divider />
+                <Box sx={{ p: 2 }} onClick={(event) => event.stopPropagation()}>
+                    <Typography variant="subtitle2" gutterBottom>
+                        {t('languageSelector')}
+                    </Typography>
+                    <LanguageSelector
+                        variant="full"
+                        testId="settings-language-selector"
+                        fullWidth
+                    />
                 </Box>
             </Menu>
             {isDesktop ? (
@@ -1343,11 +1509,13 @@ export default function Navbar({
                     sx={{
                         displayPrint: 'none',
                         '& .MuiDrawer-paper': {
-                        width: drawerWidthMobile,
+                            width: drawerWidthMobile,
+                            maxInlineSize: 'calc(100dvw - 48px)',
                         },
                     }}
                 >
                     {drawerContent}
+                    {mobileDrawerFooter}
                 </MuiDrawer>
             )}
 

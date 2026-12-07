@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "Reset All Predictive Maintenance Rules to Defaults?",
   "diagRuleEditorResetDialogBody": "OSCAR will remove the active custom diagnostics rule pack and immediately restore all built-in thresholds and enabled states with zero portal downtime.",
   "diagRuleEditorResetDialogConfirm": "Reset All Rules",
-  "diagRuleEditorCancelBtn": "Cancel"
+  "diagRuleEditorCancelBtn": "Cancel",
+  "diagObsNetNicIssue": "host NIC issue ({details})",
+  "diagObsNetNicDowngraded": "link speed downgraded from {priorMbps} Mbps to {speedMbps} Mbps",
+  "diagObsNetNicSpeedLow": "link speed degraded to {speedMbps} Mbps",
+  "diagObsNetNicErrors": "{errors} hardware RX/TX errors in 24h",
+  "diagObsNetNicCarrierChanges": "{changes} link carrier changes in 24h",
+  "diagObsNetNicDropped": "{dropped} RX packet drops in 24h",
+  "diagObsHostSmartUsbOnly": "SMART storage warning (USB backup SSD wear {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "SMART storage warning (NVMe wear {wearPct}%, spare {sparePct}%, media errors {mediaErrors}, USB backup SSD wear {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "Simultaneous cabinet/power tamper onset across {lanes} lanes ({laneLabels}) within ≤30s",
+  "diagObsGammaDriftSlowRampPeer": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps).",
+  "diagObsGammaDriftSlowRampPeerValues": "Gradual multi-month gamma baseline aging drift: peer-normalized baseline {direction} by {shiftPct}% relative to site peer median over {cleanDays} clean days (lane raw {baseline} → {recent} cps vs. peer median {peerBaseline} → {peerRecent} cps)."
 }
