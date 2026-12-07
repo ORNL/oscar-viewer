@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "Opcional. Se aplicará el mismo ID de vehículo a todos los eventos seleccionados.",
   "bulkAdjudicationProgress": "Completados {complete} de {total}",
   "bulkAdjudicationResult": "{success} correctos; {failed} fallidos.",
+  "bulkAdjudicationFailureReasons": "Motivos de fallo: {reasons}",
   "retryFailed": "Reintentar fallidos",
   "adjudicateCount": "Adjudicar {count}",
   "bulkAdjudicationFailed": "No se pudo completar la adjudicación masiva. No se ocultaron los elementos fallidos; compruebe la conectividad y vuelva a intentarlo.",

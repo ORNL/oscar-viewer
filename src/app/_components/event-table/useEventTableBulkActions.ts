@@ -16,6 +16,7 @@ import {
     BulkAdjudicationOutcome,
     BulkAdjudicationValues,
     runWithConcurrency,
+    summarizeBulkFailureReasons,
 } from "@/lib/data/oscar/BulkAdjudication";
 import {isNeutronAlarmStatus} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import {
@@ -528,7 +529,12 @@ export function useEventTableBulkActions({
             }
         }
         setSelectedKeys(failedSelectionKeys);
-        return {success: successful.length, failed: failed.length};
+        const failureReasons = summarizeBulkFailureReasons(failed);
+        return {
+            success: successful.length,
+            failed: failed.length,
+            ...(failureReasons ? {failureReasons} : {}),
+        };
     };
 
     return {

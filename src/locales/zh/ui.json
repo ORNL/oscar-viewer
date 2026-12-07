@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "选填。同一车辆 ID 将应用于所有选中的事件。",
   "bulkAdjudicationProgress": "已完成 {complete}/{total}",
   "bulkAdjudicationResult": "成功 {success} 项；失败 {failed} 项。",
+  "bulkAdjudicationFailureReasons": "失败原因：{reasons}",
   "retryFailed": "重试失败项",
   "adjudicateCount": "研判 {count} 项",
   "bulkAdjudicationFailed": "批量研判未能完成。未隐藏任何失败项；请检查连接后重试。",

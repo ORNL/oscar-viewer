@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "Προαιρετικό. Το ίδιο αναγνωριστικό οχήματος θα εφαρμοστεί σε κάθε επιλεγμένο συμβάν.",
   "bulkAdjudicationProgress": "Ολοκληρώθηκαν {complete} από {total}",
   "bulkAdjudicationResult": "{success} επιτυχίες· {failed} αποτυχίες.",
+  "bulkAdjudicationFailureReasons": "Αιτίες αποτυχίας: {reasons}",
   "retryFailed": "Επανάληψη αποτυχημένων",
   "adjudicateCount": "Αξιολόγηση {count}",
   "bulkAdjudicationFailed": "Η μαζική αξιολόγηση δεν ολοκληρώθηκε. Κανένα αποτυχημένο στοιχείο δεν αποκρύφθηκε· ελέγξτε τη σύνδεση και δοκιμάστε ξανά.",
