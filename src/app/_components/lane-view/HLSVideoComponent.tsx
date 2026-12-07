@@ -20,8 +20,8 @@ const PREPARATION_TIMEOUT_MS = 45_000;
 const NATIVE_VIEWER_HEARTBEAT_MS = 4_000;
 /**
  * Brief WAN jitter can fire a transient `waiting` event between segments even while playback
- * recovers cleanly within a fraction of a second. Delaying the rebuffer overlay avoids flashing
- * "waiting for a keyframe" over an active live feed during micro-stalls.
+ * recovers cleanly within a fraction of a second. Delaying the buffering badge avoids flashing
+ * status chrome over an active live feed during micro-stalls.
  */
 export const REBUFFER_OVERLAY_DELAY_MS = 1_500;
 const VIDEO_HAVE_FUTURE_DATA = 3;
@@ -33,7 +33,14 @@ const TIMEUPDATE_PROGRESS_EPSILON_SEC = 0.05;
  */
 export const AUTO_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000];
 
-type PlaybackState = "preparing" | "playing" | "error";
+type PlaybackState = "preparing" | "playing" | "buffering" | "error";
+
+interface HlsLevel {
+    height?: number;
+    width?: number;
+    bitrate?: number;
+    name?: string;
+}
 
 interface HlsConstructor {
     new(config: Record<string, unknown>): HlsInstance;
@@ -41,6 +48,7 @@ interface HlsConstructor {
     Events: {
         ERROR: string;
         MANIFEST_PARSED: string;
+        LEVEL_SWITCHED?: string;
     };
 }
 
@@ -53,6 +61,47 @@ interface HlsInstance {
     recoverMediaError(): void;
     swapAudioCodec(): void;
     destroy(): void;
+    levels?: HlsLevel[];
+    currentLevel?: number;
+    nextLevel?: number;
+    autoLevelEnabled?: boolean;
+}
+
+interface QualityLevelOption {
+    /** Original index in `hls.levels` (assigned directly to `hls.nextLevel`). */
+    index: number;
+    height?: number;
+    bitrate?: number;
+    name?: string;
+}
+
+function sortQualityLevelsHighToLow(rawLevels: HlsLevel[]): QualityLevelOption[] {
+    return rawLevels
+        .map((level, index): QualityLevelOption => ({
+            index,
+            height: typeof level?.height === "number" && level.height > 0 ? level.height : undefined,
+            bitrate: typeof level?.bitrate === "number" && level.bitrate > 0 ? level.bitrate : undefined,
+            name: typeof level?.name === "string" && level.name.trim() ? level.name.trim() : undefined,
+        }))
+        .sort((a, b) => {
+            const heightDiff = (b.height ?? 0) - (a.height ?? 0);
+            if (heightDiff !== 0)
+                return heightDiff;
+            const bitrateDiff = (b.bitrate ?? 0) - (a.bitrate ?? 0);
+            if (bitrateDiff !== 0)
+                return bitrateDiff;
+            return b.index - a.index;
+        });
+}
+
+function formatQualityResolution(level: QualityLevelOption): string | null {
+    if (level.height)
+        return `${level.height}p`;
+    if (level.name)
+        return level.name;
+    if (level.bitrate)
+        return `${Math.round(level.bitrate / 1000)} kbps`;
+    return null;
 }
 
 interface HlsLibrary {
@@ -85,12 +134,26 @@ export default function HLSVideoComponent({
     const [playbackState, setPlaybackState] = useState<PlaybackState>("preparing");
     const [errorHttpStatus, setErrorHttpStatus] = useState<401 | 403 | null>(null);
     const [retryGeneration, setRetryGeneration] = useState(0);
+    const [qualityLevels, setQualityLevels] = useState<QualityLevelOption[]>([]);
+    const [selectedQualityLevel, setSelectedQualityLevel] = useState<number>(-1);
+    const [activeQualityLevel, setActiveQualityLevel] = useState<number | null>(null);
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    const hlsRef = useRef<HlsInstance | null>(null);
     const playbackAttemptRef = useRef(0);
     const playbackFailureRef = useRef<((message: string, error?: unknown, blockedStatus?: 401 | 403 | null) => void) | null>(null);
     const playbackAttemptStartedRef = useRef<(() => void) | null>(null);
     const autoplayBlockedHandlerRef = useRef<(() => void) | null>(null);
+
+    const handleQualityChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+        const nextLevel = Number(event.target.value);
+        if (!Number.isInteger(nextLevel))
+            return;
+        setSelectedQualityLevel(nextLevel);
+        if (hlsRef.current) {
+            hlsRef.current.nextLevel = nextLevel;
+        }
+    }, []);
 
     const startPlayback = useCallback(async () => {
         if (!videoRef.current) {
@@ -169,11 +232,15 @@ export default function HLSVideoComponent({
         let mediaRecoveryAttempts = 0;
         let awaitingUserPlayback = false;
         let hasPlayed = false;
+        let isBuffering = false;
         let lastProgressTime = 0;
 
         setAutoplayBlocked(false);
         setErrorHttpStatus(null);
         setPlaybackState("preparing");
+        setQualityLevels([]);
+        setSelectedQualityLevel(-1);
+        setActiveQualityLevel(null);
 
         const clearTimer = (timer: ReturnType<typeof setTimeout> | null) => {
             if (timer)
@@ -196,6 +263,7 @@ export default function HLSVideoComponent({
             if (cancelled || terminal)
                 return;
             terminal = true;
+            isBuffering = false;
             clearRetryTimers();
             clearRebufferOverlayTimer();
             clearTimer(preparationTimer);
@@ -229,10 +297,21 @@ export default function HLSVideoComponent({
         const markPreparing = () => {
             if (cancelled || terminal)
                 return;
+            isBuffering = false;
             clearRebufferOverlayTimer();
             setPlaybackState("preparing");
             if (!awaitingUserPlayback)
                 ensurePreparationTimeout();
+        };
+
+        const markBuffering = () => {
+            if (cancelled || terminal)
+                return;
+            isBuffering = true;
+            clearRebufferOverlayTimer();
+            // Do NOT arm PREPARATION_TIMEOUT_MS during mid-stream buffering: temporary
+            // cellular dips must never terminate active playback with a false startup timeout.
+            setPlaybackState("buffering");
         };
 
         const resetNetworkRecovery = () => {
@@ -272,7 +351,8 @@ export default function HLSVideoComponent({
 
         const handlePlaybackAttemptStarted = () => {
             awaitingUserPlayback = false;
-            ensurePreparationTimeout();
+            if (!hasPlayed)
+                ensurePreparationTimeout();
         };
 
         const handleAutoplayBlocked = () => {
@@ -288,6 +368,7 @@ export default function HLSVideoComponent({
             if (cancelled || terminal)
                 return;
             hasPlayed = true;
+            isBuffering = false;
             awaitingUserPlayback = false;
             resetNetworkRecovery();
             mediaRecoveryAttempts = 0;
@@ -329,10 +410,10 @@ export default function HLSVideoComponent({
                 markPreparing();
                 return;
             }
-            if (!rebufferOverlayTimer && !preparationTimer) {
+            if (!isBuffering && !rebufferOverlayTimer && !preparationTimer) {
                 rebufferOverlayTimer = setTimeout(() => {
                     rebufferOverlayTimer = null;
-                    markPreparing();
+                    markBuffering();
                 }, REBUFFER_OVERLAY_DELAY_MS);
             }
         };
@@ -356,11 +437,14 @@ export default function HLSVideoComponent({
                 // hls.js already falls back to main-thread transmuxing; make that explicit.
                 enableWorker: false,
                 liveSyncDurationCount: 3,
-                liveMaxLatencyDurationCount: 6,
-                maxBufferLength: 12,
+                liveMaxLatencyDurationCount: 10,
+                maxBufferLength: 18,
                 backBufferLength: 4,
-                maxBufferHole: 0.5,
-                nudgeMaxRetry: 5,
+                maxBufferHole: 1.5,
+                nudgeMaxRetry: 8,
+                abrBandWidthFactor: 0.85,
+                abrBandWidthUpFactor: 0.7,
+                startLevel: -1,
                 xhrSetup: function (xhr: XMLHttpRequest, requestUrl: string) {
                     let isPlaylistOrigin = false;
                     try {
@@ -387,6 +471,34 @@ export default function HLSVideoComponent({
 
             if (HlsConstructor.isSupported()) {
                 hls = new HlsConstructor(hlsjsConfig);
+                hlsRef.current = hls;
+
+                const syncQualityLevels = (manifestData?: {levels?: HlsLevel[]; firstLevel?: number}) => {
+                    if (cancelled || terminal || !hls)
+                        return;
+                    const rawLevels = Array.isArray(hls.levels) && hls.levels.length > 0
+                        ? hls.levels
+                        : Array.isArray(manifestData?.levels)
+                            ? manifestData.levels
+                            : [];
+                    const sorted = sortQualityLevelsHighToLow(rawLevels);
+                    setQualityLevels(sorted);
+                    if (sorted.length <= 1) {
+                        setActiveQualityLevel(null);
+                        setSelectedQualityLevel(-1);
+                        return;
+                    }
+                    const initialActive =
+                        typeof hls.currentLevel === "number" && hls.currentLevel >= 0
+                            ? hls.currentLevel
+                            : typeof manifestData?.firstLevel === "number" && manifestData.firstLevel >= 0
+                                ? manifestData.firstLevel
+                                : null;
+                    if (initialActive !== null) {
+                        setActiveQualityLevel(initialActive);
+                    }
+                };
+
                 hls.on(HlsConstructor.Events.ERROR, (_event: string, data: any) => {
                     if (cancelled || terminal)
                         return;
@@ -435,16 +547,36 @@ export default function HLSVideoComponent({
                         failPlayback("Fatal HLS playback error", errorMessage);
                 });
 
-                hls.loadSource(src);
-                hls.attachMedia(video);
-
-                hls.on(HlsConstructor.Events.MANIFEST_PARSED, () => {
+                hls.on(HlsConstructor.Events.MANIFEST_PARSED, (_event: string, data?: {levels?: HlsLevel[]; firstLevel?: number}) => {
                     if (cancelled || terminal)
                         return;
                     resetNetworkRecovery();
                     mediaRecoveryAttempts = 0;
+                    syncQualityLevels(data);
                     void startPlayback();
                 });
+
+                if (HlsConstructor.Events.LEVEL_SWITCHED) {
+                    hls.on(HlsConstructor.Events.LEVEL_SWITCHED, (_event: string, data?: {level?: number}) => {
+                        if (cancelled || terminal || !hls)
+                            return;
+                        if (Array.isArray(hls.levels) && hls.levels.length > 0) {
+                            setQualityLevels(sortQualityLevelsHighToLow(hls.levels));
+                        }
+                        const switchedLevel =
+                            typeof data?.level === "number"
+                                ? data.level
+                                : typeof hls.currentLevel === "number"
+                                    ? hls.currentLevel
+                                    : -1;
+                        if (switchedLevel >= 0) {
+                            setActiveQualityLevel(switchedLevel);
+                        }
+                    });
+                }
+
+                hls.loadSource(src);
+                hls.attachMedia(video);
             } else if (video.canPlayType('application/vnd.apple.mpegURL')) {
                 usingNativePlayback = true;
                 if (viewerId) {
@@ -506,6 +638,8 @@ export default function HLSVideoComponent({
                 video.removeEventListener("loadedmetadata", nativeLoadedMetadata);
             if (nativeError)
                 video.removeEventListener("error", nativeError);
+            if (hlsRef.current === hls)
+                hlsRef.current = null;
             hls?.destroy();
             video.pause();
             video.removeAttribute("src");
@@ -513,6 +647,38 @@ export default function HLSVideoComponent({
         }
 
     }, [videoSource, selectedNode, viewerId, retryGeneration, hlsLoader, startPlayback]);
+
+    const showQualitySelector = qualityLevels.length > 1 && playbackState !== "error";
+    const activeQualityOption = activeQualityLevel !== null
+        ? qualityLevels.find((level) => level.index === activeQualityLevel) ?? null
+        : null;
+    const activeQualityRank = activeQualityOption
+        ? qualityLevels.indexOf(activeQualityOption)
+        : -1;
+    const activeAutoSuffix = activeQualityOption
+        ? (formatQualityResolution(activeQualityOption)
+            ?? (activeQualityRank === 0
+                ? t("liveVideoQualityHigh")
+                : activeQualityRank === qualityLevels.length - 1
+                    ? t("liveVideoQualityLow")
+                    : null))
+        : null;
+    const autoOptionLabel = selectedQualityLevel === -1 && activeAutoSuffix
+        ? t("liveVideoQualityAutoActive", {label: activeAutoSuffix})
+        : t("liveVideoQualityAuto");
+
+    const formatTierOptionLabel = (level: QualityLevelOption, rank: number): string => {
+        const resolution = formatQualityResolution(level);
+        if (rank === 0) {
+            const highLabel = t("liveVideoQualityHigh");
+            return resolution ? `${highLabel} (${resolution})` : highLabel;
+        }
+        if (rank === qualityLevels.length - 1) {
+            const lowLabel = t("liveVideoQualityLow");
+            return resolution ? `${lowLabel} (${resolution})` : lowLabel;
+        }
+        return resolution ?? `#${rank + 1}`;
+    };
 
     return (
         <Box sx={{position: "relative", width: "100%", ...(fillHeight && {height: "100%"})}}>
@@ -546,13 +712,105 @@ export default function HLSVideoComponent({
                         position: "absolute",
                     }}
                 >
-                    <CircularProgress color="inherit" size={28}/>
+                    <CircularProgress color="inherit" size={28} aria-hidden="true"/>
                     <Typography align="center">{t("liveVideoPreparing")}</Typography>
                     {autoplayBlocked && (
                         <Button onClick={() => void startPlayback()} variant="contained">
                             {t("play")}
                         </Button>
                     )}
+                </Box>
+            )}
+            {playbackState === "buffering" && (
+                <Box
+                    sx={{
+                        alignItems: "center",
+                        display: "flex",
+                        inset: 0,
+                        justifyContent: "center",
+                        p: 1.5,
+                        pointerEvents: "none",
+                        position: "absolute",
+                    }}
+                >
+                    <Box
+                        data-testid="live-video-buffering"
+                        role="status"
+                        aria-live="polite"
+                        sx={{
+                            alignItems: "center",
+                            backgroundColor: "rgba(0, 0, 0, 0.76)",
+                            border: "1px solid rgba(255, 255, 255, 0.22)",
+                            borderRadius: "999px",
+                            color: "#ffffff",
+                            display: "inline-flex",
+                            gap: 1,
+                            maxWidth: "100%",
+                            pointerEvents: "none",
+                            px: 1.75,
+                            py: 0.75,
+                        }}
+                    >
+                        <CircularProgress color="inherit" size={16} aria-hidden="true"/>
+                        <Typography variant="body2" sx={{color: "inherit", fontWeight: 500}}>
+                            {t("liveVideoBuffering")}
+                        </Typography>
+                    </Box>
+                </Box>
+            )}
+            {showQualitySelector && (
+                <Box
+                    component="select"
+                    data-testid="live-video-quality-select"
+                    aria-label={t("liveVideoQuality")}
+                    value={String(selectedQualityLevel)}
+                    onChange={handleQualityChange}
+                    sx={{
+                        backgroundColor: "rgba(15, 23, 42, 0.82)",
+                        border: "1px solid rgba(255, 255, 255, 0.32)",
+                        borderRadius: "6px",
+                        color: "#ffffff",
+                        colorScheme: "dark",
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                        fontSize: "0.8125rem",
+                        fontWeight: 500,
+                        insetBlockStart: 8,
+                        insetInlineEnd: 8,
+                        lineHeight: 1.2,
+                        maxInlineSize: "calc(100% - 16px)",
+                        minBlockSize: "32px",
+                        minInlineSize: "32px",
+                        position: "absolute",
+                        px: 1.25,
+                        py: 0.5,
+                        zIndex: 2,
+                        "&:hover": {
+                            backgroundColor: "rgba(15, 23, 42, 0.94)",
+                            borderColor: "rgba(255, 255, 255, 0.55)",
+                        },
+                        "&:focus-visible": {
+                            outline: "2px solid #90caf9",
+                            outlineOffset: "2px",
+                        },
+                        "@media (pointer: coarse)": {
+                            minBlockSize: "44px",
+                            minInlineSize: "44px",
+                        },
+                    }}
+                >
+                    <option value="-1" style={{backgroundColor: "#1a1a1a", color: "#ffffff"}}>
+                        {autoOptionLabel}
+                    </option>
+                    {qualityLevels.map((level, rank) => (
+                        <option
+                            key={level.index}
+                            value={String(level.index)}
+                            style={{backgroundColor: "#1a1a1a", color: "#ffffff"}}
+                        >
+                            {formatTierOptionLabel(level, rank)}
+                        </option>
+                    ))}
                 </Box>
             )}
             {playbackState === "error" && (
