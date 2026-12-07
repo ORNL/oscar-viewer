@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "Optional. This same vehicle ID will be applied to every selected event.",
   "bulkAdjudicationProgress": "Completed {complete} of {total}",
   "bulkAdjudicationResult": "{success} succeeded; {failed} failed.",
+  "bulkAdjudicationFailureReasons": "Failure reasons: {reasons}",
   "retryFailed": "Retry failed",
   "adjudicateCount": "Adjudicate {count}",
   "bulkAdjudicationFailed": "Bulk adjudication could not be completed. No failed items were hidden; review connectivity and try again.",

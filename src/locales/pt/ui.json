@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "Opcional. Este mesmo ID do veículo será aplicado a cada evento selecionado.",
   "bulkAdjudicationProgress": "Concluídos {complete} de {total}",
   "bulkAdjudicationResult": "{success} bem-sucedidos; {failed} falharam.",
+  "bulkAdjudicationFailureReasons": "Motivos da falha: {reasons}",
   "retryFailed": "Tentar novamente os que falharam",
   "adjudicateCount": "Adjudicar {count}",
   "bulkAdjudicationFailed": "Não foi possível concluir a adjudicação em lote. Nenhum item com falha foi ocultado; verifique a conectividade e tente novamente.",

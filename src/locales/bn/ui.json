@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "ঐচ্ছিক। এই একই যানবাহন আইডি প্রতিটি নির্বাচিত ঘটনায় প্রয়োগ করা হবে।",
   "bulkAdjudicationProgress": "{total}-এর মধ্যে {complete}টি সম্পন্ন",
   "bulkAdjudicationResult": "{success}টি সফল; {failed}টি ব্যর্থ।",
+  "bulkAdjudicationFailureReasons": "ব্যর্থতার কারণ: {reasons}",
   "retryFailed": "ব্যর্থগুলো আবার চেষ্টা করুন",
   "adjudicateCount": "{count}টি নিষ্পত্তি করুন",
   "bulkAdjudicationFailed": "একসাথে নিষ্পত্তি সম্পন্ন করা যায়নি। কোনো ব্যর্থ আইটেম লুকানো হয়নি; সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",

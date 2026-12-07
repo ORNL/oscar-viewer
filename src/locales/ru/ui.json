@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "Необязательно. Этот же ID транспортного средства будет применён ко всем выбранным событиям.",
   "bulkAdjudicationProgress": "Выполнено {complete} из {total}",
   "bulkAdjudicationResult": "Успешно: {success}; с ошибкой: {failed}.",
+  "bulkAdjudicationFailureReasons": "Причины ошибок: {reasons}",
   "retryFailed": "Повторить неудачные",
   "adjudicateCount": "Обработать ({count})",
   "bulkAdjudicationFailed": "Не удалось завершить массовую классификацию тревог. Неудачные записи не скрыты; проверьте подключение и повторите попытку.",

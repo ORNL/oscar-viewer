@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "اختیاری۔ یہی گاڑی کی آئی ڈی ہر منتخب کردہ واقعے پر لاگو ہوگی۔",
   "bulkAdjudicationProgress": "{total} میں سے {complete} مکمل",
   "bulkAdjudicationResult": "{success} کامیاب؛ {failed} ناکام۔",
+  "bulkAdjudicationFailureReasons": "ناکامی کی وجوہات: {reasons}",
   "retryFailed": "ناکام پر دوبارہ کوشش کریں",
   "adjudicateCount": "{count} کا فیصلہ کریں",
   "bulkAdjudicationFailed": "اجتماعی فیصلہ سازی مکمل نہیں ہو سکی۔ کوئی بھی ناکام آئٹم چھپایا نہیں گیا؛ کنیکٹیویٹی کا جائزہ لیں اور دوبارہ کوشش کریں۔",

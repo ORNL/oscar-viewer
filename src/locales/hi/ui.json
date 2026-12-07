@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "वैकल्पिक। यही वाहन ID प्रत्येक चयनित घटना पर लागू किया जाएगा।",
   "bulkAdjudicationProgress": "{total} में से {complete} पूर्ण",
   "bulkAdjudicationResult": "{success} सफल; {failed} विफल।",
+  "bulkAdjudicationFailureReasons": "विफलता के कारण: {reasons}",
   "retryFailed": "विफल आइटम का पुनः प्रयास करें",
   "adjudicateCount": "{count} पर निर्णय लें",
   "bulkAdjudicationFailed": "सामूहिक निर्णय पूरा नहीं हो सका। कोई भी विफल आइटम छिपाया नहीं गया; कनेक्टिविटी जाँचें और पुनः प्रयास करें।",

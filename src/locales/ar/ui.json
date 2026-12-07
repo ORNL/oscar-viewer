@@ -465,6 +465,7 @@
   "bulkVehicleIdHelp": "اختياري. سيُطبّق معرّف المركبة نفسه على كل حدث محدد.",
   "bulkAdjudicationProgress": "اكتمل {complete} من أصل {total}",
   "bulkAdjudicationResult": "نجح {success}؛ فشل {failed}.",
+  "bulkAdjudicationFailureReasons": "أسباب الفشل: {reasons}",
   "retryFailed": "إعادة محاولة العناصر الفاشلة",
   "adjudicateCount": "البتّ في ({count})",
   "bulkAdjudicationFailed": "تعذّر إكمال البتّ الجماعي. لم يتم إخفاء أي عناصر فاشلة؛ راجع الاتصال وأعد المحاولة.",
