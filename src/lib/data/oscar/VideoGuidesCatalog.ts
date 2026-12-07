@@ -278,6 +278,7 @@ export const GLOSSARY_INDEX_GUIDE_SLUGS: Readonly<Record<number, readonly string
     34: ['39-multi-year-operational-analytics-and-fleet-benchmarking'],
     35: ['40-visual-diagnostic-rule-editor-and-host-admin-console'],
     36: ['40-visual-diagnostic-rule-editor-and-host-admin-console'],
+    37: ['11-live-lane-video-and-charts'],
 };
 
 export function getVideoGuideUiStrings(locale: Locale): VideoGuideUiStrings {

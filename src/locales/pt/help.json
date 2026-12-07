@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.3.0",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.3.3",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -13,7 +13,7 @@
       "pages": [
         {
           "title": "Painel (`/`)",
-          "summary": "Mapa do site em tempo real, feed de Alarmes Não Adjudicados com Pré-visualização de Evento (gráficos `Gama (CPS)` / `Nêutrons (CPS)` e seletor de isótopos agrupado com NORM primeiro), Banner Global de Alarme Ativo em todas as rotas com destaque pulsante da faixa, personalização de layout e gaveta de adjudicação rápida. O Estado das Faixas inicia recolhido como a Faixa de Exceções do Painel para manter a tabela de Alarmes Não Adjudicados visível acima da dobra em portais de 50 faixas, exibindo apenas alarmes/problemas ativos ou um selo Todos os Subsistemas Nominais com expansão em 1 clique. Alarmes não lidos aparecem em negrito com um marcador e sincronizam por faixa entre estações de trabalho; filtre com Somente não lidos ou janelas rápidas de tempo (`15m`, `1h`, `24h`, `15d`) e reconheça linhas individualmente, em lote ou em toda a sua Visão Operacional ativa."
+          "summary": "Mapa do site em tempo real, feed de Alarmes Não Adjudicados com Pré-visualização de Evento (gráficos `Gama (CPS)` / `Nêutrons (CPS)` e seletor de isótopos agrupado com NORM primeiro), Banner Global de Alarme Ativo em todas as rotas com destaque pulsante da faixa, personalização de layout e gaveta de adjudicação rápida. O Estado das Faixas inicia recolhido como a Faixa de Exceções do Painel para manter a tabela de Alarmes Não Adjudicados visível acima da dobra em portais de 50 faixas, exibindo apenas alarmes/problemas ativos ou um selo Todos os Subsistemas Nominais com expansão em 1 clique. Alarmes não lidos aparecem em negrito com um marcador e sincronizam por faixa entre estações de trabalho; filtre com Somente não lidos ou janelas rápidas de tempo (`15m`, `1h`, `24h`, `15d`) e reconheça linhas individualmente, em lote ou em toda a sua Visão Operacional ativa. Abra qualquer bloco de faixa para a Visão de Faixa ao vivo (`/lane-view`): quando uma câmera oferece um substream opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto (`Auto` / `Alta` / `Baixa`) permite manter `Auto` (redução automática em enlaces celulares ou WAN fracos sem travamentos) ou fixar `Alta` / `Baixa` manualmente; quedas breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de reiniciar a reprodução."
         },
         {
           "title": "Eventos (`/event-log`)",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Mapa (`/map`)",
-          "summary": "Diagrama georreferenciado do site em tela cheia ou mapa em blocos (incluindo mapas base regionais vetoriais/raster `.pmtiles` em ambiente isolado sob `Offline: <Nome da Camada>`) com marcadores de faixa ao vivo codificados por cor e trilhas de detectores móveis em patrulha."
+          "summary": "Diagrama georreferenciado do site em tela cheia ou mapa em blocos (incluindo mapas base regionais vetoriais/raster `.pmtiles` em ambiente isolado sob `Offline: <Nome da Camada>`) com marcadores de faixa ao vivo codificados por cor e trilhas de detectores móveis em patrulha. Os pop-ups de marcadores trazem links resilientes (`Ver faixa` / `Ver evento`) que permanecem responsivos durante atualizações ao vivo de múltiplas faixas."
         },
         {
           "title": "Nacional (`/national-view`)",
@@ -265,6 +265,10 @@
         {
           "term": "Console de Administração do Host sem SSH (`/health?tab=infrastructure`)",
           "meaning": "Console administrativo separado e sem `docker.sock` em `/health?tab=infrastructure` oferecendo paridade em interface gráfica no navegador para manutenção rotineira do host: política de UPS e simulação não destrutiva, download do `.crt` de CA Raiz TLS e atualização de SAN, verificação da camada fria e Retenções Legais, Prontidão do Host (`host-check`), telemetria de Saúde do Host, últimas 200 linhas redigidas de logs de contêineres, descoberta somente leitura na LAN de Sensores, inscrição no Hub de Federação Zero-Trust e status do Proxy CAS RPM."
+        },
+        {
+          "term": "Qualidade Adaptativa de Vídeo ao Vivo (`Auto` / `Alta` / `Baixa`) e Buffer Celular (`/lane-view`)",
+          "meaning": "Quando uma câmera de faixa está configurada com um substream HLS opcional de baixa largura de banda, o seletor `Qualidade do vídeo` no canto permite aos operadores manter `Auto` (redução automática em conexões celulares ou WAN fracas sem travar) ou fixar `Alta` / `Baixa` manualmente. Oscilações breves de rede exibem um selo não bloqueante `Carregando vídeo ao vivo em buffer…` sobre o último quadro em vez de retornar à preparação inicial do stream."
         }
       ],
       "linksIntro": "Abra o manual completo do administrador no SensorHub Admin ou assista aos guias em vídeo curtos e práticos:",
@@ -311,6 +315,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Qualidade Adaptativa de Vídeo ao Vivo, Buffer Celular, Seletor de Idioma Móvel e Confiabilidade de Mapa/Diagnósticos",
+        "subtitle": "Adiciona controles de qualidade HLS adaptativa de fluxo duplo (Auto / Alta / Baixa) e buffer celular não bloqueante na Visão de Faixa, expõe um botão compacto de idioma amigável ao toque diretamente nas barras superiores móveis estreitas, fortalece os pop-ups ao vivo do Mapa e alinha a telemetria de diagnósticos preditivos nos 11 idiomas.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Qualidade Adaptativa de Vídeo ao Vivo (Auto / Alta / Baixa) e Buffer Celular Não Bloqueante (/lane-view)",
+            "summary": "Quando uma câmera está configurada com um substream opcional de baixa largura de banda, o seletor Qualidade do vídeo no canto permite manter Auto (rebaixamento automático em enlaces celulares ou WAN fracos sem travamentos) ou fixar Alta / Baixa manualmente. Quedas breves de rede exibem agora o selo não bloqueante Carregando vídeo ao vivo em buffer… sobre o último quadro em vez de retornar à preparação inicial do stream, aliado a maior tolerância a jitter HLS em WAN e Zero-Trust.",
+            "routeLabel": "Abrir Visão de Faixa"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Botão de Idioma na Barra Móvel Estreita, Pop-ups de Mapa Resilientes e Telemetria de Diagnósticos em 11 Idiomas",
+            "summary": "Telas móveis estreitas exibem agora um botão compacto de idioma amigável ao toque diretamente na barra superior, ao lado do menu móvel e do seletor em Configurações, para todos os 11 idiomas (incluindo árabe e urdu em RTL). Os pop-ups de faixa e alarme móvel no Mapa usam links semânticos resilientes (Ver faixa / Ver evento) que continuam clicáveis durante atualizações ao vivo, e os cartões de manutenção preditiva leem chaves canônicas de telemetria de host, NIC, armazenamento e energia nos 11 idiomas.",
+            "routeLabel": "Abrir Mapa"
+          }
+        }
+      },
       "4.1.2": {
         "title": "OSCAR 4.1.2 (Beignet) — Extensões de Manutenção Preditiva Enviáveis pelo Navegador",
         "subtitle": "Domínio de Extensão de Execução #8 em /extensions?tab=diagnostics para pacotes de regras de manutenção preditiva e consultores SPI enviáveis pelo navegador, combinados a melhorias de IHM de Alto Desempenho ISA-101 em /lane-view (layout com Eventos primeiro e indicador Check Engine, Perfil Diário de Linha de Base de 24 horas em horário local + Faixa Normal de ±10%) e no Banner Global de Alarme Ativo (Assistir ao Vivo + Fila de Alarmes).",
@@ -472,7 +492,7 @@
       },
       "08-viewer-signin-language-and-nodes": {
         "title": "Entrar no OSCAR Viewer, Trocar Idioma e Gerenciar Nós",
-        "summary": "Autentique-se com Manter conectado ou Passkey offline, alterne o idioma ao vivo entre 4 idiomas, abra o Guia Rápido do Operador (?) e gerencie nós federados."
+        "summary": "Autentique-se com Manter conectado ou Passkey offline, alterne o idioma ao vivo entre todos os 11 idiomas pela barra superior (incluindo o botão compacto de idioma em telas móveis estreitas, o menu móvel e Configurações), abra o Guia Rápido do Operador (?) e gerencie nós federados."
       },
       "09-dashboard-monitoring-and-quick-adjudication": {
         "title": "Monitorar o Painel ao Vivo de 50 Faixas e Inspecionar Linhas de Alarme",
@@ -484,7 +504,7 @@
       },
       "11-live-lane-video-and-charts": {
         "title": "Inspecionar Transmissão de Câmera da Faixa ao Vivo e Formas de Onda de Gama/Nêutrons",
-        "summary": "Abra a Visão de Faixa ao Vivo a partir de um bloco de faixa para monitorar vídeo de câmera com baixa latência junto aos traços sincronizados de taxa de contagem de gama e nêutrons."
+        "summary": "Abra a Visão de Faixa ao Vivo a partir de um bloco de faixa para monitorar vídeo de câmera com baixa latência — com alternância adaptativa Auto / Alta / Baixa quando houver substream de baixa largura de banda e buffer celular não bloqueante — junto aos traços sincronizados de taxa de contagem de gama e nêutrons."
       },
       "12-event-log-filtering-and-adjudication-codes": {
         "title": "Filtrar Registro de Eventos por ID do Veículo, Código de Adjudicação e UUID do Evento",
@@ -682,7 +702,7 @@
     },
     "language": {
       "symbolName": "ícone de globo de idioma",
-      "locationNote": "Símbolo da barra superior direita: seletor de idioma em formato de globo.",
+      "locationNote": "Símbolo da barra superior direita: seletor de idioma em formato de globo (exibido também como botão compacto amigável ao toque diretamente em barras superiores móveis estreitas, além do menu móvel e de Configurações).",
       "highlightLabel": "Destacar Seletor de Idioma"
     },
     "menu": {

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.3.0",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.3.3",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -13,7 +13,7 @@
       "pages": [
         {
           "title": "Tableau de bord (`/`)",
-          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme active sur toutes les vues avec mise en évidence pulsante de la voie, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle."
+          "summary": "Carte du site en temps réel, tableau Alarmes non adjudiquées avec Aperçu de l’événement (courbes `Gamma (CPS)` / `Neutrons (CPS)` et sélecteur d’isotopes groupé avec `NORM` en tête), bannière globale d’alarme active sur toutes les vues avec mise en évidence pulsante de la voie, personnalisation des cartes et adjudication rapide. L’État des voies démarre réduit sous forme de bandeau d’exceptions afin d’afficher le tableau d’alarmes d’emblée sur 50 voies, avec uniquement les alertes actives ou un badge nominal et un dépliage en 1 clic. Les alarmes non lues s’affichent en gras et se synchronisent entre postes ; filtrez par Non lues uniquement ou fenêtres rapides (`15m`, `1h`, `24h`, `15j`) et acquittez ligne par ligne, par sélection ou sur toute la Vue opérationnelle. Ouvrez une vignette de voie pour afficher la Vue de voie en direct (`/lane-view`) : lorsqu’une caméra fournit un sous-flux optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin (`Auto` / `Élevée` / `Basse`) permet de laisser `Auto` (bascule automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse` ; les brèves coupures réseau affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image sans réinitialiser le flux."
         },
         {
           "title": "Événements (`/event-log`)",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Carte (`/map`)",
-          "summary": "Plan du site géoréférencé ou carte plein écran (y compris les fonds régionaux `.pmtiles` hors ligne sous `Offline: <Nom>`) avec marqueurs de voies en direct et traces des détecteurs mobiles."
+          "summary": "Plan du site géoréférencé ou carte plein écran (y compris les fonds régionaux `.pmtiles` hors ligne sous `Offline: <Nom>`) avec marqueurs de voies en direct et traces des détecteurs mobiles. Les infobulles des marqueurs proposent des liens résilients (`Afficher la voie` / `Voir l’événement`) qui restent réactifs lors des mises à jour multivoies en direct."
         },
         {
           "title": "National (`/national-view`)",
@@ -265,6 +265,10 @@
         {
           "term": "Console d’administration hôte sans SSH (`/health?tab=infrastructure`)",
           "meaning": "Console administrateur détachée sans `docker.sock` dans `/health?tab=infrastructure` offrant une parité web pour la maintenance courante de l’hôte : politique UPS et simulation non destructive, téléchargement du certificat racine TLS `.crt` et actualisation SAN, vérification d’archive froide et Gels légaux de conservation, contrôle de préparation (`host-check`), télémétrie matérielle, 200 dernières lignes expurgées des journaux de conteneurs, découverte lecture seule du LAN capteurs, enrôlement au Hub de fédération Zero-Trust et état du proxy CAS RPM."
+        },
+        {
+          "term": "Qualité vidéo adaptative en direct (`Auto` / `Élevée` / `Basse`) et mise en tampon cellulaire (`/lane-view`)",
+          "meaning": "Lorsqu’une caméra de voie dispose d’un sous-flux HLS optionnel à faible bande passante, le sélecteur `Qualité vidéo` dans le coin permet de conserver `Auto` (baisse automatique sur liaisons cellulaires ou WAN faibles sans blocage) ou de fixer manuellement `Élevée` / `Basse`. Les brèves baisses de débit affichent un badge non bloquant `Mise en mémoire tampon de la vidéo en direct…` sur la dernière image au lieu de revenir à la préparation initiale du flux."
         }
       ],
       "linksIntro": "Ouvrez le manuel complet d’administration ou consultez les guides vidéo pratiques :",
@@ -311,6 +315,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Qualité vidéo adaptative en direct, mise en tampon cellulaire, sélecteur de langue mobile et fiabilité Carte/Diagnostics",
+        "subtitle": "Ajoute le sélecteur de qualité HLS adaptative double flux (Auto / Élevée / Basse) et la mise en tampon cellulaire non bloquante dans Vue de voie, place un bouton tactile compact de langue dans les barres supérieures mobiles étroites, fiabilise les infobulles Carte et aligne la télémétrie des diagnostics prédictifs dans les 11 langues.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Qualité vidéo adaptative en direct (Auto / Élevée / Basse) et mise en tampon cellulaire non bloquante (/lane-view)",
+            "summary": "Lorsqu’une caméra est configurée avec un sous-flux optionnel à faible bande passante, le sélecteur Qualité vidéo dans le coin permet de garder Auto (réduction automatique sur liaisons cellulaires ou WAN faibles sans figer l’image) ou de verrouiller Élevée / Basse manuellement. Les brèves coupures réseau affichent un badge non bloquant Mise en mémoire tampon de la vidéo en direct… sur la dernière image au lieu de relancer la préparation initiale du flux, avec une tolérance accrue à la gigue HLS sur WAN et Zero-Trust.",
+            "routeLabel": "Ouvrir Vue de voie"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Bouton de langue mobile en barre supérieure, infobulles Carte résilientes et diagnostics en 11 langues",
+            "summary": "Les écrans mobiles étroits affichent désormais un bouton tactile compact de langue directement dans la barre supérieure, aux côtés du menu mobile et de Paramètres, pour les 11 langues (dont l’arabe et l’ourdou en RTL). Les infobulles de voie et d’alarme mobile sur Carte utilisent des liens sémantiques résilients (Afficher la voie / Voir l’événement) restant cliquables pendant les mises à jour en direct, et les cartes de maintenance prédictive lisent les clés canoniques de télémétrie hôte, NIC, stockage et alimentation dans les 11 langues.",
+            "routeLabel": "Ouvrir Carte"
+          }
+        }
+      },
       "4.1.2": {
         "title": "OSCAR 4.1.2 (Beignet) — Extensions de maintenance prédictive téléversables",
         "subtitle": "Domaine d’extension #8 sur /extensions?tab=diagnostics pour téléverser packs de règles et greffons SPI de maintenance prédictive, accompagné d’améliorations IHM ISA-101 sur /lane-view (événements en priorité, bandeau voyant moteur, profil quotidien local 24 h avec bande normale ±10 %) et dans le bandeau d’alarme active (Voir en direct + File d’alarmes).",
@@ -472,7 +492,7 @@
       },
       "08-viewer-signin-language-and-nodes": {
         "title": "Se connecter à OSCAR Viewer, changer la langue et gérer les nœuds",
-        "summary": "Authentifiez-vous avec session persistante ou clé Passkey hors ligne, changez la langue parmi 4 langues, ouvrez le guide (?) et gérez les nœuds fédérés."
+        "summary": "Authentifiez-vous avec session persistante ou clé Passkey hors ligne, changez la langue en direct depuis la barre supérieure (y compris via le bouton tactile compact sur écrans mobiles étroits, le menu mobile et Paramètres), ouvrez le guide (?) et gérez les nœuds fédérés."
       },
       "09-dashboard-monitoring-and-quick-adjudication": {
         "title": "Surveiller le tableau de bord 50 voies en direct et inspecter les alarmes",
@@ -484,7 +504,7 @@
       },
       "11-live-lane-video-and-charts": {
         "title": "Inspecter le flux caméra en direct et les courbes gamma/neutrons",
-        "summary": "Ouvrez la vue en direct d’une voie pour suivre la vidéo caméra à faible latence avec les courbes synchronisées gamma et neutrons."
+        "summary": "Ouvrez la vue en direct d’une voie pour suivre la vidéo caméra à faible latence — avec sélection adaptative Auto / Élevée / Basse lorsqu’un sous-flux faible débit est configuré et mise en tampon cellulaire non bloquante — avec les courbes synchronisées gamma et neutrons."
       },
       "12-event-log-filtering-and-adjudication-codes": {
         "title": "Filtrer le journal des événements par véhicule, code d’adjudication et UUID",
@@ -682,7 +702,7 @@
     },
     "language": {
       "symbolName": "icône de globe de langue",
-      "locationNote": "Symbole dans la barre supérieure droite : sélecteur de langue (globe).",
+      "locationNote": "Symbole dans la barre supérieure droite : sélecteur de langue (globe), également affiché sous forme de bouton tactile compact directement dans les barres supérieures mobiles étroites, en plus du menu mobile et de Paramètres.",
       "highlightLabel": "Mettre en évidence le sélecteur de langue"
     },
     "menu": {

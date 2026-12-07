@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.3.0 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.3.3 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -13,7 +13,7 @@
       "pages": [
         {
           "title": "Dashboard (`/`)",
-          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), Global Active-Alarm Banner across every route with pulsing lane highlight, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View."
+          "summary": "Real-time site map, Unadjudicated Alarms feed with Event Preview (`Gamma (CPS)` / `Neutron (CPS)` charts and grouped NORM-first isotope selector), Global Active-Alarm Banner across every route with pulsing lane highlight, layout customization, and quick adjudication drawer. Lane Status starts collapsed as the Dashboard Exception Strip so the Unadjudicated Alarms table sits above the fold on 50-lane portals, showing only active alarms/issues or an All Subsystems Nominal badge with 1-click expand. Unread alarms appear in bold with a dot and sync per lane across workstations; filter with Unread only or quick time windows (`15m`, `1h`, `24h`, `15d`) and acknowledge rows individually, in bulk, or across your active Operational View. Open any lane tile for live Lane View (`/lane-view`): when a camera includes an optional low-bandwidth substream, use the corner `Video quality` selector (`Auto` / `High` / `Low`) to let playback step down automatically on weak cellular or WAN links without stalling or pin a tier manually; brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting playback."
         },
         {
           "title": "Events (`/event-log`)",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Map (`/map`)",
-          "summary": "Full-screen georeferenced site diagram or tile map (including air-gapped regional `.pmtiles` vector/raster basemaps under `Offline: <Layer Name>`) with live color-coded lane markers and roving mobile-detector tracks."
+          "summary": "Full-screen georeferenced site diagram or tile map (including air-gapped regional `.pmtiles` vector/raster basemaps under `Offline: <Layer Name>`) with live color-coded lane markers and roving mobile-detector tracks. Marker popups provide resilient `View Lane` and `View Event` links that remain responsive across live multi-lane status updates."
         },
         {
           "title": "National (`/national-view`)",
@@ -265,6 +265,10 @@
         {
           "term": "Zero-SSH Host Administration Console (`/health?tab=infrastructure`)",
           "meaning": "Detached, zero-`docker.sock` administrator console in `/health?tab=infrastructure` providing browser GUI parity for routine host maintenance: UPS policy and non-destructive dry-run, TLS Root CA `.crt` download and SAN refresh, cold-tier archive verify and Legal Retention Holds, Host Readiness (`host-check`), Host Health telemetry, redacted last-200-line container logs, read-only Sensor-LAN discovery, Zero-Trust Federation Hub enrollment, and CAS RPM Proxy status."
+        },
+        {
+          "term": "Adaptive Live Video Quality (`Auto` / `High` / `Low`) & Cellular Buffering (`/lane-view`)",
+          "meaning": "When a lane camera is configured with an optional low-bandwidth HLS substream, the corner `Video quality` selector lets operators keep `Auto` (automatic downgrade on weak cellular or WAN links without stalling) or pin `High` / `Low` manually. Brief network dips show a non-blocking `Buffering live video…` badge over the last frame instead of resetting to initial stream preparation."
         }
       ],
       "linksIntro": "Open the full administrator manual in SensorHub Admin or watch the bite-sized how-to video guides:",
@@ -311,6 +315,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Adaptive Live Video Quality, Cellular Buffering, Mobile Language Switcher & Map/Diagnostics Reliability",
+        "subtitle": "Adds dual-stream HLS adaptive quality controls (Auto / High / Low) and non-blocking cellular buffering in Lane View, exposes a compact touch-friendly language button directly in narrow mobile top bars, hardens live Map popup navigation, and aligns 11-language predictive diagnostics telemetry.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Adaptive Live Video Quality (Auto / High / Low) & Non-Blocking Cellular Buffering (/lane-view)",
+            "summary": "When a camera is configured with an optional low-bandwidth substream, the corner Video quality selector lets operators keep Auto (automatic downgrade on weak cellular or WAN links without stalling) or pin High / Low manually. Brief network dips now display a non-blocking Buffering live video… badge over the last frame instead of resetting to initial stream preparation, paired with higher WAN/Zero-Trust HLS jitter tolerance.",
+            "routeLabel": "Open Lane View"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Narrow Mobile Top-Bar Language Button, Resilient Map Popups & 11-Language Diagnostics Telemetry",
+            "summary": "Narrow mobile viewports now expose a compact touch-friendly language button directly in the top bar alongside the mobile menu and Settings selector across all 11 languages (including Arabic and Urdu RTL). Map lane and mobile-alarm popups now use resilient semantic View Lane / View Event links that stay clickable through live multi-lane updates, and predictive maintenance cards read canonical host, NIC, storage, and power telemetry keys across all 11 locales.",
+            "routeLabel": "Open Map"
+          }
+        }
+      },
       "4.1.2": {
         "title": "OSCAR 4.1.2 (Beignet) — Browser-Uploadable Predictive Maintenance Extensions",
         "subtitle": "Runtime Extension Domain #8 on /extensions?tab=diagnostics for browser-uploadable predictive maintenance rule packs & SPI advisors, paired with ISA-101 High-Performance HMI upgrades across /lane-view (Events-first Check Engine Light layout, local-time 24-hour Daily Baseline Profile + ±10% Normal Band) and the Global Active Alarm Banner (Watch Live + Alarm Queue).",
@@ -472,7 +492,7 @@
       },
       "08-viewer-signin-language-and-nodes": {
         "title": "Sign In to OSCAR Viewer, Switch Language & Manage Nodes",
-        "summary": "Authenticate with Keep me signed in or offline Passkey, switch localization live across 4 languages, open the Operator Quick Guide (?), and manage federated nodes."
+        "summary": "Authenticate with Keep me signed in or offline Passkey, switch languages live from the top bar (including the compact touch-friendly language button on narrow mobile screens, the mobile menu, and Settings), open the Operator Quick Guide (?), and manage federated nodes."
       },
       "09-dashboard-monitoring-and-quick-adjudication": {
         "title": "Monitor Live 50-Lane Dashboard & Inspect Alarm Rows",
@@ -484,7 +504,7 @@
       },
       "11-live-lane-video-and-charts": {
         "title": "Inspect Live Lane Camera Stream & Gamma/Neutron Waveforms",
-        "summary": "Open Live Lane View from a lane tile to monitor low-latency camera video alongside synchronized gamma and neutron count-rate traces."
+        "summary": "Open Live Lane View from a lane tile to monitor low-latency camera video — with adaptive Auto / High / Low quality switching when a low-bandwidth substream is configured and non-blocking cellular buffering — alongside synchronized gamma and neutron count-rate traces."
       },
       "12-event-log-filtering-and-adjudication-codes": {
         "title": "Filter Event Log by Vehicle ID, Adjudication Code & Event UUID",
@@ -682,7 +702,7 @@
     },
     "language": {
       "symbolName": "globe language icon",
-      "locationNote": "Top-right bar symbol: globe language selector.",
+      "locationNote": "Top-right bar symbol: globe language selector (shown as a compact touch-friendly language button directly in narrow mobile top bars, alongside the mobile menu and Settings).",
       "highlightLabel": "Highlight Language Selector"
     },
     "menu": {

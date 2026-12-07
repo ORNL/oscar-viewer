@@ -362,7 +362,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.3.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.3.3 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains('[role="tab"]', "Manual & Video Guides").click();
         cy.get('[data-testid="help-training-sandbox-card"]').should("be.visible");
         cy.get('[data-testid="help-sandbox-launch-btn"]').should("be.visible");
@@ -742,8 +742,21 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.3.0");
+        expect(CURRENT_WHATS_NEW_RELEASE_ID).to.equal("4.3.3");
         cy.get('[data-testid="help-whats-new-panel"]').should("be.visible");
+        cy.get('[data-testid="whats-new-release-4.3.3"]')
+            .should("be.visible")
+            .and("contain.text", "Adaptive Live Video Quality")
+            .and("contain.text", "Buffering live video…")
+            .and("contain.text", "Narrow Mobile Top-Bar Language Button");
+        cy.get('[data-testid="whats-new-item-adaptive-hls-video-quality-and-buffering"]')
+            .should("contain.text", "Auto / High / Low")
+            .and("contain.text", "/lane-view");
+        cy.get('[data-testid="whats-new-item-mobile-language-selector-and-map-popups"]')
+            .should("contain.text", "View Lane / View Event")
+            .and("contain.text", "11 languages");
+        cy.get('[data-testid="whats-new-watch-adaptive-hls-video-quality-and-buffering"]').should("contain.text", "#11");
+        cy.get('[data-testid="whats-new-watch-mobile-language-selector-and-map-popups"]').should("contain.text", "#08");
         cy.get('[data-testid="whats-new-release-4.3.0"]')
             .should("be.visible")
             .and("contain.text", "Multi-Tenant OSCAR Academy")
@@ -864,7 +877,7 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             </LanguageProvider>,
         );
 
-        cy.contains("OSCAR 4.3.0 Operator Quick Guide & Glossary").should("be.visible");
+        cy.contains("OSCAR 4.3.3 Operator Quick Guide & Glossary").should("be.visible");
         cy.contains("Bulk Triage toolbar").should("be.visible");
         cy.contains("technical code footer chip").should("be.visible");
         cy.contains("/extensions?tab=diagnostics").should("be.visible");
@@ -887,12 +900,18 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Cross-Site Equipment & Firmware Reliability Benchmarking").should("be.visible");
         cy.contains("Visual 20-Rule Predictive Maintenance Threshold Editor").should("be.visible");
         cy.contains("Zero-SSH Host Administration Console").should("be.visible");
+        cy.contains("Adaptive Live Video Quality").should("be.visible");
+        cy.get('[data-testid="help-glossary-37-guide-11"]').should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-es"]').click({ force: true });
-        cy.contains("Guía rápida y glosario del operador de OSCAR 4.3.0").should("be.visible");
+        cy.contains("Guía rápida y glosario del operador de OSCAR 4.3.3").should("be.visible");
         cy.contains("Indicadores de mantenimiento (19 integrados) y reactivación inteligente").should("be.visible");
         cy.contains("Consola de administración del host sin SSH").should("be.visible");
+        cy.contains("Calidad adaptativa de vídeo en directo").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.3"]')
+            .should("contain.text", "Calidad adaptativa de vídeo en directo")
+            .and("contain.text", "Almacenando en búfer el vídeo en directo…");
         cy.get('[data-testid="whats-new-release-4.3.0"]')
             .should("contain.text", "OSCAR Academy")
             .and("contain.text", "menús de desbordamiento");
@@ -907,9 +926,12 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.contains("Triaje masivo").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-fr"]').click({ force: true });
-        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.3.0").should("be.visible");
+        cy.contains("Guide rapide opérateur et glossaire OSCAR 4.3.3").should("be.visible");
         cy.contains("Tri groupé").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.3"]')
+            .should("contain.text", "Qualité vidéo adaptative en direct")
+            .and("contain.text", "Mise en mémoire tampon de la vidéo en direct…");
         cy.get('[data-testid="whats-new-release-4.3.0"]')
             .should("contain.text", "OSCAR Academy")
             .and("contain.text", "débordement d’onglets");
@@ -923,12 +945,17 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
         cy.get('[role="tab"]').eq(2).click();
         cy.contains("Indicateurs de maintenance (19 intégrés) et réarmement intelligent").should("be.visible");
         cy.contains("Console d’administration hôte sans SSH").should("be.visible");
+        cy.contains("Qualité vidéo adaptative en direct").should("be.visible");
 
         cy.get('[data-testid="set-v411-help-locale-el"]').click({ force: true });
-        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.3.0").should("be.visible");
+        cy.contains("Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.3.3").should("be.visible");
         cy.contains("Δείκτες συντήρησης (19 ενσωματωμένοι) & έξυπνη επανενεργοποίηση").should("be.visible");
         cy.contains("Κονσόλα διαχείρισης κεντρικού υπολογιστή χωρίς SSH").should("be.visible");
+        cy.contains("Προσαρμοστική ποιότητα ζωντανού βίντεο").should("be.visible");
         cy.get('[data-testid="help-tab-whats-new"]').click();
+        cy.get('[data-testid="whats-new-release-4.3.3"]')
+            .should("contain.text", "Προσαρμοστική ποιότητα ζωντανού βίντεο")
+            .and("contain.text", "Φόρτωση ζωντανού βίντεο στην προσωρινή μνήμη…");
         cy.get('[data-testid="whats-new-release-4.3.0"]')
             .should("contain.text", "OSCAR Academy")
             .and("contain.text", "υπερχείλισης καρτελών");
