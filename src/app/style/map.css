@@ -9,27 +9,47 @@
 
 
 .popup-button {
+    align-items: center;
     background-color: #fffcfd;
+    border: 1px solid #2397F3;
     border-radius: 5px;
-    border-width:  1px;
+    box-sizing: border-box;
     color: #2397F3;
-    border-color: #2397F3;
     cursor: pointer;
-    display: inline-block;
+    display: inline-flex;
+    font-size: 13px;
     font-weight: 500;
-    height: 25px;
-    line-height: 12px;
+    justify-content: center;
+    line-height: 1.25;
     margin: 0;
+    min-block-size: 32px;
+    min-inline-size: 64px;
+    padding: 4px 12px;
     position: relative;
     text-align: center;
-    transition: color 100ms;
+    text-decoration: none;
+    transition: background-color 100ms, color 100ms;
     vertical-align: baseline;
     touch-action: manipulation;
 }
 
-.popup-button:hover,
-.popup-button:focus {
+.popup-button:hover {
     background-color: #c7e1f3;
+    text-decoration: none;
+}
+
+.popup-button:focus-visible {
+    background-color: #c7e1f3;
+    outline: 2px solid #2397F3;
+    outline-offset: 2px;
+    text-decoration: none;
+}
+
+@media (pointer: coarse) {
+    .popup-button {
+        min-block-size: 44px;
+        padding: 8px 16px;
+    }
 }
 
 

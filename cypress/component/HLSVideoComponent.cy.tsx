@@ -1,5 +1,5 @@
 import React from "react";
-import HLSVideoComponent from "../../src/app/_components/lane-view/HLSVideoComponent";
+import HLSVideoComponent, {REBUFFER_OVERLAY_DELAY_MS} from "../../src/app/_components/lane-view/HLSVideoComponent";
 import VideoMedia from "../../src/app/_components/lane-view/VideoMedia";
 import {
     buildLiveVideoUrl,
@@ -382,10 +382,12 @@ describe("live HLS video", () => {
         mountPlayer("live/lane-01/index.m3u8", undefined, authenticatedNode, hlsLoader, "viewer-shared-1");
 
         currentHls().then((hls) => {
-            expect(hls.config.liveSyncDurationCount).to.equal(1);
-            expect(hls.config.liveMaxLatencyDurationCount).to.equal(3);
-            expect(hls.config.maxBufferLength).to.equal(10);
+            expect(hls.config.liveSyncDurationCount).to.equal(3);
+            expect(hls.config.liveMaxLatencyDurationCount).to.equal(6);
+            expect(hls.config.maxBufferLength).to.equal(12);
             expect(hls.config.backBufferLength).to.equal(4);
+            expect(hls.config.maxBufferHole).to.equal(0.5);
+            expect(hls.config.nudgeMaxRetry).to.equal(5);
             const xhrSetup = hls.config.xhrSetup as (xhr: any, url: string) => void;
             const sameOriginXhr = {setRequestHeader: cy.stub(), withCredentials: false};
             xhrSetup(sameOriginXhr, `${window.location.origin}/sensorhub/video-files/live0.ts`);
@@ -574,5 +576,64 @@ describe("live HLS video", () => {
         cy.then(() => {
             expect(fetchCount).to.equal(1);
         });
+    });
+
+    it("debounces brief post-playback waiting stalls without flashing the keyframe overlay", () => {
+        cy.clock();
+        mountPlayer();
+
+        dispatchMediaEvent("playing");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+
+        // A brief WAN jitter stall clears before REBUFFER_OVERLAY_DELAY_MS without showing an overlay.
+        dispatchMediaEvent("waiting");
+        cy.tick(REBUFFER_OVERLAY_DELAY_MS - 1);
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-error"]').should("not.exist");
+
+        dispatchMediaEvent("playing");
+        cy.tick(45_000);
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-error"]').should("not.exist");
+    });
+
+    it("clears a sustained stall overlay and preparation timer when timeupdate advances across a gap", () => {
+        cy.clock();
+        mountPlayer();
+
+        dispatchMediaEvent("playing");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+
+        dispatchMediaEvent("waiting");
+        cy.tick(REBUFFER_OVERLAY_DELAY_MS);
+        cy.get('[data-testid="live-video-preparing"]').should("exist");
+
+        // Simulate Chrome advancing currentTime across a short segment gap without re-firing `playing`.
+        cy.get("video").then(($video) => {
+            const videoEl = $video[0] as HTMLVideoElement;
+            Object.defineProperty(videoEl, "paused", {configurable: true, get: () => false});
+            Object.defineProperty(videoEl, "readyState", {configurable: true, get: () => 3});
+            Object.defineProperty(videoEl, "currentTime", {configurable: true, get: () => 4.2});
+            videoEl.dispatchEvent(new Event("timeupdate", {bubbles: false}));
+        });
+
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.tick(45_000);
+        cy.get('[data-testid="live-video-error"]').should("not.exist");
+    });
+
+    it("escalates to preparing and bounded timeout when a post-playback stall never recovers", () => {
+        cy.clock();
+        mountPlayer();
+
+        dispatchMediaEvent("playing");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+
+        dispatchMediaEvent("waiting");
+        cy.tick(REBUFFER_OVERLAY_DELAY_MS);
+        cy.get('[data-testid="live-video-preparing"]').should("exist");
+
+        cy.tick(45_000);
+        cy.get('[data-testid="live-video-error"]').should("exist");
     });
 });
