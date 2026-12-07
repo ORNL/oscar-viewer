@@ -1,6 +1,11 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.4 — 2026-12-07
+
+### Fixed & Improved
+- **Instant GOP-Seeded HLS Startup & Smart ABR Initial Bandwidth Estimation:** Restored `liveSyncDurationCount: 1` in `HLSVideoComponent.tsx` so `hls.js` immediately renders the single GOP-seeded `live0.ts` segment (< 1 s startup) while preserving `liveMaxLatencyDurationCount: 10`, cellular buffer/nudge resilience, and explicit `10 s` `manifestLoadingTimeOut` / `levelLoadingTimeOut` ceilings for slow-GOP `low.m3u8` long-polls. Added `computeInitialAbrBandwidthEstimate` (fresh `sessionStorage` `FRAG_LOADED` throughput persisted at most every 2 s, `navigator.connection` `saveData`/`effectiveType`/`downlink`, and a `3.5 Mbps` fallback), `200 ms` initial startup retry polling (`INITIAL_NETWORK_RETRY_DELAY_MS`) prior to first playback, and parallel `preloadHlsModule()` chunk warming on `VideoMedia` mount.
+
 ## 4.3.3 — 2026-12-07
 
 ### Added & Improved

@@ -1,5 +1,11 @@
 import React from "react";
-import HLSVideoComponent, {REBUFFER_OVERLAY_DELAY_MS} from "../../src/app/_components/lane-view/HLSVideoComponent";
+import HLSVideoComponent, {
+    computeInitialAbrBandwidthEstimate,
+    DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS,
+    HLS_BW_ESTIMATE_STORAGE_KEY,
+    INITIAL_NETWORK_RETRY_DELAY_MS,
+    REBUFFER_OVERLAY_DELAY_MS,
+} from "../../src/app/_components/lane-view/HLSVideoComponent";
 import VideoMedia from "../../src/app/_components/lane-view/VideoMedia";
 import {
     buildLiveVideoUrl,
@@ -19,6 +25,7 @@ class FakeHls {
         ERROR: "hlsError",
         MANIFEST_PARSED: "hlsManifestParsed",
         LEVEL_SWITCHED: "hlsLevelSwitched",
+        FRAG_LOADED: "hlsFragLoaded",
     };
     static instances: FakeHls[] = [];
     static supported = true;
@@ -33,6 +40,7 @@ class FakeHls {
     currentLevel = -1;
     nextLevel = -1;
     autoLevelEnabled = true;
+    bandwidthEstimate = 0;
     loadSource = cy.stub();
     attachMedia = cy.stub();
     startLoad = cy.stub();
@@ -102,6 +110,7 @@ function dispatchMediaEvent(name: string): Cypress.Chainable<JQuery<HTMLVideoEle
 describe("live HLS video", () => {
     beforeEach(() => {
         localStorage.clear();
+        sessionStorage.clear();
         document.cookie = "osh-language=; Path=/; Max-Age=0";
         document.documentElement.dir = "ltr";
         document.documentElement.lang = "en";
@@ -127,7 +136,8 @@ describe("live HLS video", () => {
         cy.get('[data-testid="live-video-error"]').should("not.exist");
     });
 
-    it("treats an initial manifest 404 as preparing and retries without throwing", () => {
+    it("treats an initial manifest 404 as preparing and retries quickly before playback, then backs off after playback", () => {
+        expect(INITIAL_NETWORK_RETRY_DELAY_MS).to.equal(200);
         cy.clock();
         mountPlayer();
 
@@ -141,7 +151,7 @@ describe("live HLS video", () => {
             });
             expect(hls.loadSource).to.have.been.calledOnce;
         });
-        cy.tick(749).then(() => {
+        cy.tick(INITIAL_NETWORK_RETRY_DELAY_MS - 1).then(() => {
             expect(hls.loadSource).to.have.been.calledOnce;
         });
         cy.tick(1).then(() => {
@@ -151,6 +161,22 @@ describe("live HLS video", () => {
 
         cy.get('[data-testid="live-video-preparing"]').should("exist");
         cy.get('[data-testid="live-video-error"]').should("not.exist");
+
+        // Once playback has started, mid-stream fatal network errors use the 750 ms steady-state retry delay.
+        dispatchMediaEvent("playing");
+        cy.then(() => {
+            hls.emit(FakeHls.Events.ERROR, {
+                fatal: true,
+                type: "networkError",
+                error: new Error("segment load timeout"),
+            });
+        });
+        cy.tick(749).then(() => {
+            expect(hls.loadSource).to.have.been.calledTwice;
+        });
+        cy.tick(1).then(() => {
+            expect(hls.loadSource).to.have.been.calledThrice;
+        });
     });
 
     it("bounds fatal media recovery, shows a terminal error, and supports manual retry", () => {
@@ -301,7 +327,7 @@ describe("live HLS video", () => {
             .should("have.attr", "src", "/sensorhub/video-files/live/native/index.m3u8");
         cy.then(() => expect(load).to.have.been.calledOnce);
         dispatchMediaEvent("error");
-        cy.tick(749).then(() => expect(load).to.have.been.calledOnce);
+        cy.tick(INITIAL_NETWORK_RETRY_DELAY_MS - 1).then(() => expect(load).to.have.been.calledOnce);
         cy.tick(1).then(() => expect(load).to.have.been.calledTwice);
         cy.get("video")
             .trigger("loadedmetadata", {force: true})
@@ -391,7 +417,7 @@ describe("live HLS video", () => {
         mountPlayer("live/lane-01/index.m3u8", undefined, authenticatedNode, hlsLoader, "viewer-shared-1");
 
         currentHls().then((hls) => {
-            expect(hls.config.liveSyncDurationCount).to.equal(3);
+            expect(hls.config.liveSyncDurationCount).to.equal(1);
             expect(hls.config.liveMaxLatencyDurationCount).to.equal(10);
             expect(hls.config.maxBufferLength).to.equal(18);
             expect(hls.config.backBufferLength).to.equal(4);
@@ -399,7 +425,10 @@ describe("live HLS video", () => {
             expect(hls.config.nudgeMaxRetry).to.equal(8);
             expect(hls.config.abrBandWidthFactor).to.equal(0.85);
             expect(hls.config.abrBandWidthUpFactor).to.equal(0.7);
+            expect(hls.config.abrEwmaDefaultEstimate).to.equal(computeInitialAbrBandwidthEstimate(window));
             expect(hls.config.startLevel).to.equal(-1);
+            expect(hls.config.manifestLoadingTimeOut).to.equal(10_000);
+            expect(hls.config.levelLoadingTimeOut).to.equal(10_000);
             const xhrSetup = hls.config.xhrSetup as (xhr: any, url: string) => void;
             const sameOriginXhr = {setRequestHeader: cy.stub(), withCredentials: false};
             xhrSetup(sameOriginXhr, `${window.location.origin}/sensorhub/video-files/live0.ts`);
@@ -502,7 +531,7 @@ describe("live HLS video", () => {
                 details: "manifestLoadError",
             });
         });
-        cy.tick(750).then(() => {
+        cy.tick(INITIAL_NETWORK_RETRY_DELAY_MS).then(() => {
             expect(hls.loadSource).to.have.callCount(2);
             // Retry 2
             hls.emit(FakeHls.Events.ERROR, {
@@ -512,7 +541,7 @@ describe("live HLS video", () => {
                 details: "manifestLoadError",
             });
         });
-        cy.tick(750).then(() => {
+        cy.tick(INITIAL_NETWORK_RETRY_DELAY_MS).then(() => {
             expect(hls.loadSource).to.have.callCount(3);
             // 3rd failure exhausts the 2-retry auth cap immediately (no 40-retry wait)
             hls.emit(FakeHls.Events.ERROR, {
@@ -774,5 +803,174 @@ describe("live HLS video", () => {
                 expect(selectRect.left - hostRect.left, "anchored near inline-end (left) in RTL").to.be.lessThan(24);
                 expect(hostRect.right - selectRect.right, "far from inline-start (right) in RTL").to.be.greaterThan(200);
             });
+    });
+
+    it("computes initial ABR bandwidth estimate from fresh sessionStorage, navigator.connection, and fallback", () => {
+        expect(DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS).to.equal(3_500_000);
+        expect(computeInitialAbrBandwidthEstimate(undefined)).to.equal(3_500_000);
+
+        const makeFakeWindow = (
+            storedValue: string | null | (() => string | null),
+            connection?: Record<string, unknown>,
+        ) => ({
+            sessionStorage: {
+                getItem: (key: string) => {
+                    expect(key).to.equal(HLS_BW_ESTIMATE_STORAGE_KEY);
+                    return typeof storedValue === "function" ? storedValue() : storedValue;
+                },
+            },
+            navigator: connection !== undefined ? {connection} : {},
+        } as unknown as Window);
+
+        const now = Date.now();
+
+        // Fresh sessionStorage takes precedence over navigator.connection and clamps to [200k, 20M].
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(JSON.stringify({bps: 4_800_000, ts: now - 60_000}), {saveData: true, effectiveType: "2g"}),
+        )).to.equal(4_800_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(JSON.stringify({bps: 50_000, ts: now})),
+        )).to.equal(200_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(JSON.stringify({bps: 99_000_000, ts: now})),
+        )).to.equal(20_000_000);
+
+        // Stale (> 10 minutes) or malformed/throwing sessionStorage falls through to navigator.connection / fallback.
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(JSON.stringify({bps: 8_000_000, ts: now - 10 * 60 * 1_000 - 1}), {effectiveType: "3g"}),
+        )).to.equal(600_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(JSON.stringify({bps: 8_000_000, ts: now - 10 * 60 * 1_000 - 1})),
+        )).to.equal(3_500_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow("{not-valid-json", {downlink: 6}),
+        )).to.equal(5_100_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(() => {
+                throw new Error("SecurityError");
+            }),
+        )).to.equal(3_500_000);
+
+        // navigator.connection heuristics.
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {saveData: true, effectiveType: "4g", downlink: 10}),
+        )).to.equal(300_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "slow-2g", downlink: 5}),
+        )).to.equal(250_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "2g", downlink: 5}),
+        )).to.equal(250_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "3g", downlink: 5}),
+        )).to.equal(600_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "4g", downlink: 10}),
+        )).to.equal(8_500_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "4g", downlink: 0.1}),
+        )).to.equal(200_000);
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "4g", downlink: 50}),
+        )).to.equal(20_000_000);
+
+        // Missing or zero downlink falls back to 3.5 Mbps.
+        expect(computeInitialAbrBandwidthEstimate(
+            makeFakeWindow(null, {effectiveType: "4g", downlink: 0}),
+        )).to.equal(3_500_000);
+        expect(computeInitialAbrBandwidthEstimate(makeFakeWindow(null))).to.equal(3_500_000);
+    });
+
+    it("persists clamped FRAG_LOADED bandwidth estimates to sessionStorage with 2 s throttling and reuses them", () => {
+        cy.clock();
+        mountPlayer();
+
+        let hls: FakeHls;
+        currentHls().then((instance) => {
+            hls = instance;
+            hls.bandwidthEstimate = 6_400_000.4;
+            hls.emit(FakeHls.Events.FRAG_LOADED);
+
+            const stored = JSON.parse(sessionStorage.getItem(HLS_BW_ESTIMATE_STORAGE_KEY) || "null");
+            expect(stored).to.deep.equal({bps: 6_400_000, ts: 0});
+        });
+
+        // Throttled within 2,000 ms.
+        cy.tick(1_999).then(() => {
+            hls.bandwidthEstimate = 9_100_000;
+            hls.emit(FakeHls.Events.FRAG_LOADED);
+            const stored = JSON.parse(sessionStorage.getItem(HLS_BW_ESTIMATE_STORAGE_KEY) || "null");
+            expect(stored).to.deep.equal({bps: 6_400_000, ts: 0});
+        });
+
+        // Persists and clamps once 2,000 ms have elapsed.
+        cy.tick(1).then(() => {
+            hls.bandwidthEstimate = 50_000_000;
+            hls.emit(FakeHls.Events.FRAG_LOADED);
+            const stored = JSON.parse(sessionStorage.getItem(HLS_BW_ESTIMATE_STORAGE_KEY) || "null");
+            expect(stored).to.deep.equal({bps: 20_000_000, ts: 2_000});
+        });
+
+        // Subsequent mount immediately initializes abrEwmaDefaultEstimate from sessionStorage.
+        mountPlayer("live/lane-02/index.m3u8");
+        cy.wrap(null).should(() => expect(FakeHls.instances).to.have.length(2)).then(() => {
+            expect(FakeHls.instances[1].config.abrEwmaDefaultEstimate).to.equal(20_000_000);
+        });
+    });
+
+    it("omits resolution suffixes cleanly when level height is 0 (never renders 0p)", () => {
+        mountPlayer();
+
+        // Levels with height === 0 and no bitrate omit the parenthetical suffix completely.
+        currentHls().then((hls) => {
+            hls.levels = [
+                {height: 0},
+                {height: 0},
+            ];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+        });
+
+        cy.get('[data-testid="live-video-quality-select"]').should(($select) => {
+            const options = Array.from($select.find("option")).map((opt) => ({
+                value: opt.value,
+                text: opt.textContent,
+            }));
+            expect(options).to.deep.equal([
+                {value: "-1", text: "Auto"},
+                {value: "1", text: "High"},
+                {value: "0", text: "Low"},
+            ]);
+            expect(options.map((opt) => opt.text).join(" ")).not.to.contain("0p");
+        });
+
+        currentHls().then((hls) => {
+            hls.currentLevel = 0;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 0});
+        });
+        cy.get('[data-testid="live-video-quality-select"] option[value="-1"]')
+            .should("have.text", "Auto (Low)");
+
+        // Levels with height === 0 and known bitrates fall back to kbps and never display 0p.
+        currentHls().then((hls) => {
+            hls.levels = [
+                {height: 0, bitrate: 400_000},
+                {height: 0, bitrate: 1_200_000},
+            ];
+            hls.currentLevel = 1;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 1});
+        });
+
+        cy.get('[data-testid="live-video-quality-select"]').should(($select) => {
+            const options = Array.from($select.find("option")).map((opt) => ({
+                value: opt.value,
+                text: opt.textContent,
+            }));
+            expect(options).to.deep.equal([
+                {value: "-1", text: "Auto (1200 kbps)"},
+                {value: "1", text: "High (1200 kbps)"},
+                {value: "0", text: "Low (400 kbps)"},
+            ]);
+            expect(options.map((opt) => opt.text).join(" ")).not.to.contain("0p");
+        });
     });
 });

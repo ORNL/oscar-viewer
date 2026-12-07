@@ -14,10 +14,17 @@ import {
 const MAX_NETWORK_RETRIES = 40;
 const MAX_AUTH_NETWORK_RETRIES = 2;
 const MAX_MEDIA_RECOVERY_ATTEMPTS = 3;
+export const INITIAL_NETWORK_RETRY_DELAY_MS = 200;
 const NETWORK_RETRY_DELAY_MS = 750;
 const MEDIA_RECOVERY_DELAY_MS = 250;
 const PREPARATION_TIMEOUT_MS = 45_000;
 const NATIVE_VIEWER_HEARTBEAT_MS = 4_000;
+export const HLS_BW_ESTIMATE_STORAGE_KEY = "oscar:hls:bwEstimate";
+export const DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS = 3_500_000;
+const MIN_ABR_BANDWIDTH_ESTIMATE_BPS = 200_000;
+const MAX_ABR_BANDWIDTH_ESTIMATE_BPS = 20_000_000;
+const BW_ESTIMATE_MAX_AGE_MS = 10 * 60 * 1_000;
+const BW_ESTIMATE_PERSIST_INTERVAL_MS = 2_000;
 /**
  * Brief WAN jitter can fire a transient `waiting` event between segments even while playback
  * recovers cleanly within a fraction of a second. Delaying the buffering badge avoids flashing
@@ -49,6 +56,7 @@ interface HlsConstructor {
         ERROR: string;
         MANIFEST_PARSED: string;
         LEVEL_SWITCHED?: string;
+        FRAG_LOADED?: string;
     };
 }
 
@@ -65,6 +73,7 @@ interface HlsInstance {
     currentLevel?: number;
     nextLevel?: number;
     autoLevelEnabled?: boolean;
+    bandwidthEstimate?: number;
 }
 
 interface QualityLevelOption {
@@ -75,12 +84,77 @@ interface QualityLevelOption {
     name?: string;
 }
 
+function clampBandwidthEstimateBps(bps: number): number {
+    return Math.min(
+        MAX_ABR_BANDWIDTH_ESTIMATE_BPS,
+        Math.max(MIN_ABR_BANDWIDTH_ESTIMATE_BPS, Math.round(bps)),
+    );
+}
+
+/**
+ * Estimates initial ABR bandwidth (bps) before the first fragment loads so fast LAN/Wi-Fi/5G
+ * sessions start immediately on the GOP-seeded High tier while constrained cellular links
+ * select Low without probing High first.
+ */
+export function computeInitialAbrBandwidthEstimate(win?: Window): number {
+    if (!win)
+        return DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS;
+
+    try {
+        const raw = win.sessionStorage?.getItem(HLS_BW_ESTIMATE_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw) as {bps?: unknown; ts?: unknown} | null;
+            if (
+                parsed
+                && typeof parsed === "object"
+                && typeof parsed.bps === "number"
+                && Number.isFinite(parsed.bps)
+                && parsed.bps > 0
+                && typeof parsed.ts === "number"
+                && Number.isFinite(parsed.ts)
+            ) {
+                const ageMs = Date.now() - parsed.ts;
+                if (ageMs >= 0 && ageMs <= BW_ESTIMATE_MAX_AGE_MS) {
+                    return clampBandwidthEstimateBps(parsed.bps);
+                }
+            }
+        }
+    } catch {
+        // Ignore unavailable sessionStorage or malformed stored estimates.
+    }
+
+    try {
+        const connection = (win.navigator as {
+            connection?: {
+                saveData?: unknown;
+                effectiveType?: unknown;
+                downlink?: unknown;
+            };
+        } | undefined)?.connection;
+        if (connection) {
+            if (connection.saveData === true)
+                return 300_000;
+            if (connection.effectiveType === "slow-2g" || connection.effectiveType === "2g")
+                return 250_000;
+            if (connection.effectiveType === "3g")
+                return 600_000;
+            if (typeof connection.downlink === "number" && Number.isFinite(connection.downlink) && connection.downlink > 0) {
+                return clampBandwidthEstimateBps(Math.round(connection.downlink * 1_000_000 * 0.85));
+            }
+        }
+    } catch {
+        // Ignore restricted navigator.connection access.
+    }
+
+    return DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS;
+}
+
 function sortQualityLevelsHighToLow(rawLevels: HlsLevel[]): QualityLevelOption[] {
     return rawLevels
         .map((level, index): QualityLevelOption => ({
             index,
-            height: typeof level?.height === "number" && level.height > 0 ? level.height : undefined,
-            bitrate: typeof level?.bitrate === "number" && level.bitrate > 0 ? level.bitrate : undefined,
+            height: typeof level?.height === "number" && Number.isFinite(level.height) && level.height > 0 ? level.height : undefined,
+            bitrate: typeof level?.bitrate === "number" && Number.isFinite(level.bitrate) && level.bitrate > 0 ? level.bitrate : undefined,
             name: typeof level?.name === "string" && level.name.trim() ? level.name.trim() : undefined,
         }))
         .sort((a, b) => {
@@ -95,12 +169,15 @@ function sortQualityLevelsHighToLow(rawLevels: HlsLevel[]): QualityLevelOption[]
 }
 
 function formatQualityResolution(level: QualityLevelOption): string | null {
-    if (level.height)
+    if (level.height && level.height > 0)
         return `${level.height}p`;
     if (level.name)
         return level.name;
-    if (level.bitrate)
-        return `${Math.round(level.bitrate / 1000)} kbps`;
+    if (level.bitrate && level.bitrate > 0) {
+        const kbps = Math.round(level.bitrate / 1000);
+        if (kbps > 0)
+            return `${kbps} kbps`;
+    }
     return null;
 }
 
@@ -108,13 +185,33 @@ interface HlsLibrary {
     default: HlsConstructor;
 }
 
-const loadHlsLibrary = () => import("hls.js") as Promise<unknown> as Promise<HlsLibrary>;
+let hlsLibraryPromise: Promise<HlsLibrary> | null = null;
+
+const defaultHlsLoader = (): Promise<HlsLibrary> => {
+    if (!hlsLibraryPromise) {
+        hlsLibraryPromise = (import("hls.js") as Promise<unknown> as Promise<HlsLibrary>).catch((error) => {
+            hlsLibraryPromise = null;
+            throw error;
+        });
+    }
+    return hlsLibraryPromise;
+};
+
+/**
+ * Warms the dynamically imported `hls.js` chunk in parallel with stream-start commands so
+ * playback can attach immediately once the server returns the playlist path.
+ */
+export function preloadHlsModule(): void {
+    if (typeof window === "undefined")
+        return;
+    void defaultHlsLoader().catch(() => {});
+}
 
 export default function HLSVideoComponent({
     videoSource,
     selectedNode,
     viewerId,
-    hlsLoader = loadHlsLibrary,
+    hlsLoader = defaultHlsLoader,
     onRetry,
     fillHeight = false,
 }: {
@@ -234,6 +331,7 @@ export default function HLSVideoComponent({
         let hasPlayed = false;
         let isBuffering = false;
         let lastProgressTime = 0;
+        let lastBwPersistAt: number | null = null;
 
         setAutoplayBlocked(false);
         setErrorHttpStatus(null);
@@ -340,13 +438,14 @@ export default function HLSVideoComponent({
                 return;
             }
 
+            const retryDelayMs = hasPlayed ? NETWORK_RETRY_DELAY_MS : INITIAL_NETWORK_RETRY_DELAY_MS;
             networkRetries++;
             console.warn(`HLS stream is not ready; retrying (${networkRetries}/${maxRetries})`, errorMessage);
             networkRetryTimer = setTimeout(() => {
                 networkRetryTimer = null;
                 if (!cancelled && !terminal)
                     retry();
-            }, NETWORK_RETRY_DELAY_MS);
+            }, retryDelayMs);
         };
 
         const handlePlaybackAttemptStarted = () => {
@@ -436,7 +535,9 @@ export default function HLSVideoComponent({
                 // worker scope ("o is not defined"), throwing on every page that mounts video.
                 // hls.js already falls back to main-thread transmuxing; make that explicit.
                 enableWorker: false,
-                liveSyncDurationCount: 3,
+                // Render the single GOP-seeded live0.ts segment immediately (<1 s startup) while
+                // preserving generous live latency ceiling and cellular buffer/nudge resilience.
+                liveSyncDurationCount: 1,
                 liveMaxLatencyDurationCount: 10,
                 maxBufferLength: 18,
                 backBufferLength: 4,
@@ -444,7 +545,14 @@ export default function HLSVideoComponent({
                 nudgeMaxRetry: 8,
                 abrBandWidthFactor: 0.85,
                 abrBandWidthUpFactor: 0.7,
+                abrEwmaDefaultEstimate: computeInitialAbrBandwidthEstimate(
+                    typeof window !== "undefined" ? window : undefined,
+                ),
                 startLevel: -1,
+                // Slow-GOP physical camera low.m3u8 long-polls can take up to ~6.5 s for the
+                // initial transcoded segment; keep manifest/level timeouts at 10 s.
+                manifestLoadingTimeOut: 10_000,
+                levelLoadingTimeOut: 10_000,
                 xhrSetup: function (xhr: XMLHttpRequest, requestUrl: string) {
                     let isPlaylistOrigin = false;
                     try {
@@ -571,6 +679,29 @@ export default function HLSVideoComponent({
                                     : -1;
                         if (switchedLevel >= 0) {
                             setActiveQualityLevel(switchedLevel);
+                        }
+                    });
+                }
+
+                if (HlsConstructor.Events.FRAG_LOADED) {
+                    hls.on(HlsConstructor.Events.FRAG_LOADED, () => {
+                        if (cancelled || terminal || !hls)
+                            return;
+                        const estimate = hls.bandwidthEstimate;
+                        if (typeof estimate !== "number" || !Number.isFinite(estimate) || estimate <= 0)
+                            return;
+                        const now = Date.now();
+                        if (lastBwPersistAt !== null && now - lastBwPersistAt < BW_ESTIMATE_PERSIST_INTERVAL_MS)
+                            return;
+                        lastBwPersistAt = now;
+                        const bps = clampBandwidthEstimateBps(Math.round(estimate));
+                        try {
+                            window.sessionStorage.setItem(
+                                HLS_BW_ESTIMATE_STORAGE_KEY,
+                                JSON.stringify({bps, ts: now}),
+                            );
+                        } catch {
+                            // Ignore storage quota or private-browsing restrictions.
                         }
                     });
                 }
