@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.3 — 2026-12-07
+
+### Added & Improved
+- **Dual-Stream HLS Adaptive Bitrate (ABR) Quality Selector & Non-Blocking Cellular Buffering UX:** Added an accessible corner **Quality** selector (`Auto / High / Low`, RTL logical positioning, 32 px / 44 px coarse pointer, `:focus-visible`, shown only when `master.m3u8` exposes multiple tiers) and separated post-playback `"buffering"` from initial `"preparing"` so transient cellular dips display a non-blocking translucent **Buffering live video…** badge over the last frame without arming the 45 s startup preparation timeout. Raised `hls.js` cellular resilience (`liveMaxLatencyDurationCount: 10`, `maxBufferLength: 18`, `maxBufferHole: 1.5`, `nudgeMaxRetry: 8`, `abrBandWidthFactor: 0.85`, `abrBandWidthUpFactor: 0.7`, `startLevel: -1`), paired with backend `master.m3u8` / `low.m3u8` camera substream support (`ORNL/osh-oakridge-modules#137`).
+- **11-Language Operator Help, Glossary & What's New (`4.3.3`):** Updated `src/locales/<lang>/help.json` across all 11 locales (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`), `WhatsNewCatalog.ts`, and `VideoGuidesCatalog.ts` to document adaptive live video quality, non-blocking cellular buffering, resilient map popups, and the compact mobile top-bar language selector.
+
 ## 4.3.2 — 2026-12-07
 
 ### Fixed
