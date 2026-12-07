@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.1 — 2026-12-07
+
+### Fixed
+- **Predictive Diagnostics i18n REST Metric Contract (`ORNL/oscar#224`):** Replaced all 14 stripped backend `INTERNAL_ADVISOR_ONLY_METRIC_KEYS` lookups in `src/lib/data/oscar/diagnosticsI18n.ts` (Layer 1 observed telemetry & Layer 2 advisor guidance) with canonical serialized REST keys (`nicIssue`, `uffIssue`, `nvmeIssue`, `diskPressure`, `tlsExpiring`, `brownoutBurst`, `outageBurst`), eliminating false `SMART health warning: NVMe wear 0.0%` banners on unrelated stale-backup alerts and misattributed NIC/UFF/UPS copy. Added NIC drop/carrier/downgrade sub-reason formatting, canonical `seasonalAmplitudePct` / `priorSeasonalAmplitudePct` lookups, USB backup SSD wear reporting, dual-trigger neutron drift reporting, power-loss lane label formatting, and peer-normalized gamma drift copy across all 11 locale packs (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`), backed by a mechanical stripped-key invariant check in `scripts/validate-ui-invariants.js` and `DiagnosticsI18nContract.cy.ts`.
+- **Handheld Android / Narrow Mobile Viewport Language Selector (`ORNL/oscar#223`):** Exposed a touch-friendly (`>= 44x44 px`) compact `<LanguageSelector />` trigger directly in the narrow-viewport `AppBar` (`320–899 px`, LTR & RTL, zero horizontal overflow) alongside full language selectors in the mobile navigation drawer and Settings menu, verified by `MobileNavbarLanguageSelector.cy.tsx`.
+
 ## 4.3.0 - 2026-12-06
 
 ### Added & Improved
