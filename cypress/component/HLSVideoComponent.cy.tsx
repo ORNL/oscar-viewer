@@ -9,6 +9,7 @@ import {
 } from "../../src/app/_components/lane-view/LiveVideoUtils";
 import {DataSourceContext} from "../../src/app/contexts/DataSourceContext";
 import {LanguageProvider} from "../../src/app/contexts/LanguageContext";
+import {RtlCacheBoundary} from "../../src/app/style/RtlProvider";
 import {HLS_VIDEO_DEF} from "../../src/lib/data/Constants";
 
 type Listener = (event: string, data?: any) => void;
@@ -17,6 +18,7 @@ class FakeHls {
     static Events = {
         ERROR: "hlsError",
         MANIFEST_PARSED: "hlsManifestParsed",
+        LEVEL_SWITCHED: "hlsLevelSwitched",
     };
     static instances: FakeHls[] = [];
     static supported = true;
@@ -27,6 +29,10 @@ class FakeHls {
 
     listeners = new Map<string, Listener>();
     config: Record<string, any>;
+    levels: Array<{height?: number; bitrate?: number; name?: string}> = [];
+    currentLevel = -1;
+    nextLevel = -1;
+    autoLevelEnabled = true;
     loadSource = cy.stub();
     attachMedia = cy.stub();
     startLoad = cy.stub();
@@ -96,6 +102,9 @@ function dispatchMediaEvent(name: string): Cypress.Chainable<JQuery<HTMLVideoEle
 describe("live HLS video", () => {
     beforeEach(() => {
         localStorage.clear();
+        document.cookie = "osh-language=; Path=/; Max-Age=0";
+        document.documentElement.dir = "ltr";
+        document.documentElement.lang = "en";
         FakeHls.instances = [];
         FakeHls.supported = true;
         cy.stub(HTMLMediaElement.prototype, "play").resolves();
@@ -383,11 +392,14 @@ describe("live HLS video", () => {
 
         currentHls().then((hls) => {
             expect(hls.config.liveSyncDurationCount).to.equal(3);
-            expect(hls.config.liveMaxLatencyDurationCount).to.equal(6);
-            expect(hls.config.maxBufferLength).to.equal(12);
+            expect(hls.config.liveMaxLatencyDurationCount).to.equal(10);
+            expect(hls.config.maxBufferLength).to.equal(18);
             expect(hls.config.backBufferLength).to.equal(4);
-            expect(hls.config.maxBufferHole).to.equal(0.5);
-            expect(hls.config.nudgeMaxRetry).to.equal(5);
+            expect(hls.config.maxBufferHole).to.equal(1.5);
+            expect(hls.config.nudgeMaxRetry).to.equal(8);
+            expect(hls.config.abrBandWidthFactor).to.equal(0.85);
+            expect(hls.config.abrBandWidthUpFactor).to.equal(0.7);
+            expect(hls.config.startLevel).to.equal(-1);
             const xhrSetup = hls.config.xhrSetup as (xhr: any, url: string) => void;
             const sameOriginXhr = {setRequestHeader: cy.stub(), withCredentials: false};
             xhrSetup(sameOriginXhr, `${window.location.origin}/sensorhub/video-files/live0.ts`);
@@ -578,35 +590,45 @@ describe("live HLS video", () => {
         });
     });
 
-    it("debounces brief post-playback waiting stalls without flashing the keyframe overlay", () => {
+    it("debounces brief post-playback waiting stalls without flashing buffering or keyframe chrome", () => {
         cy.clock();
         mountPlayer();
 
         dispatchMediaEvent("playing");
         cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-buffering"]').should("not.exist");
 
         // A brief WAN jitter stall clears before REBUFFER_OVERLAY_DELAY_MS without showing an overlay.
         dispatchMediaEvent("waiting");
         cy.tick(REBUFFER_OVERLAY_DELAY_MS - 1);
         cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-buffering"]').should("not.exist");
         cy.get('[data-testid="live-video-error"]').should("not.exist");
 
         dispatchMediaEvent("playing");
         cy.tick(45_000);
         cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-buffering"]').should("not.exist");
         cy.get('[data-testid="live-video-error"]').should("not.exist");
     });
 
-    it("clears a sustained stall overlay and preparation timer when timeupdate advances across a gap", () => {
+    it("shows a non-blocking buffering badge (not preparing) after REBUFFER_OVERLAY_DELAY_MS and clears on timeupdate", () => {
         cy.clock();
         mountPlayer();
 
+        cy.get('[data-testid="live-video-preparing"]').should("exist");
         dispatchMediaEvent("playing");
         cy.get('[data-testid="live-video-preparing"]').should("not.exist");
 
         dispatchMediaEvent("waiting");
         cy.tick(REBUFFER_OVERLAY_DELAY_MS);
-        cy.get('[data-testid="live-video-preparing"]').should("exist");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-buffering"]')
+            .should("be.visible")
+            .and("have.attr", "role", "status")
+            .and("have.attr", "aria-live", "polite")
+            .and("contain.text", "Buffering live video")
+            .and("have.css", "pointer-events", "none");
 
         // Simulate Chrome advancing currentTime across a short segment gap without re-firing `playing`.
         cy.get("video").then(($video) => {
@@ -617,23 +639,140 @@ describe("live HLS video", () => {
             videoEl.dispatchEvent(new Event("timeupdate", {bubbles: false}));
         });
 
-        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-buffering"]').should("not.exist");
         cy.tick(45_000);
         cy.get('[data-testid="live-video-error"]').should("not.exist");
     });
 
-    it("escalates to preparing and bounded timeout when a post-playback stall never recovers", () => {
+    it("does not kill active playback with a fatal preparation timeout during prolonged mid-stream cellular buffering", () => {
         cy.clock();
         mountPlayer();
 
+        cy.get('[data-testid="live-video-preparing"]').should("exist");
         dispatchMediaEvent("playing");
         cy.get('[data-testid="live-video-preparing"]').should("not.exist");
 
         dispatchMediaEvent("waiting");
         cy.tick(REBUFFER_OVERLAY_DELAY_MS);
-        cy.get('[data-testid="live-video-preparing"]').should("exist");
+        cy.get('[data-testid="live-video-buffering"]').should("be.visible");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
 
-        cy.tick(45_000);
-        cy.get('[data-testid="live-video-error"]').should("exist");
+        // Slow cellular dip lasting longer than PREPARATION_TIMEOUT_MS must not escalate to a fatal timeout.
+        cy.tick(60_000);
+        cy.get('[data-testid="live-video-buffering"]').should("be.visible");
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-error"]').should("not.exist");
+
+        dispatchMediaEvent("playing");
+        cy.get('[data-testid="live-video-buffering"]').should("not.exist");
+        cy.get('[data-testid="live-video-error"]').should("not.exist");
+    });
+
+    it("renders an accessible ABR quality selector for multi-level manifests, tracks LEVEL_SWITCHED, and sets hls.nextLevel", () => {
+        mountPlayer();
+
+        cy.get('[data-testid="live-video-quality-select"]').should("not.exist");
+
+        currentHls().then((hls) => {
+            hls.levels = [
+                {height: 360, bitrate: 400_000},
+                {height: 480, bitrate: 1_200_000},
+            ];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+        });
+
+        cy.get('[data-testid="live-video-quality-select"]')
+            .should("be.visible")
+            .and("have.attr", "aria-label", "Video quality")
+            .and("have.value", "-1")
+            .then(($select) => {
+                expect($select[0].getBoundingClientRect().height, "accessible minimum height").to.be.at.least(32);
+                const options = Array.from($select.find("option")).map((opt) => ({
+                    value: opt.value,
+                    text: opt.textContent,
+                }));
+                expect(options).to.deep.equal([
+                    {value: "-1", text: "Auto"},
+                    {value: "1", text: "High (480p)"},
+                    {value: "0", text: "Low (360p)"},
+                ]);
+            });
+
+        currentHls().then((hls) => {
+            hls.currentLevel = 0;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 0});
+        });
+        cy.get('[data-testid="live-video-quality-select"] option[value="-1"]')
+            .should("have.text", "Auto (360p)");
+
+        currentHls().then((hls) => {
+            hls.currentLevel = 1;
+            hls.emit(FakeHls.Events.LEVEL_SWITCHED, {level: 1});
+        });
+        cy.get('[data-testid="live-video-quality-select"] option[value="-1"]')
+            .should("have.text", "Auto (480p)");
+
+        cy.get('[data-testid="live-video-quality-select"]').select("0");
+        currentHls().then((hls) => {
+            expect(hls.nextLevel).to.equal(0);
+        });
+        cy.get('[data-testid="live-video-quality-select"]').should("have.value", "0");
+
+        cy.get('[data-testid="live-video-quality-select"]').select("-1");
+        currentHls().then((hls) => {
+            expect(hls.nextLevel).to.equal(-1);
+        });
+        cy.get('[data-testid="live-video-quality-select"]').should("have.value", "-1");
+        cy.get('[data-testid="live-video-quality-select"] option[value="-1"]')
+            .should("have.text", "Auto (480p)");
+    });
+
+    it("does not render the quality selector for single-level manifests", () => {
+        mountPlayer();
+
+        currentHls().then((hls) => {
+            hls.levels = [{height: 480, bitrate: 1_200_000}];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+        });
+        dispatchMediaEvent("playing");
+
+        cy.get('[data-testid="live-video-preparing"]').should("not.exist");
+        cy.get('[data-testid="live-video-quality-select"]').should("not.exist");
+    });
+
+    it("mirrors the quality selector cleanly in RTL (Arabic) without double-flipping and localizes buffering text", () => {
+        localStorage.setItem("language", "ar");
+        cy.mount(
+            <LanguageProvider directionOverride="rtl">
+                <RtlCacheBoundary direction="rtl">
+                    <div dir="rtl" style={{width: 500}} data-testid="rtl-video-host">
+                        <HLSVideoComponent
+                            videoSource="live/lane-01/index.m3u8"
+                            selectedNode={node}
+                            hlsLoader={hlsLoader}
+                        />
+                    </div>
+                </RtlCacheBoundary>
+            </LanguageProvider>,
+        );
+
+        currentHls().then((hls) => {
+            hls.levels = [
+                {height: 360, bitrate: 400_000},
+                {height: 480, bitrate: 1_200_000},
+            ];
+            hls.emit(FakeHls.Events.MANIFEST_PARSED, {levels: hls.levels});
+        });
+
+        cy.get('[data-testid="live-video-quality-select"]')
+            .should("be.visible")
+            .and("have.attr", "aria-label", "جودة الفيديو")
+            .then(($select) => {
+                const hostRect = $select.closest('[data-testid="rtl-video-host"]')[0].getBoundingClientRect();
+                const selectRect = $select[0].getBoundingClientRect();
+                // In RTL, inset-inline-end anchors the quality selector to the top-left corner.
+                expect(selectRect.left - hostRect.left, "anchored near inline-end (left) in RTL").to.be.lessThan(24);
+                expect(hostRect.right - selectRect.right, "far from inline-start (right) in RTL").to.be.greaterThan(200);
+            });
     });
 });

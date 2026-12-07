@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.3.0';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.3.3';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,25 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.3.3',
+        titles: localizedFromReleaseField('4.3.3', 'title'),
+        subtitles: localizedFromReleaseField('4.3.3', 'subtitle'),
+        items: [
+            makePackItem('4.3.3', 'adaptive-hls-video-quality-and-buffering', 'operator', {
+                helpTab: 2,
+                route: '/lane-view',
+                hasRouteLabel: true,
+                videoGuideSlug: '11-live-lane-video-and-charts',
+            }),
+            makePackItem('4.3.3', 'mobile-language-selector-and-map-popups', 'all', {
+                helpTab: 0,
+                route: '/map',
+                hasRouteLabel: true,
+                videoGuideSlug: '08-viewer-signin-language-and-nodes',
+            }),
+        ],
+    },
     {
         version: '4.3.0',
         titles: localizedFromUiKey('whatsNew430ReleaseTitle'),

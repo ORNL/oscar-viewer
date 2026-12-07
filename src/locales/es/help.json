@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.3.0",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.3.3",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -13,7 +13,7 @@
       "pages": [
         {
           "title": "Panel (`/`)",
-          "summary": "Mapa del sitio en vivo, tabla de Alarmas sin adjudicar con Vista previa del evento (gráficos `Gamma (CPS)` / `Neutrones (CPS)` y selector de isótopos agrupado con `NORM` primero), banner global de alarma activa en todas las rutas con resalte pulsante del carril, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas en primer plano en 50 carriles, mostrando solo incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa."
+          "summary": "Mapa del sitio en vivo, tabla de Alarmas sin adjudicar con Vista previa del evento (gráficos `Gamma (CPS)` / `Neutrones (CPS)` y selector de isótopos agrupado con `NORM` primero), banner global de alarma activa en todas las rutas con resalte pulsante del carril, personalización de tarjetas y adjudicación rápida. El Estado del carril inicia contraído como la franja de excepciones para dejar la tabla de alarmas en primer plano en 50 carriles, mostrando solo incidencias activas o normalidad con expansión en 1 clic. Las alarmas no leídas aparecen en negrita y se sincronizan entre estaciones; filtre con Solo no leídas o ventanas rápidas (`15m`, `1h`, `24h`, `15d`) y reconozca filas de forma individual, en lote o en toda la Vista operativa. Abra cualquier tarjeta de carril para acceder a la Vista de carril en directo (`/lane-view`): cuando una cámara incluye un subflujo opcional de bajo ancho de banda, el selector `Calidad del vídeo` en la esquina (`Auto` / `Alta` / `Baja`) permite mantener `Auto` para reducir la calidad automáticamente en enlaces celulares o WAN débiles sin cortes, o fijar `Alta` / `Baja` manualmente; las caídas breves de red muestran una insignia no bloqueante `Almacenando en búfer el vídeo en directo…` sobre el último fotograma en lugar de reiniciar la reproducción."
         },
         {
           "title": "Eventos (`/event-log`)",
@@ -25,7 +25,7 @@
         },
         {
           "title": "Mapa (`/map`)",
-          "summary": "Plano georreferenciado del sitio o mapa a pantalla completa (incluidos mapas base regionales `.pmtiles` sin conexión bajo `Offline: <Nombre>`) con marcadores de carril en vivo y rutas de detectores móviles."
+          "summary": "Plano georreferenciado del sitio o mapa a pantalla completa (incluidos mapas base regionales `.pmtiles` sin conexión bajo `Offline: <Nombre>`) con marcadores de carril en vivo y rutas de detectores móviles. Las ventanas emergentes de los marcadores ofrecen enlaces resistentes (`Ver carril` / `Ver evento`) que siguen respondiendo durante actualizaciones en vivo de múltiples carriles."
         },
         {
           "title": "Nacional (`/national-view`)",
@@ -265,6 +265,10 @@
         {
           "term": "Consola de administración del host sin SSH (`/health?tab=infrastructure`)",
           "meaning": "Consola administrativa separada sin `docker.sock` en `/health?tab=infrastructure` con paridad web para mantenimiento rutinario del host: política UPS y simulación no destructiva, descarga del certificado raíz TLS `.crt` y actualización SAN, verificación del nivel frío y Retenciones legales, preparación del host (`host-check`), telemetría de hardware, últimas 200 líneas censuradas de registros de contenedores, descubrimiento de solo lectura en LAN de sensores, inscripción en el Centro de Federación Zero-Trust y estado del proxy CAS RPM."
+        },
+        {
+          "term": "Calidad adaptativa de vídeo en directo (`Auto` / `Alta` / `Baja`) y búfer celular (`/lane-view`)",
+          "meaning": "Cuando una cámara de carril tiene configurado un subflujo HLS opcional de bajo ancho de banda, el selector `Calidad del vídeo` en la esquina permite mantener `Auto` (reducción automática en enlaces celulares o WAN débiles sin interrupciones) o fijar `Alta` / `Baja` manualmente. Las caídas breves de red muestran la insignia no bloqueante `Almacenando en búfer el vídeo en directo…` sobre el último fotograma en lugar de volver a la preparación inicial del flujo."
         }
       ],
       "linksIntro": "Abra el manual completo de administración o consulte las videoguías prácticas:",
@@ -311,6 +315,22 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.3.3": {
+        "title": "OSCAR 4.3.3 — Calidad adaptativa de vídeo en directo, búfer celular, selector de idioma móvil y fiabilidad de Mapa/Diagnósticos",
+        "subtitle": "Incorpora el selector de calidad HLS adaptativa de doble flujo (Auto / Alta / Baja) y búfer celular no bloqueante en Vista de carril, añade un botón táctil compacto de idioma en barras superiores móviles estrechas, refuerza los enlaces emergentes del Mapa y alinea la telemetría de diagnósticos predictivos en los 11 idiomas.",
+        "items": {
+          "adaptive-hls-video-quality-and-buffering": {
+            "title": "Calidad adaptativa de vídeo en directo (Auto / Alta / Baja) y búfer celular no bloqueante (/lane-view)",
+            "summary": "Cuando una cámara dispone de un subflujo opcional de bajo ancho de banda, el selector Calidad del vídeo en la esquina permite mantener Auto (bajada automática en enlaces celulares o WAN débiles sin congelarse) o fijar Alta / Baja manualmente. Las caídas breves de red muestran ahora la insignia no bloqueante Almacenando en búfer el vídeo en directo… sobre el último fotograma en lugar de volver a la preparación inicial del flujo, junto con mayor tolerancia a fluctuaciones HLS sobre WAN y Zero-Trust.",
+            "routeLabel": "Abrir Vista de carril"
+          },
+          "mobile-language-selector-and-map-popups": {
+            "title": "Botón compacto de idioma en barra móvil, ventanas emergentes resistentes en Mapa y diagnósticos en 11 idiomas",
+            "summary": "Las pantallas móviles estrechas muestran ahora un botón táctil compacto de idioma directamente en la barra superior, junto al menú móvil y el selector de Configuración, en los 11 idiomas (incluidos árabe y urdu en RTL). Las ventanas emergentes de carril y alarmas móviles en Mapa usan enlaces semánticos resistentes (Ver carril / Ver evento) que permanecen activos durante actualizaciones en vivo, y las tarjetas de mantenimiento predictivo leen las claves canónicas de telemetría de host, NIC, almacenamiento y energía en los 11 idiomas.",
+            "routeLabel": "Abrir Mapa"
+          }
+        }
+      },
       "4.1.2": {
         "title": "OSCAR 4.1.2 (Beignet) — Extensiones de mantenimiento predictivo desde el navegador",
         "subtitle": "Dominio de extensión #8 en /extensions?tab=diagnostics para cargar paquetes de reglas y asesores SPI de mantenimiento predictivo desde el navegador, junto con mejoras HMI ISA-101 en /lane-view (eventos primero con aviso tipo testigo de motor, perfil diario local de 24 h con banda normal ±10 %) y en la barra global de alarma activa (Ver en vivo + Cola de alarmas).",
@@ -472,7 +492,7 @@
       },
       "08-viewer-signin-language-and-nodes": {
         "title": "Iniciar sesión en OSCAR Viewer, cambiar idioma y gestionar nodos",
-        "summary": "Autentíquese con sesión persistente o Passkey sin conexión, cambie entre 4 idiomas en vivo, abra la guía rápida (?) y gestione nodos federados."
+        "summary": "Autentíquese con sesión persistente o Passkey sin conexión, cambie el idioma en vivo desde la barra superior (incluido el botón táctil compacto en pantallas móviles estrechas, el menú móvil y Configuración), abra la guía rápida (?) y gestione nodos federados."
       },
       "09-dashboard-monitoring-and-quick-adjudication": {
         "title": "Supervisar el panel en vivo de 50 carriles e inspeccionar alarmas",
@@ -484,7 +504,7 @@
       },
       "11-live-lane-video-and-charts": {
         "title": "Inspeccionar vídeo en vivo del carril y curvas gamma/neutrones",
-        "summary": "Abra la vista en vivo desde un carril para ver vídeo de baja latencia junto a trazas sincronizadas de conteo gamma y de neutrones."
+        "summary": "Abra la vista en vivo desde un carril para ver vídeo de baja latencia —con conmutación adaptativa Auto / Alta / Baja cuando hay subflujo de bajo ancho de banda y búfer celular no bloqueante— junto a trazas sincronizadas de conteo gamma y de neutrones."
       },
       "12-event-log-filtering-and-adjudication-codes": {
         "title": "Filtrar el registro de eventos por vehículo, código de adjudicación y UUID",
@@ -682,7 +702,7 @@
     },
     "language": {
       "symbolName": "icono de globo de idioma",
-      "locationNote": "Símbolo en la barra superior derecha: selector de idioma con globo.",
+      "locationNote": "Símbolo en la barra superior derecha: selector de idioma con globo (también disponible como botón táctil compacto directamente en barras superiores móviles estrechas, además del menú móvil y Configuración).",
       "highlightLabel": "Resaltar selector de idioma"
     },
     "menu": {
