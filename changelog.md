@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.2 — 2026-12-07
+
+### Fixed
+- **Map Popup Navigation Under Live Multi-Lane Updates (`ORNL/oscar-viewer#120`):** Replaced fragile Leaflet `popupopen` `btn.onclick` wiring in `MapComponent.tsx` with a single capture-phase delegated click handler (`attachMapPopupNavigation` in `MapUtils.ts`) and semantic accessible `<a href>` popup links for both lane (`View Lane`) and mobile alarm (`View Event`) popups, added `markerRenderCacheRef` to eliminate redundant 50-lane marker DOM thrashing on unchanged status ticks, aligned `LaneStatus.tsx` to pass `?name=<lane>`, and upgraded `.popup-button` touch targets (`min-block-size: 32px` / `44px` coarse pointer) and `:focus-visible` styling in `map.css`.
+- **Live HLS Playback Resilience Over Remote WAN / Zero-Trust Hub Connections (`ORNL/oscar-viewer#120`):** Raised `HLSVideoComponent.tsx` live jitter tolerance (`liveSyncDurationCount: 3`, `liveMaxLatencyDurationCount: 6`, `maxBufferLength: 12`, `maxBufferHole: 0.5`, `nudgeMaxRetry: 5`), debounced post-playback `waiting` overlays by `1.5 s` so brief micro-stalls never flash `"waiting for a keyframe"`, and cleared stall/timeout timers on advancing `timeupdate` in addition to `playing`, paired with backend `hls_list_size=6`, `hls_delete_threshold=4`, and `.ts` `Cache-Control: no-store` (`ORNL/osh-oakridge-modules#135`).
+
 ## 4.3.1 — 2026-12-07
 
 ### Fixed
