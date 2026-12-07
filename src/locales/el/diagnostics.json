@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "Επαναφορά όλων των κανόνων προβλεπτικής συντήρησης;",
   "diagRuleEditorResetDialogBody": "Το OSCAR θα αφαιρέσει το ενεργό προσαρμοσμένο πακέτο κανόνων και θα επαναφέρει αμέσως όλα τα ενσωματωμένα όρια χωρίς διακοπή λειτουργίας.",
   "diagRuleEditorResetDialogConfirm": "Επαναφορά όλων των κανόνων",
-  "diagRuleEditorCancelBtn": "Ακύρωση"
+  "diagRuleEditorCancelBtn": "Ακύρωση",
+  "diagObsNetNicIssue": "πρόβλημα NIC διακομιστή ({details})",
+  "diagObsNetNicDowngraded": "υποβάθμιση ταχύτητας ζεύξης από {priorMbps} Mbps σε {speedMbps} Mbps",
+  "diagObsNetNicSpeedLow": "υποβαθμισμένη ταχύτητα ζεύξης στα {speedMbps} Mbps",
+  "diagObsNetNicErrors": "{errors} σφάλματα υλικού RX/TX σε 24ωρο",
+  "diagObsNetNicCarrierChanges": "{changes} μεταβολές φορέα ζεύξης σε 24ωρο",
+  "diagObsNetNicDropped": "{dropped} απορρίψεις πακέτων RX σε 24ωρο",
+  "diagObsHostSmartUsbOnly": "προειδοποίηση SMART αποθήκευσης (φθορά SSD USB αντιγράφων {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "προειδοποίηση SMART αποθήκευσης (φθορά NVMe {wearPct}%, εφεδρεία {sparePct}%, σφάλματα μέσου {mediaErrors}, φθορά SSD USB αντιγράφων {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "Ταυτόχρονη ενεργοποίηση παραβίασης ερμαρίου/ισχύος σε {lanes} λωρίδες ({laneLabels}) εντός ≤30 δευτ.",
+  "diagObsGammaDriftSlowRampPeer": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps).",
+  "diagObsGammaDriftSlowRampPeerValues": "Σταδιακή πολύμηνη ολίσθηση υποβάθρου γάμμα: το κανονικοποιημένο ως προς ομότιμους επίπεδο βάσης {direction} κατά {shiftPct}% σε σχέση με τη διάμεσο του σταθμού σε {cleanDays} καθαρές ημέρες (ακατέργαστη λωρίδα {baseline} → {recent} cps έναντι διαμέσου σταθμού {peerBaseline} → {peerRecent} cps)."
 }

@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "সকল পূর্বাভাসমূলক রক্ষণাবেক্ষণ নিয়ম ডিফল্টে রিসেট করবেন?",
   "diagRuleEditorResetDialogBody": "OSCAR সক্রিয় কাস্টম ডায়াগনস্টিকস নিয়ম প্যাক অপসারণ করবে এবং কোনো পোর্টাল বিরতি ছাড়াই তাৎক্ষণিকভাবে সকল বিল্ট-ইন সীমা ও সক্রিয় অবস্থা পুনরুদ্ধার করবে।",
   "diagRuleEditorResetDialogConfirm": "সকল নিয়ম রিসেট করুন",
-  "diagRuleEditorCancelBtn": "বাতিল"
+  "diagRuleEditorCancelBtn": "বাতিল",
+  "diagObsNetNicIssue": "হোস্ট NIC সমস্যা ({details})",
+  "diagObsNetNicDowngraded": "লিংকের গতি {priorMbps} Mbps থেকে কমে {speedMbps} Mbps হয়েছে",
+  "diagObsNetNicSpeedLow": "লিংকের গতি কমে {speedMbps} Mbps হয়েছে",
+  "diagObsNetNicErrors": "24 ঘণ্টায় {errors}টি হার্ডওয়্যার RX/TX ত্রুটি",
+  "diagObsNetNicCarrierChanges": "24 ঘণ্টায় {changes}টি লিংক ক্যারিয়ার পরিবর্তন",
+  "diagObsNetNicDropped": "24 ঘণ্টায় {dropped}টি RX প্যাকেট ড্রপ",
+  "diagObsHostSmartUsbOnly": "SMART স্টোরেজ সতর্কতা (USB ব্যাকআপ SSD ক্ষয় {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "SMART স্টোরেজ সতর্কতা (NVMe ক্ষয় {wearPct}%, অতিরিক্ত {sparePct}%, মিডিয়া ত্রুটি {mediaErrors}, USB ব্যাকআপ SSD ক্ষয় {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "≤30 সেকেন্ডের মধ্যে {lanes}টি লেনে ({laneLabels}) যুগপৎ ক্যাবিনেট/বিদ্যুৎ হস্তক্ষেপ শুরু",
+  "diagObsGammaDriftSlowRampPeer": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps)।",
+  "diagObsGammaDriftSlowRampPeerValues": "ধীর বহু-মাসব্যাপী গামা ভিত্তিরেখা বার্ধক্যজনিত ড্রিফট: {cleanDays}টি স্বাভাবিক দিনে সাইট মধ্যকের সাপেক্ষে সমকক্ষ-স্বাভাবিকীকৃত ভিত্তিরেখা {shiftPct}% {direction} (লেনের সরাসরি মান {baseline} → {recent} cps বনাম সাইট মধ্যক {peerBaseline} → {peerRecent} cps)।"
 }

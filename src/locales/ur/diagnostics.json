@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "کیا تمام پیش گوئی پر مبنی دیکھ بھال کے اصول طے شدہ قدروں پر ری سیٹ کریں؟",
   "diagRuleEditorResetDialogBody": "OSCAR فعال کسٹم تشخیصی اصول پیک کو ہٹا دے گا اور پورٹل کے بغیر کسی تعطل کے فوری طور پر تمام بلٹ ان حدود اور فعالی کی حالتوں کو بحال کر دے گا۔",
   "diagRuleEditorResetDialogConfirm": "تمام اصول ری سیٹ کریں",
-  "diagRuleEditorCancelBtn": "منسوخ کریں"
+  "diagRuleEditorCancelBtn": "منسوخ کریں",
+  "diagObsNetNicIssue": "ہوسٹ NIC مسئلہ ({details})",
+  "diagObsNetNicDowngraded": "لنک کی رفتار {priorMbps} Mbps سے کم ہو کر {speedMbps} Mbps ہو گئی",
+  "diagObsNetNicSpeedLow": "لنک کی رفتار کم ہو کر {speedMbps} Mbps رہ گئی",
+  "diagObsNetNicErrors": "24 گھنٹوں میں {errors} ہارڈویئر RX/TX خرابیاں",
+  "diagObsNetNicCarrierChanges": "24 گھنٹوں میں {changes} لنک کیریئر تبدیلیاں",
+  "diagObsNetNicDropped": "24 گھنٹوں میں {dropped} RX پیکٹ ضائع ہوئے",
+  "diagObsHostSmartUsbOnly": "SMART اسٹوریج انتباہ (USB بیک اپ SSD گھساؤ {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "SMART اسٹوریج انتباہ (NVMe گھساؤ {wearPct}%، اضافی گنجائش {sparePct}%، میڈیا خرابیاں {mediaErrors}، USB بیک اپ SSD گھساؤ {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "≤30 سیکنڈ کے اندر {lanes} لینز ({laneLabels}) میں بیک وقت کیبنٹ/بجلی چھیڑ چھاڑ (ٹیمپر) کا آغاز",
+  "diagObsGammaDriftSlowRampPeer": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps)۔",
+  "diagObsGammaDriftSlowRampPeerValues": "کئی مہینوں پر محیط بتدریج گاما بیس لائن عمر رسیدگی ڈرفٹ: {cleanDays} صاف دنوں کے دوران سائٹ وسطانیہ کے مقابلے میں ہم منصب معیاری بیس لائن {shiftPct}% {direction} (لین کی اصل قدر {baseline} → {recent} cps بمقابلہ سائٹ وسطانیہ {peerBaseline} → {peerRecent} cps)۔"
 }

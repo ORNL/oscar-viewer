@@ -14,6 +14,25 @@ const ALLOWED_SCROLLBAR_NONE_FILES = new Set([
     'src/app/_components/common/OverflowTabs.css',
 ]);
 
+/**
+ * Keys stripped from DiagnosticIndicator REST JSON by backend
+ * SubsystemHealthEvaluator.INTERNAL_ADVISOR_ONLY_METRIC_KEYS.
+ * Viewer code in diagnosticsI18n.ts must read only canonical REST metric keys.
+ */
+const DIAGNOSTICS_STRIPPED_METRIC_KEYS = new Set([
+    'detail',
+    'channelDetail',
+    'shiftDetail',
+    'affectedChannels',
+    'nicDegraded',
+    'uffSmbIssue',
+    'smartWear',
+    'diskBurnRate',
+    'tlsExpiry',
+    'brownouts',
+    'outageBursts',
+]);
+
 const TEXT_EXTENSIONS = new Set([
     '.ts',
     '.tsx',
@@ -276,6 +295,46 @@ function checkPrivateIpsAndTailscale(relPath, rawContent, errors) {
     }
 }
 
+function checkDiagnosticsStrippedMetricKeys(relPath, code, errors) {
+    if (relPath !== 'src/lib/data/oscar/diagnosticsI18n.ts') {
+        return 0;
+    }
+    let checkedCalls = 0;
+    const helperCallRe = /\b(?:triggerActive|numMetric|boolMetric|strMetric)\s*\(\s*[^,]+,\s*(['"])([^'"]+)\1/g;
+    let m;
+    while ((m = helperCallRe.exec(code)) !== null) {
+        checkedCalls++;
+        const metricKey = m[2];
+        if (DIAGNOSTICS_STRIPPED_METRIC_KEYS.has(metricKey)) {
+            const line = lineNumberAt(code, m.index);
+            errors.push(
+                `${relPath}:${line}: reads backend-stripped INTERNAL_ADVISOR_ONLY_METRIC_KEYS key "${metricKey}" (stripped from REST JSON by SubsystemHealthEvaluator; use the canonical REST key instead)`,
+            );
+        }
+    }
+    const directBracketRe = /\bmetrics\s*\[\s*(['"])([^'"]+)\1\s*\]/g;
+    while ((m = directBracketRe.exec(code)) !== null) {
+        const metricKey = m[2];
+        if (DIAGNOSTICS_STRIPPED_METRIC_KEYS.has(metricKey)) {
+            const line = lineNumberAt(code, m.index);
+            errors.push(
+                `${relPath}:${line}: directly accesses backend-stripped INTERNAL_ADVISOR_ONLY_METRIC_KEYS key "${metricKey}"`,
+            );
+        }
+    }
+    const directPropRe = /\bmetrics\.([A-Za-z0-9_]+)\b/g;
+    while ((m = directPropRe.exec(code)) !== null) {
+        const metricKey = m[1];
+        if (DIAGNOSTICS_STRIPPED_METRIC_KEYS.has(metricKey)) {
+            const line = lineNumberAt(code, m.index);
+            errors.push(
+                `${relPath}:${line}: directly accesses backend-stripped INTERNAL_ADVISOR_ONLY_METRIC_KEYS key "${metricKey}"`,
+            );
+        }
+    }
+    return checkedCalls;
+}
+
 function runSelfTest() {
     const assert = require('assert');
 
@@ -346,6 +405,40 @@ function runSelfTest() {
     checkPrivateIpsAndTailscale('src/app/Config.ts', 'const host = "192.168.0.10"; const ts = "box.tail123.ts.net";', netErrors);
     assert.strictEqual(netErrors.length, 2, `Expected 2 network errors, got: ${netErrors.join('; ')}`);
 
+    // 6. Diagnostics stripped INTERNAL_ADVISOR_ONLY_METRIC_KEYS guard
+    const diagBadErrors = [];
+    checkDiagnosticsStrippedMetricKeys(
+        'src/lib/data/oscar/diagnosticsI18n.ts',
+        stripJsComments(`
+            triggerActive(metrics, "smartWear", () => false);
+            boolMetric(metrics, 'nicDegraded');
+            numMetric(metrics, "brownouts");
+            strMetric(metrics, "affectedChannels");
+            const x = metrics["tlsExpiry"];
+            const y = metrics.diskBurnRate;
+        `),
+        diagBadErrors,
+    );
+    assert.strictEqual(diagBadErrors.length, 6, `Expected 6 stripped diagnostic metric errors, got: ${diagBadErrors.join('; ')}`);
+
+    const diagGoodErrors = [];
+    const diagGoodCalls = checkDiagnosticsStrippedMetricKeys(
+        'src/lib/data/oscar/diagnosticsI18n.ts',
+        stripJsComments(`
+            triggerActive(metrics, "nvmeIssue", () => false);
+            triggerActive(metrics, "nicIssue", () => false);
+            triggerActive(metrics, "uffIssue", () => false);
+            triggerActive(metrics, "diskPressure", () => false);
+            triggerActive(metrics, "tlsExpiring", () => false);
+            triggerActive(metrics, "brownoutBurst", () => false);
+            triggerActive(metrics, "outageBurst", () => false);
+            strMetric(metrics, "affectedChannelIds");
+        `),
+        diagGoodErrors,
+    );
+    assert.strictEqual(diagGoodCalls, 8);
+    assert.strictEqual(diagGoodErrors.length, 0, `Unexpected canonical metric errors: ${diagGoodErrors.join('; ')}`);
+
     console.log('UI invariants self-test passed.');
 }
 
@@ -361,6 +454,7 @@ function main() {
     let cssCount = 0;
     let serverPagedDataGridCount = 0;
     let alarmAudioMountCount = 0;
+    let diagnosticsMetricCallCount = 0;
 
     for (const filePath of files) {
         const ext = path.extname(filePath).toLowerCase();
@@ -386,6 +480,7 @@ function main() {
         } else if (ext === '.ts') {
             const code = stripJsComments(raw);
             checkHiddenScrollbars(relPath, code, errors);
+            diagnosticsMetricCallCount += checkDiagnosticsStrippedMetricKeys(relPath, code, errors);
         }
     }
 
@@ -402,6 +497,11 @@ function main() {
             `Expected exactly 1 global <AlarmAudio> mount under src/, found ${alarmAudioMountCount}`,
         );
     }
+    if (diagnosticsMetricCallCount < 20) {
+        errors.push(
+            `Expected to audit >= 20 diagnostic metric lookups in src/lib/data/oscar/diagnosticsI18n.ts, found ${diagnosticsMetricCallCount}`,
+        );
+    }
 
     if (errors.length > 0) {
         console.error(
@@ -412,7 +512,7 @@ function main() {
     }
 
     console.log(
-        `UI invariants passed (${tsxCount} .tsx, ${cssCount} .css, ${serverPagedDataGridCount} server-paged DataGrid(s), ${alarmAudioMountCount} global AlarmAudio mount).`,
+        `UI invariants passed (${tsxCount} .tsx, ${cssCount} .css, ${serverPagedDataGridCount} server-paged DataGrid(s), ${alarmAudioMountCount} global AlarmAudio mount, ${diagnosticsMetricCallCount} diagnostic metric lookups).`,
     );
 }
 

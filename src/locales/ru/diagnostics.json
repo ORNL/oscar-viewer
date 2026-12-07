@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "Сбросить все правила предиктивного техобслуживания к умолчаниям?",
   "diagRuleEditorResetDialogBody": "OSCAR удалит активный пользовательский пакет правил диагностики и немедленно восстановит все встроенные пороги и состояния включения без простоя порталов.",
   "diagRuleEditorResetDialogConfirm": "Сбросить все правила",
-  "diagRuleEditorCancelBtn": "Отмена"
+  "diagRuleEditorCancelBtn": "Отмена",
+  "diagObsNetNicIssue": "неисправность NIC узла ({details})",
+  "diagObsNetNicDowngraded": "скорость канала снизилась с {priorMbps} Мбит/с до {speedMbps} Мбит/с",
+  "diagObsNetNicSpeedLow": "скорость канала снижена до {speedMbps} Мбит/с",
+  "diagObsNetNicErrors": "{errors} аппаратных ошибок RX/TX за 24 ч",
+  "diagObsNetNicCarrierChanges": "{changes} переключений несущей канала за 24 ч",
+  "diagObsNetNicDropped": "{dropped} потерянных пакетов RX за 24 ч",
+  "diagObsHostSmartUsbOnly": "предупреждение SMART хранилища (износ USB-SSD резервного копирования {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "предупреждение SMART хранилища (износ NVMe {wearPct}%, резерв {sparePct}%, ошибки носителя {mediaErrors}, износ USB-SSD резервного копирования {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "Одновременное срабатывание вскрытия шкафа/питания на {lanes} полосах ({laneLabels}) в пределах ≤30 с",
+  "diagObsGammaDriftSlowRampPeer": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с).",
+  "diagObsGammaDriftSlowRampPeerValues": "Постепенный многомесячный дрейф старения базового уровня гамма-фона: нормализованный по объекту базовый уровень {direction} на {shiftPct}% относительно медианы по объекту за {cleanDays} чистых дней (сырое значение полосы {baseline} → {recent} имп/с при медиане по объекту {peerBaseline} → {peerRecent} имп/с)."
 }

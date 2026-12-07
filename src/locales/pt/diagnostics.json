@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "Restaurar Todas as Regras de Manutenção Preditiva para os Padrões?",
   "diagRuleEditorResetDialogBody": "O OSCAR removerá o pacote ativo de regras de diagnóstico personalizadas e restaurará imediatamente todos os limites integrados e estados ativados sem nenhuma interrupção dos portais.",
   "diagRuleEditorResetDialogConfirm": "Restaurar Todas as Regras",
-  "diagRuleEditorCancelBtn": "Cancelar"
+  "diagRuleEditorCancelBtn": "Cancelar",
+  "diagObsNetNicIssue": "problema na NIC do host ({details})",
+  "diagObsNetNicDowngraded": "velocidade do link reduzida de {priorMbps} Mbps para {speedMbps} Mbps",
+  "diagObsNetNicSpeedLow": "velocidade do link reduzida para {speedMbps} Mbps",
+  "diagObsNetNicErrors": "{errors} erros de hardware RX/TX em 24h",
+  "diagObsNetNicCarrierChanges": "{changes} alterações de portadora do link em 24h",
+  "diagObsNetNicDropped": "{dropped} pacotes RX descartados em 24h",
+  "diagObsHostSmartUsbOnly": "aviso SMART de armazenamento (desgaste do SSD USB de backup {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "aviso SMART de armazenamento (desgaste NVMe {wearPct}%, reserva {sparePct}%, erros de mídia {mediaErrors}, desgaste do SSD USB de backup {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "Início simultâneo de violação de gabinete/energia em {lanes} faixas ({laneLabels}) em ≤30s",
+  "diagObsGammaDriftSlowRampPeer": "Deriva gradual de envelhecimento da linha de base gama ao longo de vários meses: a linha de base normalizada pelos pares {direction} em {shiftPct}% em relação à mediana do local ao longo de {cleanDays} dias limpos (faixa bruta {baseline} → {recent} cps).",
+  "diagObsGammaDriftSlowRampPeerValues": "Deriva gradual de envelhecimento da linha de base gama ao longo de vários meses: a linha de base normalizada pelos pares {direction} em {shiftPct}% em relação à mediana do local ao longo de {cleanDays} dias limpos (faixa bruta {baseline} → {recent} cps vs. mediana do local {peerBaseline} → {peerRecent} cps)."
 }

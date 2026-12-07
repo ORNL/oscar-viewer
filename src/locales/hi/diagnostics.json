@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "सभी पूर्वानुमानित रखरखाव नियम डिफ़ॉल्ट पर रीसेट करें?",
   "diagRuleEditorResetDialogBody": "OSCAR सक्रिय कस्टम निदान नियम पैक को हटा देगा और शून्य पोर्टल डाउनटाइम के साथ सभी अंतर्निर्मित सीमाओं और सक्षम स्थितियों को तुरंत पुनर्स्थापित कर देगा।",
   "diagRuleEditorResetDialogConfirm": "सभी नियम रीसेट करें",
-  "diagRuleEditorCancelBtn": "रद्द करें"
+  "diagRuleEditorCancelBtn": "रद्द करें",
+  "diagObsNetNicIssue": "होस्ट NIC समस्या ({details})",
+  "diagObsNetNicDowngraded": "लिंक गति {priorMbps} Mbps से घटकर {speedMbps} Mbps हो गई",
+  "diagObsNetNicSpeedLow": "लिंक गति घटकर {speedMbps} Mbps रह गई",
+  "diagObsNetNicErrors": "24 घंटे में {errors} हार्डवेयर RX/TX त्रुटियाँ",
+  "diagObsNetNicCarrierChanges": "24 घंटे में {changes} लिंक कैरियर परिवर्तन",
+  "diagObsNetNicDropped": "24 घंटे में {dropped} RX पैकेट ड्रॉप",
+  "diagObsHostSmartUsbOnly": "SMART संग्रहण चेतावनी (USB बैकअप SSD घिसाव {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "SMART संग्रहण चेतावनी (NVMe घिसाव {wearPct}%, अतिरिक्त क्षमता {sparePct}%, मीडिया त्रुटियाँ {mediaErrors}, USB बैकअप SSD घिसाव {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "≤30 सेकंड के भीतर {lanes} लेन ({laneLabels}) में एक साथ कैबिनेट/विद्युत छेड़छाड़ प्रारंभ",
+  "diagObsGammaDriftSlowRampPeer": "क्रमिक बहु-मासीय गामा आधार रेखा आयु विचलन: {cleanDays} स्वच्छ दिनों में साइट माध्यिका के सापेक्ष सहकर्मी-सामान्यीकृत आधार रेखा {shiftPct}% {direction} (लेन मूल मान {baseline} → {recent} cps)।",
+  "diagObsGammaDriftSlowRampPeerValues": "क्रमिक बहु-मासीय गामा आधार रेखा आयु विचलन: {cleanDays} स्वच्छ दिनों में साइट माध्यिका के सापेक्ष सहकर्मी-सामान्यीकृत आधार रेखा {shiftPct}% {direction} (लेन मूल मान {baseline} → {recent} cps बनाम साइट माध्यिका {peerBaseline} → {peerRecent} cps)।"
 }

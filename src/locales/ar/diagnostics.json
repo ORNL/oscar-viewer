@@ -1027,5 +1027,16 @@
   "diagRuleEditorResetDialogTitle": "إعادة تعيين جميع قواعد الصيانة التنبؤية إلى الافتراضي؟",
   "diagRuleEditorResetDialogBody": "سيزيل OSCAR حزمة قواعد التشخيص المخصّصة النشطة ويعيد فوراً جميع العتبات المدمجة وحالات التفعيل دون أي توقف للبوابة.",
   "diagRuleEditorResetDialogConfirm": "إعادة تعيين جميع القواعد",
-  "diagRuleEditorCancelBtn": "إلغاء"
+  "diagRuleEditorCancelBtn": "إلغاء",
+  "diagObsNetNicIssue": "مشكلة في بطاقة الشبكة للمضيف ({details})",
+  "diagObsNetNicDowngraded": "انخفضت سرعة الرابط من {priorMbps} ميجابت/ث إلى {speedMbps} ميجابت/ث",
+  "diagObsNetNicSpeedLow": "انخفضت سرعة الرابط إلى {speedMbps} ميجابت/ث",
+  "diagObsNetNicErrors": "{errors} خطأ عتاد RX/TX خلال 24 ساعة",
+  "diagObsNetNicCarrierChanges": "{changes} تغيّر في إشارة حامل الرابط خلال 24 ساعة",
+  "diagObsNetNicDropped": "{dropped} حزمة RX مفقودة خلال 24 ساعة",
+  "diagObsHostSmartUsbOnly": "تحذير SMART للتخزين (تآكل قرص النسخ الاحتياطي USB SSD بنسبة {usbWearPct}%)",
+  "diagObsHostSmartWithUsb": "تحذير SMART للتخزين (تآكل NVMe بنسبة {wearPct}%، احتياطي {sparePct}%، أخطاء الوسائط {mediaErrors}، تآكل قرص النسخ الاحتياطي USB SSD بنسبة {usbWearPct}%)",
+  "diagObsPowerLossSimultaneousWithLabels": "بدء متزامن لتنبيه عبث الخزانة/الطاقة عبر {lanes} مسارات ({laneLabels}) خلال ≤30 ثانية",
+  "diagObsGammaDriftSlowRampPeer": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps).",
+  "diagObsGammaDriftSlowRampPeerValues": "انحراف تدريجي في خط أساس جاما بسبب التقادم على مدى عدة أشهر: {direction} خط الأساس المُطبّع بالمسارات النظيرة بنسبة {shiftPct}% نسبةً إلى وسيط الموقع خلال {cleanDays} يومًا صافيًا (قراءة المسار الخام {baseline} → {recent} cps مقابل وسيط الموقع {peerBaseline} → {peerRecent} cps)."
 }
