@@ -19,6 +19,14 @@ const MEDIA_RECOVERY_DELAY_MS = 250;
 const PREPARATION_TIMEOUT_MS = 45_000;
 const NATIVE_VIEWER_HEARTBEAT_MS = 4_000;
 /**
+ * Brief WAN jitter can fire a transient `waiting` event between segments even while playback
+ * recovers cleanly within a fraction of a second. Delaying the rebuffer overlay avoids flashing
+ * "waiting for a keyframe" over an active live feed during micro-stalls.
+ */
+export const REBUFFER_OVERLAY_DELAY_MS = 1_500;
+const VIDEO_HAVE_FUTURE_DATA = 3;
+const TIMEUPDATE_PROGRESS_EPSILON_SEC = 0.05;
+/**
  * After a terminal error the player retries on its own with this backoff (the last delay repeats).
  * A camera that drops and reconnects in place on the node otherwise stays on the error overlay
  * until someone clicks Retry, which never happens on an unattended dashboard or wallboard.
@@ -155,10 +163,13 @@ export default function HLSVideoComponent({
         let networkRetryTimer: ReturnType<typeof setTimeout> | null = null;
         let mediaRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
         let preparationTimer: ReturnType<typeof setTimeout> | null = null;
+        let rebufferOverlayTimer: ReturnType<typeof setTimeout> | null = null;
         let nativeHeartbeatInterval: ReturnType<typeof setInterval> | null = null;
         let networkRetries = 0;
         let mediaRecoveryAttempts = 0;
         let awaitingUserPlayback = false;
+        let hasPlayed = false;
+        let lastProgressTime = 0;
 
         setAutoplayBlocked(false);
         setErrorHttpStatus(null);
@@ -167,6 +178,11 @@ export default function HLSVideoComponent({
         const clearTimer = (timer: ReturnType<typeof setTimeout> | null) => {
             if (timer)
                 clearTimeout(timer);
+        };
+
+        const clearRebufferOverlayTimer = () => {
+            clearTimer(rebufferOverlayTimer);
+            rebufferOverlayTimer = null;
         };
 
         const clearRetryTimers = () => {
@@ -181,6 +197,7 @@ export default function HLSVideoComponent({
                 return;
             terminal = true;
             clearRetryTimers();
+            clearRebufferOverlayTimer();
             clearTimer(preparationTimer);
             preparationTimer = null;
             if (nativeHeartbeatInterval) {
@@ -212,6 +229,7 @@ export default function HLSVideoComponent({
         const markPreparing = () => {
             if (cancelled || terminal)
                 return;
+            clearRebufferOverlayTimer();
             setPlaybackState("preparing");
             if (!awaitingUserPlayback)
                 ensurePreparationTimeout();
@@ -259,19 +277,22 @@ export default function HLSVideoComponent({
 
         const handleAutoplayBlocked = () => {
             awaitingUserPlayback = true;
+            clearRebufferOverlayTimer();
             clearTimer(preparationTimer);
             preparationTimer = null;
         };
         playbackAttemptStartedRef.current = handlePlaybackAttemptStarted;
         autoplayBlockedHandlerRef.current = handleAutoplayBlocked;
 
-        const handlePlaying = () => {
+        const markPlaying = () => {
             if (cancelled || terminal)
                 return;
+            hasPlayed = true;
             awaitingUserPlayback = false;
             resetNetworkRecovery();
             mediaRecoveryAttempts = 0;
             clearRetryTimers();
+            clearRebufferOverlayTimer();
             clearTimer(preparationTimer);
             preparationTimer = null;
             setAutoplayBlocked(false);
@@ -279,8 +300,44 @@ export default function HLSVideoComponent({
             setPlaybackState("playing");
         };
 
-        const handleWaiting = () => markPreparing();
+        const handlePlaying = () => {
+            lastProgressTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+            markPlaying();
+        };
+
+        const handleTimeUpdate = () => {
+            if (cancelled || terminal || video.paused)
+                return;
+            const currentTime = video.currentTime;
+            if (!Number.isFinite(currentTime))
+                return;
+            if (currentTime < lastProgressTime) {
+                lastProgressTime = currentTime;
+                return;
+            }
+            if (video.readyState >= VIDEO_HAVE_FUTURE_DATA
+                && currentTime > lastProgressTime + TIMEUPDATE_PROGRESS_EPSILON_SEC) {
+                lastProgressTime = currentTime;
+                markPlaying();
+            }
+        };
+
+        const handleWaiting = () => {
+            if (cancelled || terminal)
+                return;
+            if (!hasPlayed) {
+                markPreparing();
+                return;
+            }
+            if (!rebufferOverlayTimer && !preparationTimer) {
+                rebufferOverlayTimer = setTimeout(() => {
+                    rebufferOverlayTimer = null;
+                    markPreparing();
+                }, REBUFFER_OVERLAY_DELAY_MS);
+            }
+        };
         video.addEventListener("playing", handlePlaying);
+        video.addEventListener("timeupdate", handleTimeUpdate);
         video.addEventListener("waiting", handleWaiting);
         ensurePreparationTimeout();
 
@@ -298,10 +355,12 @@ export default function HLSVideoComponent({
                 // worker scope ("o is not defined"), throwing on every page that mounts video.
                 // hls.js already falls back to main-thread transmuxing; make that explicit.
                 enableWorker: false,
-                liveSyncDurationCount: 1,
-                liveMaxLatencyDurationCount: 3,
-                maxBufferLength: 10,
+                liveSyncDurationCount: 3,
+                liveMaxLatencyDurationCount: 6,
+                maxBufferLength: 12,
                 backBufferLength: 4,
+                maxBufferHole: 0.5,
+                nudgeMaxRetry: 5,
                 xhrSetup: function (xhr: XMLHttpRequest, requestUrl: string) {
                     let isPlaylistOrigin = false;
                     try {
@@ -434,12 +493,14 @@ export default function HLSVideoComponent({
             if (autoplayBlockedHandlerRef.current === handleAutoplayBlocked)
                 autoplayBlockedHandlerRef.current = null;
             clearRetryTimers();
+            clearRebufferOverlayTimer();
             clearTimer(preparationTimer);
             if (nativeHeartbeatInterval) {
                 clearInterval(nativeHeartbeatInterval);
                 nativeHeartbeatInterval = null;
             }
             video.removeEventListener("playing", handlePlaying);
+            video.removeEventListener("timeupdate", handleTimeUpdate);
             video.removeEventListener("waiting", handleWaiting);
             if (nativeLoadedMetadata)
                 video.removeEventListener("loadedmetadata", nativeLoadedMetadata);
