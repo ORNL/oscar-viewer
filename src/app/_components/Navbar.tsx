@@ -103,6 +103,7 @@ import {
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {RootState} from "@/lib/state/Store";
 import GlobalAlarmStreamMonitor from "@/app/hooks/useGlobalAlarmStreamMonitor";
+import {invalidateDiscoveryMetadataCache} from "@/lib/data/oscar/DiscoveryMetadataCache";
 import {HeaderSlotProvider} from "@/app/_components/layout/HeaderSlot";
 import AddPageDialog from "@/app/_components/layout/AddPageDialog";
 import {getPageIcon} from "@/app/_components/layout/WidgetRegistry";
@@ -556,6 +557,7 @@ export default function Navbar({
     }, [authenticatedUsername]);
 
     const handleLogout = async () => {
+        invalidateDiscoveryMetadataCache();
         try {
             await fetch('/logout', {
                 method: 'POST',
@@ -1521,7 +1523,7 @@ export default function Navbar({
 
             <Box sx={{display: "none"}}>
                 <AlarmAudio/>
-                <GlobalAlarmStreamMonitor/>
+                <GlobalAlarmStreamMonitor pathname={pathname ?? undefined}/>
             </Box>
             <AddPageDialog open={addPageDialogOpen} onClose={() => setAddPageDialogOpen(false)}/>
             <HeaderSlotProvider node={headerSlot}>
