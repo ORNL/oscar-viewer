@@ -1084,7 +1084,7 @@ export default function CargoUffViewerDialog({
                             sx={{
                                 position: 'relative',
                                 overflow: 'hidden',
-                                bgcolor: '#eef2f6',
+                                bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#0f172a' : '#eef2f6'),
                                 minHeight: 300,
                                 display: 'flex',
                                 alignItems: 'center',

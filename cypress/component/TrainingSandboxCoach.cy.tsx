@@ -2,6 +2,7 @@ import React from "react";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { getTheme } from "../../src/app/style/theme";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { DataSourceContext } from "../../src/app/contexts/DataSourceContext";
@@ -1524,5 +1525,130 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
                 expect(ui.sharedPresenceImpactNotice).to.match(/[\u0370-\u03ff]/);
             }
         }
+    });
+
+    it("renders TrainingCoachDock with dark surfaces and WCAG AA (>= 4.5:1) contrast in dark mode", () => {
+        const darkTheme = getTheme("dark");
+        expect(darkTheme.palette.successHighlight).to.equal("#2E7D324D");
+        expect(getTheme("light").palette.successHighlight).to.equal("#C1D8C2");
+
+        const parseRgb = (cssColor: string): [number, number, number, number] => {
+            const match = cssColor.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+            if (!match) return [0, 0, 0, 0];
+            return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] !== undefined ? Number(match[4]) : 1];
+        };
+        const compositeOver = (fg: [number, number, number, number], bg: [number, number, number]): [number, number, number] => {
+            const a = fg[3];
+            return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a)];
+        };
+        const relativeLuminance = ([r, g, b]: [number, number, number]): number => {
+            const chan = [r, g, b].map((c) => {
+                const s = c / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
+        };
+        const contrastRatio = (c1: [number, number, number], c2: [number, number, number]): number => {
+            const l1 = relativeLuminance(c1);
+            const l2 = relativeLuminance(c2);
+            const hi = Math.max(l1, l2);
+            const lo = Math.min(l1, l2);
+            return (hi + 0.05) / (lo + 0.05);
+        };
+        const effectiveBackground = (el: HTMLElement): [number, number, number] => {
+            const layers: [number, number, number, number][] = [];
+            let cur: HTMLElement | null = el;
+            while (cur) {
+                const bg = parseRgb(window.getComputedStyle(cur).backgroundColor);
+                if (bg[3] > 0) layers.push(bg);
+                if (bg[3] >= 0.999) break;
+                cur = cur.parentElement;
+            }
+            let acc: [number, number, number] = [15, 23, 42];
+            for (let i = layers.length - 1; i >= 0; i -= 1) {
+                acc = compositeOver(layers[i], acc);
+            }
+            return acc;
+        };
+
+        const activeSandboxStatus: SandboxActiveStatus = {
+            sandboxMode: true,
+            activeTrack: "operator",
+            canExtend: false,
+            verification: {
+                configuredLaneCount: 2,
+                onlineLaneCount: 2,
+                lanesWithCameraCount: 2,
+                lanesWithOcrCount: 1,
+                operationalViewCount: 1,
+                adjudicatedCount: 0,
+                generatedReportCount: 0,
+                customDashboardCount: 0,
+                webrelayConfigured: false,
+                uffArchivesIndexed: 0,
+                n42AttachmentsCount: 0,
+                customRulesActive: 0,
+                serviceAnnotationsCount: 0,
+                offlineTransfersCount: 0,
+                mobileUnitsCount: 0,
+            },
+        };
+
+        cy.mount(
+            <ThemeProvider theme={darkTheme}>
+                <LanguageProvider>
+                    <TrainingCoachDock
+                        status={activeSandboxStatus}
+                        activePathname="/event-log"
+                        onStatusUpdated={cy.stub()}
+                        onRefreshRequested={cy.stub()}
+                        onNavigateRoute={cy.stub()}
+                        splitAdminOpen={false}
+                        onToggleSplitAdmin={cy.stub()}
+                        onMinimize={cy.stub()}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        cy.get('[data-testid="training-coach-dock"]')
+            .should("have.attr", "data-color-scheme", "dark")
+            .then(($aside) => {
+                const asideBg = effectiveBackground($aside[0]);
+                expect(relativeLuminance(asideBg), "dark drawer background luminance").to.be.lessThan(0.08);
+            });
+
+        // Unselected lab pill (white text on white bg previously disappeared in dark mode)
+        cy.get('[data-testid="training-lab-chip-op-3"]').then(($chip) => {
+            const label = $chip.find(".MuiChip-label")[0] ?? $chip[0];
+            const bg = effectiveBackground(label);
+            const fg = compositeOver(parseRgb(window.getComputedStyle(label).color), bg);
+            expect(relativeLuminance(bg), "unselected lab chip dark bg").to.be.lessThan(0.15);
+            expect(contrastRatio(fg, bg), "unselected lab chip contrast").to.be.at.least(4.5);
+        });
+
+        // Active lab card surface & heading
+        cy.get('[data-testid="training-active-lab-card"]').then(($card) => {
+            const bg = effectiveBackground($card[0]);
+            expect(relativeLuminance(bg), "active lab card dark bg").to.be.lessThan(0.12);
+            const title = $card.find("h6, .MuiTypography-subtitle1")[0] ?? $card[0];
+            const fg = compositeOver(parseRgb(window.getComputedStyle(title).color), bg);
+            expect(contrastRatio(fg, bg), "active lab title contrast").to.be.at.least(4.5);
+        });
+
+        // Role guide callout & track progress bar
+        cy.get('[data-testid="training-track-role-scope"]').then(($role) => {
+            const bg = effectiveBackground($role[0]);
+            const fg = compositeOver(parseRgb(window.getComputedStyle($role[0]).color), bg);
+            expect(relativeLuminance(bg), "role scope dark bg").to.be.lessThan(0.12);
+            expect(contrastRatio(fg, bg), "role scope text contrast").to.be.at.least(4.5);
+        });
+
+        cy.get('[data-testid="training-track-progress"] .oscar-coach-progress-meta').then(($meta) => {
+            const bg = effectiveBackground($meta[0]);
+            const fg = compositeOver(parseRgb(window.getComputedStyle($meta[0]).color), bg);
+            expect(relativeLuminance(bg), "progress wrap dark bg").to.be.lessThan(0.12);
+            expect(contrastRatio(fg, bg), "progress meta text contrast").to.be.at.least(4.5);
+        });
     });
 });

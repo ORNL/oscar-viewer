@@ -42,7 +42,7 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
       errorHighlight: "#D32F2F4D",
       secondaryHighlight: "#9C27B04D",
       infoHighlight: "#2196F34D",
-      successHighlight: "#C1D8C2",
+      successHighlight: mode === "dark" ? "#2E7D324D" : "#C1D8C2",
     },
     typography: {},
     components: {
