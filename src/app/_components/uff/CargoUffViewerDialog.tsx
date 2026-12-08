@@ -976,7 +976,7 @@ export default function CargoUffViewerDialog({
                                                             variant={showOrganic ? 'filled' : 'outlined'}
                                                             onClick={() => setShowOrganic((p) => !p)}
                                                             sx={{
-                                                                bgcolor: showOrganic ? '#e67e22' : undefined,
+                                                                bgcolor: showOrganic ? '#b45309' : undefined,
                                                                 color: showOrganic ? '#fff' : undefined,
                                                             }}
                                                             label={copy.bandOrganic}

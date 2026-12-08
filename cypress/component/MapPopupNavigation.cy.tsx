@@ -199,5 +199,15 @@ describe("Leaflet map popup navigation", () => {
             expect(cs.color).to.not.equal("rgb(0, 120, 168)");
             expect(contrastRatio(fg, bg), "dark-mode popup button WCAG AA contrast").to.be.at.least(4.5);
         });
+
+        cy.get(".leaflet-popup a.leaflet-popup-close-button").should("be.visible").then(($close) => {
+            const cs = window.getComputedStyle($close[0]);
+            const fg = parseRgb(cs.color);
+            const bg = parseRgb(cs.backgroundColor);
+            // Must NOT inherit Leaflet's default #757575 (rgb(117, 117, 117)) on transparent background.
+            expect(cs.color).to.not.equal("rgb(117, 117, 117)");
+            expect(cs.backgroundColor).to.not.equal("rgba(0, 0, 0, 0)");
+            expect(contrastRatio(fg, bg), "dark-mode popup close button WCAG AAA contrast").to.be.at.least(7.0);
+        });
     });
 });
