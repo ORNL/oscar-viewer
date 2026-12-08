@@ -13,6 +13,7 @@ import {
     TextField,
     Tooltip,
     Typography,
+    useTheme,
 } from "@mui/material";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
@@ -135,6 +136,8 @@ export default function TrainingCoachDock({
     onAcademyRedirect,
 }: TrainingCoachDockProps) {
     const { language: locale } = useLanguage();
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
     const ui = TRAINING_COACH_UI[locale] ?? TRAINING_COACH_UI.en;
     const trackProgressLabelId = React.useId();
     const refresherMode = !status.sandboxMode;
@@ -819,6 +822,7 @@ export default function TrainingCoachDock({
     return (
         <aside
             className="oscar-training-coach-aside"
+            data-color-scheme={theme.palette.mode}
             aria-label={refresherMode ? ui.walkthroughButtonLabel : ui.coachButtonLabel}
             data-testid="training-coach-dock"
         >
@@ -920,7 +924,7 @@ export default function TrainingCoachDock({
                         <div className="oscar-coach-accordion-body">
                             <Typography
                                 variant="body2"
-                                sx={{ fontSize: "0.79rem", lineHeight: 1.4, mb: 1, color: "#1e293b" }}
+                                sx={{ fontSize: "0.79rem", lineHeight: 1.4, mb: 1, color: "text.primary" }}
                             >
                                 {ui.refresherSafeNote}
                             </Typography>
@@ -928,15 +932,16 @@ export default function TrainingCoachDock({
                                 sx={{
                                     p: 1.1,
                                     borderRadius: 1.5,
-                                    bgcolor: "#ffffff",
-                                    border: "1px solid #fcd34d",
+                                    bgcolor: "background.paper",
+                                    border: "1px solid",
+                                    borderColor: isDark ? "#b45309" : "#fcd34d",
                                 }}
                                 data-testid="coach-sandbox-launcher"
                             >
                                 <Typography
                                     variant="caption"
                                     fontWeight={700}
-                                    sx={{ display: "block", color: "#92400e", mb: 0.5 }}
+                                    sx={{ display: "block", color: isDark ? "#fde68a" : "#92400e", mb: 0.5 }}
                                 >
                                     {ui.practiceCardTitle}
                                 </Typography>
@@ -944,21 +949,21 @@ export default function TrainingCoachDock({
                                     <Typography
                                         component="li"
                                         variant="caption"
-                                        sx={{ display: "list-item", lineHeight: 1.38, mb: 0.4, color: "#334155" }}
+                                        sx={{ display: "list-item", lineHeight: 1.38, mb: 0.4, color: "text.secondary" }}
                                     >
                                         {ui.practiceIsolationBullet}
                                     </Typography>
                                     <Typography
                                         component="li"
                                         variant="caption"
-                                        sx={{ display: "list-item", lineHeight: 1.38, mb: 0.4, color: "#334155" }}
+                                        sx={{ display: "list-item", lineHeight: 1.38, mb: 0.4, color: "text.secondary" }}
                                     >
                                         {ui.practiceShutdownBullet(sandboxTtl)}
                                     </Typography>
                                     <Typography
                                         component="li"
                                         variant="caption"
-                                        sx={{ display: "list-item", lineHeight: 1.38, color: "#334155" }}
+                                        sx={{ display: "list-item", lineHeight: 1.38, color: "text.secondary" }}
                                     >
                                         {ui.practiceSignInBullet}
                                     </Typography>
@@ -970,7 +975,9 @@ export default function TrainingCoachDock({
                                     sx={{
                                         display: "block",
                                         mb: 0.75,
-                                        color: hostStatus?.sandboxRunning ? "#15803d" : "#475569",
+                                        color: hostStatus?.sandboxRunning
+                                            ? (isDark ? "#4ade80" : "#15803d")
+                                            : "text.secondary",
                                     }}
                                     data-testid="coach-sandbox-host-status"
                                 >
@@ -1150,14 +1157,14 @@ export default function TrainingCoachDock({
                                         width: "100%",
                                         p: 0.9,
                                         borderRadius: 1,
-                                        bgcolor: "#ffffff",
+                                        bgcolor: "background.paper",
                                         border: "1px solid",
                                         borderColor: academyConfirmAction === "end" ? "error.main" : "warning.main",
                                     }}
                                 >
                                     <Typography
                                         variant="caption"
-                                        sx={{ display: "block", mb: 0.6, fontWeight: 600, color: "#1e293b", lineHeight: 1.35 }}
+                                        sx={{ display: "block", mb: 0.6, fontWeight: 600, color: "text.primary", lineHeight: 1.35 }}
                                     >
                                         {academyConfirmAction === "reset"
                                             ? ui.academyResetConfirmPrompt
@@ -1348,12 +1355,14 @@ export default function TrainingCoachDock({
 
                 {/* Active Lab Header Card */}
                 <Box
+                    data-testid="training-active-lab-card"
                     sx={{
                         p: 1.25,
                         mb: 1.25,
                         borderRadius: 2,
-                        bgcolor: "#ffffff",
-                        border: "1px solid #cbd5e1",
+                        bgcolor: isDark ? "#1e293b" : "#ffffff",
+                        border: "1px solid",
+                        borderColor: isDark ? "#334155" : "#cbd5e1",
                         minInlineSize: 0,
                     }}
                 >
@@ -1361,7 +1370,12 @@ export default function TrainingCoachDock({
                         <Chip
                             size="small"
                             label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
-                            sx={{ fontWeight: 700, bgcolor: "#e0f2fe", color: "#0369a1", height: 22 }}
+                            sx={{
+                                fontWeight: 700,
+                                bgcolor: isDark ? "#0c324a" : "#e0f2fe",
+                                color: isDark ? "#7dd3fc" : "#0369a1",
+                                height: 22,
+                            }}
                         />
                         <Chip
                             size="small"
@@ -1576,12 +1590,16 @@ export default function TrainingCoachDock({
                                 mt: 1,
                                 p: 1,
                                 borderRadius: 1.5,
-                                bgcolor: isLabVerified(activeLab) ? "#ecfdf5" : "#f8fafc",
+                                bgcolor: isLabVerified(activeLab)
+                                    ? (isDark ? "rgba(16, 185, 129, 0.14)" : "#ecfdf5")
+                                    : (isDark ? "#162033" : "#f8fafc"),
                                 border: "1px solid",
-                                borderColor: isLabVerified(activeLab) ? "#6ee7b7" : "#e2e8f0",
+                                borderColor: isLabVerified(activeLab)
+                                    ? (isDark ? "#34d399" : "#6ee7b7")
+                                    : (isDark ? "#334155" : "#e2e8f0"),
                             }}
                         >
-                            <Typography variant="caption" sx={{ display: "block", fontWeight: 600, color: "#334155" }}>
+                            <Typography variant="caption" sx={{ display: "block", fontWeight: 600, color: "text.secondary" }}>
                                 {ui.objectivePrefix} {renderInlineCode(activeLab.objectiveSummary)}
                             </Typography>
                             <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
@@ -1708,7 +1726,15 @@ export default function TrainingCoachDock({
                         <Divider sx={{ my: 1.5 }} />
 
                         {/* 1-Page PDF Training Completion Record */}
-                        <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: "#ffffff", border: "1px solid #cbd5e1" }}>
+                        <Box
+                            sx={{
+                                p: 1.25,
+                                borderRadius: 2,
+                                bgcolor: isDark ? "#1e293b" : "#ffffff",
+                                border: "1px solid",
+                                borderColor: isDark ? "#334155" : "#cbd5e1",
+                            }}
+                        >
                             <TextField
                                 size="small"
                                 fullWidth
