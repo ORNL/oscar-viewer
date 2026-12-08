@@ -1,6 +1,13 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.8 — 2026-12-08
+
+### Fixed
+- **Dark/Light WCAG AAA Contrast on `LaneItem` Status Banners (`ORNL/oscar-viewer#131`):** Removed hardcoded `#000` (`Scan`/`Background`, previously `1.52:1` in dark mode) and `#FFFFFF` (`Alarm`/`Tamper`, previously `1.60:1` in light mode) text overrides in `LaneItem.tsx`, switching to `color="text.primary"` (`10.52:1`–`18.73:1` WCAG AAA across all statuses in both modes) and logical RTL spacing (`gap={2}`).
+- **Leaflet Popup Close Button, Controls & RTL Placement (`ORNL/oscar-viewer#131`):** Styled `.leaflet-popup-close-button` with opaque theme-aware `--map-popup-bg`/`--map-popup-fg` tokens (`17.85:1` light / `13.35:1` dark vs. `3.17:1`–`3.39:1` previously), logical RTL `inset-inline-end` positioning, `24x24px` touch target sizing, and themed `.leaflet-control-attribution`, `.leaflet-bar a`, and `@media (forced-colors: active)` fallbacks.
+- **Sibling Dark/Light Contrast Fixes (`ORNL/oscar-viewer#131`):** Replaced low-contrast hardcoded colors in `EventPreview` snackbars, `UsbBackupManager` `.usb-copy-status`, and `CargoUffViewerDialog` organic-band chips with WCAG AA/AAA theme-aware tokens.
+
 ## 4.3.7 — 2026-12-08
 
 ### Added & Fixed
