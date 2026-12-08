@@ -171,6 +171,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
     const [reconnecting, setReconnecting] = React.useState(false);
     const [escAttemptNote, setEscAttemptNote] = React.useState(false);
     const sawContainerRestartRef = React.useRef(false);
+    const activeRequestIdRef = React.useRef<string | null>(null);
 
     const isActivelyUpgrading =
         dialogPhase === 'progress' &&
@@ -185,6 +186,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 setCreateBackupFirst(true);
             }
             if (s.state === 'RUNNING' || s.state === 'QUEUED') {
+                activeRequestIdRef.current = s.activeJob?.requestId || null;
                 setPendingTargetVersion(s.targetVersion || s.latestRelease?.latestVersion || '');
                 setDialogPhase('progress');
             }
@@ -230,6 +232,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
             dlg.returnValue = '';
             setEscAttemptNote(false);
             if (!isActivelyUpgrading) {
+                activeRequestIdRef.current = null;
                 setDialogPhase('closed');
             }
         };
@@ -252,20 +255,42 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 const next = await fetchSystemUpdateStatus();
                 if (cancelled) return;
                 setReconnecting(false);
-                setStatus(next);
 
-                if (
+                const expectedRequestId = activeRequestIdRef.current;
+                const polledRequestId = next.activeJob?.requestId || '';
+                const reachedTargetAfterRestart =
                     sawContainerRestartRef.current &&
-                    pendingTargetVersion &&
+                    Boolean(pendingTargetVersion) &&
                     next.currentVersion === pendingTargetVersion &&
-                    next.state !== 'RUNNING'
-                ) {
+                    next.state !== 'RUNNING';
+
+                // While waiting for the detached host agent to pick up a newly queued request
+                // (for example on Windows' 1-minute Task Scheduler cadence), status.json still
+                // reflects the previous run (such as a prior FAILED or IDLE state). Ignore
+                // mismatched requestId snapshots until the agent claims our request or the
+                // container restarts onto the requested version.
+                if (expectedRequestId && polledRequestId !== expectedRequestId && !reachedTargetAfterRestart) {
+                    return;
+                }
+
+                if (reachedTargetAfterRestart) {
+                    activeRequestIdRef.current = null;
                     setStatus({
                         ...next,
                         state: 'COMPLETED',
                         stage: 'COMPLETED',
                         progressPercent: 100,
                     });
+                    return;
+                }
+
+                setStatus(next);
+                if (
+                    next.state === 'COMPLETED' ||
+                    next.state === 'FAILED' ||
+                    next.state === 'ROLLED_BACK'
+                ) {
+                    activeRequestIdRef.current = null;
                 }
             } catch (err) {
                 if (cancelled) return;
@@ -349,6 +374,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                 createBackupFirst,
                 channel: activeChannel,
             });
+            activeRequestIdRef.current = started.activeJob?.requestId || null;
             setStatus(started);
             setDialogPhase('progress');
         } catch (err: any) {
@@ -377,6 +403,7 @@ export default function SystemUpdateCard({ isAdmin }: SystemUpdateCardProps) {
                     text: `Verified and staged ${res.stagedFileName} (version ${res.stagedVersion}, SHA-256 ${res.stagedSha256?.slice(0, 16)}…).`,
                 });
             } else {
+                activeRequestIdRef.current = res.activeJob?.requestId || null;
                 setPendingTargetVersion(res.targetVersion || res.stagedVersion || '');
                 setDialogPhase('progress');
             }

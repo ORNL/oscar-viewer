@@ -20,7 +20,7 @@ const MEDIA_RECOVERY_DELAY_MS = 250;
 const PREPARATION_TIMEOUT_MS = 45_000;
 const NATIVE_VIEWER_HEARTBEAT_MS = 4_000;
 export const HLS_BW_ESTIMATE_STORAGE_KEY = "oscar:hls:bwEstimate";
-export const DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS = 3_500_000;
+export const DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS = 8_000_000;
 const MIN_ABR_BANDWIDTH_ESTIMATE_BPS = 200_000;
 const MAX_ABR_BANDWIDTH_ESTIMATE_BPS = 20_000_000;
 const BW_ESTIMATE_MAX_AGE_MS = 10 * 60 * 1_000;
@@ -548,6 +548,12 @@ export default function HLSVideoComponent({
                 abrEwmaDefaultEstimate: computeInitialAbrBandwidthEstimate(
                     typeof window !== "undefined" ? window : undefined,
                 ),
+                // hls.js defaults testBandwidth=true, which ignores abrEwmaDefaultEstimate and
+                // forces level 0 (on-demand cold low.m3u8) first even on LAN / fast 5G. Disable
+                // the startup probe so firstAutoLevel uses our initial bandwidth estimate directly:
+                // fast links open the GOP-seeded High stream immediately (<1 s) with zero cold
+                // substream spin-up, while constrained cellular links select Low directly.
+                testBandwidth: false,
                 startLevel: -1,
                 // Slow-GOP physical camera low.m3u8 long-polls can take up to ~6.5 s for the
                 // initial transcoded segment; keep manifest/level timeouts at 10 s.
