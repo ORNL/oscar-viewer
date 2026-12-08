@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.6 — 2026-12-08
+
+### Fixed
+- **Dark-Mode Leaflet Popup Button WCAG AAA Contrast (`ORNL/oscar-viewer#127`):** Raised selector specificity in `src/app/style/map.css` (`.leaflet-container a.popup-button, .popup-button`) so Leaflet's default `.leaflet-container a { color: #0078A8; }` rule no longer overrides `--map-btn-fg-dark` (`#90caf9`) on `#0f172a` (`3.5:1 -> 10.8:1` contrast), verified by a new Cypress dark-mode computed-contrast test in `MapPopupNavigation.cy.tsx`.
+- **Eliminated Duplicate `/lane-view` Trends Fetch Over WAN (`ORNL/oscar-viewer#127`):** Tracked the loaded lane target and resolved server URN/label in `LaneLongTermHealthSection.tsx` so direct URL / new-tab `/lane-view/?name=<lane>` loads do not re-fetch ~362 KB of 30-day diagnostic trends when Redux hydrates the canonical lane URN during live video startup, verified by a new Cypress test in `SubsystemDiagnostics.cy.tsx`.
+
 ## 4.3.5 — 2026-12-07
 
 ### Fixed
