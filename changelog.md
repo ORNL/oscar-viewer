@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.5 — 2026-12-07
+
+### Fixed
+- **Zero-Probe Instant Fast-Link HLS Startup (`ORNL/oscar-viewer#124`):** Disabled `hls.js`'s default `testBandwidth: true` startup probe (`testBandwidth: false`) and raised the no-`navigator.connection` fallback estimate (`DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS`) from `3.5 Mbps` to `8.0 Mbps` so `startLevel: -1` honors `computeInitialAbrBandwidthEstimate()` directly: fast LAN, Wi-Fi, and 5G clients open the already-hot GOP-seeded `live.m3u8` immediately (`< 1 s`, zero cold substream spin-up, including 5 MP cameras), while constrained cellular links continue starting directly on `low.m3u8`.
+- **Eliminated Stale System-Update `FAILED` Banner Flash (`ORNL/oscar-viewer#124`):** Tracked the active `requestId` in `SystemUpdateCard.tsx` so polling `GET /status` ignores prior-run `status.json` snapshots until the detached host update agent claims the newly queued request (preventing false error banners during Windows' 1-minute Task Scheduler polling window).
+
 ## 4.3.4 — 2026-12-07
 
 ### Fixed & Improved
