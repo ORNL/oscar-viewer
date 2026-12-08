@@ -243,8 +243,9 @@ describe("WCAG AA/AAA Dark & Light Mode Contrast (LaneItem, Leaflet Map, Sibling
                     expect(ratio, `${scheme} close button WCAG AAA contrast`).to.be.at.least(7.0);
 
                     const rect = $close[0].getBoundingClientRect();
-                    expect(rect.width, "close button target width").to.be.at.least(24);
-                    expect(rect.height, "close button target height").to.be.at.least(24);
+                    // Round to 0.01 px to absorb IEEE-754 iframe-zoom rounding (e.g., 23.999996 vs 24).
+                    expect(Math.round(rect.width * 100) / 100, "close button target width").to.be.at.least(24);
+                    expect(Math.round(rect.height * 100) / 100, "close button target height").to.be.at.least(24);
                 });
 
             cy.get(".leaflet-popup .leaflet-popup-content-wrapper")
