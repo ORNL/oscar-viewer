@@ -806,8 +806,8 @@ describe("live HLS video", () => {
     });
 
     it("computes initial ABR bandwidth estimate from fresh sessionStorage, navigator.connection, and fallback", () => {
-        expect(DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS).to.equal(3_500_000);
-        expect(computeInitialAbrBandwidthEstimate(undefined)).to.equal(3_500_000);
+        expect(DEFAULT_ABR_BANDWIDTH_ESTIMATE_BPS).to.equal(8_000_000);
+        expect(computeInitialAbrBandwidthEstimate(undefined)).to.equal(8_000_000);
 
         const makeFakeWindow = (
             storedValue: string | null | (() => string | null),
@@ -841,7 +841,7 @@ describe("live HLS video", () => {
         )).to.equal(600_000);
         expect(computeInitialAbrBandwidthEstimate(
             makeFakeWindow(JSON.stringify({bps: 8_000_000, ts: now - 10 * 60 * 1_000 - 1})),
-        )).to.equal(3_500_000);
+        )).to.equal(8_000_000);
         expect(computeInitialAbrBandwidthEstimate(
             makeFakeWindow("{not-valid-json", {downlink: 6}),
         )).to.equal(5_100_000);
@@ -849,7 +849,7 @@ describe("live HLS video", () => {
             makeFakeWindow(() => {
                 throw new Error("SecurityError");
             }),
-        )).to.equal(3_500_000);
+        )).to.equal(8_000_000);
 
         // navigator.connection heuristics.
         expect(computeInitialAbrBandwidthEstimate(
@@ -874,11 +874,20 @@ describe("live HLS video", () => {
             makeFakeWindow(null, {effectiveType: "4g", downlink: 50}),
         )).to.equal(20_000_000);
 
-        // Missing or zero downlink falls back to 3.5 Mbps.
+        // Missing or zero downlink falls back to 8.0 Mbps so fast LAN/Wi-Fi browsers start on GOP-seeded High.
         expect(computeInitialAbrBandwidthEstimate(
             makeFakeWindow(null, {effectiveType: "4g", downlink: 0}),
-        )).to.equal(3_500_000);
-        expect(computeInitialAbrBandwidthEstimate(makeFakeWindow(null))).to.equal(3_500_000);
+        )).to.equal(8_000_000);
+        expect(computeInitialAbrBandwidthEstimate(makeFakeWindow(null))).to.equal(8_000_000);
+    });
+
+    it("disables hls.js testBandwidth probe so initial ABR honors abrEwmaDefaultEstimate instead of forcing cold Low", () => {
+        mountPlayer();
+        currentHls().then((hls) => {
+            expect(hls.config.testBandwidth).to.equal(false);
+            expect(hls.config.startLevel).to.equal(-1);
+            expect(hls.config.liveSyncDurationCount).to.equal(1);
+        });
     });
 
     it("persists clamped FRAG_LOADED bandwidth estimates to sessionStorage with 2 s throttling and reuses them", () => {
