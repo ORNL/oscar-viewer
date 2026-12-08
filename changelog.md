@@ -1,6 +1,14 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.7 — 2026-12-08
+
+### Added & Fixed
+- **Mid-Startup HLS ABR Switch Resume (`ORNL/oscar-viewer#129`):** Re-invokes `startPlayback()` on `hls.js` `LEVEL_SWITCHED` and `<video>` `canplay` before first frame when `!hasPlayed && !awaitingUserPlayback && video.paused`, preventing cold-start pauses if a high-resolution camera (e.g., 5 MP) steps down mid-startup.
+- **Active-Lane Priority & Background Stream Deferral on `/lane-view` (`ORNL/oscar-viewer#129`):** Connects the selected `/lane-view` lane immediately while deferring non-selected background lane realtime/schema subscriptions (`2,000 ms` + `requestIdleCallback`), and scopes `EventTable` `lanelog` subscriptions strictly to `currentLane` so cellular links dedicate initial bandwidth to live video startup.
+- **Short-TTL `sessionStorage` SWR Discovery Cache (`ORNL/oscar-viewer#129`):** Caches raw ConSys `/systems`, `/datastreams`, and `/controlstreams` JSON arrays (keyed by origin, node endpoint, view, auth fingerprint, and `appVersion`, `5 min` TTL, bounded size, fail-open) for instant hydration across hard reloads and new tabs with silent `3 s` background stale-while-revalidate refresh and automatic invalidation on node edits, manual refresh, `401`/`403`, or logout.
+- **Idle-Prefetch of `hls.js` Chunk (`ORNL/oscar-viewer#129`):** Warms the lazy `hls.js` chunk on idle from Dashboard and Map when `saveData` is off and network is not `2g`/`slow-2g`, accelerating first-click `/lane-view` video startup.
+
 ## 4.3.6 — 2026-12-08
 
 ### Fixed
