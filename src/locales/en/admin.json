@@ -25,7 +25,8 @@
       "policy-packs": "Adjudication Policy Packs",
       "eml": "EML Alarm Assessment",
       "uff": "Cargo NII (WCO UFF)",
-      "diagnostics": "Predictive Maintenance"
+      "diagnostics": "Predictive Maintenance",
+      "sop": "Organization SOP"
     }
   },
   "diagnosticsExtension": {
@@ -498,5 +499,55 @@
   },
   "overflowTabs": {
     "defaultMoreLabel": "More tabs"
+  },
+  "sopExtension": {
+    "statusCardTitle": "Active Organization SOP & Triage Playbook",
+    "uploadCardTitle": "Upload Organization SOP Pack (.json)",
+    "organizationLabel": "Organization:",
+    "siteLabel": "Site / Facility:",
+    "revisionLabel": "Revision:",
+    "effectiveDateLabel": "Effective Date:",
+    "fileLabel": "Package File:",
+    "sha256Label": "SHA-256:",
+    "scenariosCountLabel": "Playbook Scenarios:",
+    "dispositionCountLabel": "Disposition Code Guides:",
+    "downloadTemplateBtn": "Download Starter Template (.json)",
+    "exportActiveBtn": "Export Active SOP (.json)",
+    "dropzoneHint": "Drop a schema-validated oscar-sop-pack.json file to publish your organization’s triage steps, escalation contacts, and disposition examples across Help (?) and Training Coach.",
+    "uploadGuidance": "Organization SOP packs persist upgrade-safe under /var/lib/oscar/extensions/sop/ and immediately update the live Operator Triage Playbook across every workstation. Resetting restores OSCAR’s shipped baseline SOP with zero downtime.",
+    "backendUnsupportedNote": "This backend release does not yet expose /sensorhub/oscar/extensions/sop (HTTP 404). Showing OSCAR’s shipped baseline SOP; you can still download the starter template and export the active JSON.",
+    "previewHeading": "Live Interactive Playbook Preview (What Operators See)",
+    "confirmResetTitle": "Reset Organization SOP to Shipped Default?",
+    "confirmResetBody": "OSCAR will remove your custom Organization SOP override and immediately revert Help (?) and Training Coach back to the shipped baseline Triage Playbook.",
+    "uploadSuccessMsg": "Published custom Organization SOP pack.",
+    "resetSuccessMsg": "Restored shipped baseline Organization SOP."
+  },
+  "sopPlaybook": {
+    "shippedDefaultBadge": "Shipped Default SOP",
+    "customOrgBadge": "Custom Organization SOP",
+    "revisionLabel": "Revision",
+    "effectiveDateLabel": "Effective",
+    "scenariosHeading": "Triage Playbook Scenarios",
+    "contactsHeading": "Escalation & Contacts",
+    "triggerLabel": "Trigger:",
+    "stepsHeading": "Action Checklist",
+    "doNotHeading": "Do NOT",
+    "recommendedCodesLabel": "Typical Disposition Codes:",
+    "escalationLabel": "Escalation:",
+    "dispositionTableHeading": "Disposition Codes (1–11) Practical Guide",
+    "dispositionTableSubtitle": "Use this reference alongside the Adjudication dropdown to avoid misclassifying NORM (Code 4), Declared Shipments (Code 5), False Alarms (Codes 6–7), and Real / Shielded Alarms (Codes 1–2).",
+    "colCode": "Code & Category",
+    "colWhenToUse": "When to Use",
+    "colExample": "Practical Example",
+    "colDoNotConfuse": "Do Not Confuse With",
+    "showAllScenariosBtn": "Show all scenarios",
+    "showFocusedScenariosBtn": "Show lab scenarios only",
+    "fallbackNotice": "Showing OSCAR’s shipped baseline SOP. Administrators can publish a custom Organization SOP (.json) under Runtime Extensions.",
+    "severityLabels": {
+      "critical": "Critical",
+      "high": "High Priority",
+      "medium": "Standard",
+      "info": "Guidance"
+    }
   }
 }

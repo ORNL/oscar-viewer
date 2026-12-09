@@ -25,7 +25,8 @@
       "policy-packs": "Paquetes de códigos de adjudicación",
       "eml": "Evaluación de alarmas EML",
       "uff": "Carga NII (WCO UFF)",
-      "diagnostics": "Mantenimiento predictivo"
+      "diagnostics": "Mantenimiento predictivo",
+      "sop": "POE de la organización"
     }
   },
   "diagnosticsExtension": {
@@ -498,5 +499,55 @@
   },
   "overflowTabs": {
     "defaultMoreLabel": "Más pestañas"
+  },
+  "sopExtension": {
+    "statusCardTitle": "POE organizacional activo y manual de triaje",
+    "uploadCardTitle": "Cargar paquete de POE organizacional (.json)",
+    "organizationLabel": "Organización:",
+    "siteLabel": "Sitio / Instalación:",
+    "revisionLabel": "Revisión:",
+    "effectiveDateLabel": "Fecha de vigencia:",
+    "fileLabel": "Archivo del paquete:",
+    "sha256Label": "SHA-256:",
+    "scenariosCountLabel": "Escenarios del manual:",
+    "dispositionCountLabel": "Guías de códigos de disposición:",
+    "downloadTemplateBtn": "Descargar plantilla inicial (.json)",
+    "exportActiveBtn": "Exportar POE activo (.json)",
+    "dropzoneHint": "Suelte un archivo oscar-sop-pack.json validado para publicar los pasos de triaje, contactos de escalamiento y ejemplos de disposición de su organización en Ayuda (?) y el Entrenador.",
+    "uploadGuidance": "Los paquetes de POE organizacional se conservan ante actualizaciones en /var/lib/oscar/extensions/sop/ y actualizan al instante el Manual de triaje en cada puesto. Restablecer devuelve el POE base sin tiempo de inactividad.",
+    "backendUnsupportedNote": "Esta versión del servidor aún no expone /sensorhub/oscar/extensions/sop (HTTP 404). Se muestra el POE base incluido; aún puede descargar la plantilla inicial y exportar el JSON activo.",
+    "previewHeading": "Vista previa interactiva del manual (lo que ven los operadores)",
+    "confirmResetTitle": "¿Restablecer el POE organizacional al valor incluido?",
+    "confirmResetBody": "OSCAR eliminará su POE personalizado y revertirá de inmediato Ayuda (?) y el Entrenador al Manual de triaje base incluido.",
+    "uploadSuccessMsg": "Paquete de POE organizacional personalizado publicado.",
+    "resetSuccessMsg": "POE organizacional base restablecido."
+  },
+  "sopPlaybook": {
+    "shippedDefaultBadge": "POE base incluido",
+    "customOrgBadge": "POE organizacional",
+    "revisionLabel": "Revisión",
+    "effectiveDateLabel": "Vigencia",
+    "scenariosHeading": "Escenarios del manual de triaje",
+    "contactsHeading": "Escalamiento y contactos",
+    "triggerLabel": "Disparador:",
+    "stepsHeading": "Lista de acciones",
+    "doNotHeading": "NO haga esto",
+    "recommendedCodesLabel": "Códigos de disposición típicos:",
+    "escalationLabel": "Escalamiento:",
+    "dispositionTableHeading": "Guía práctica de códigos de disposición (1–11)",
+    "dispositionTableSubtitle": "Use esta referencia junto al menú de Adjudicación para no confundir NORM (Código 4), Envíos declarados (Código 5), Falsas alarmas (Códigos 6–7) y Alarmas reales (Códigos 1–2).",
+    "colCode": "Código y categoría",
+    "colWhenToUse": "Cuándo usarlo",
+    "colExample": "Ejemplo práctico",
+    "colDoNotConfuse": "No confundir con",
+    "showAllScenariosBtn": "Mostrar todos los escenarios",
+    "showFocusedScenariosBtn": "Mostrar solo escenarios del taller",
+    "fallbackNotice": "Mostrando el POE base de OSCAR. Los administradores pueden publicar un POE organizacional personalizado (.json) en Extensiones en ejecución.",
+    "severityLabels": {
+      "critical": "Crítico",
+      "high": "Alta prioridad",
+      "medium": "Estándar",
+      "info": "Orientación"
+    }
   }
 }
