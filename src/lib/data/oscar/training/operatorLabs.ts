@@ -98,7 +98,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         screenshotFile: "26-dashboard-adjudication.png",
         durationEstimate: "5 min",
         showSopReference: true,
-        sopScenarioIds: ["gamma-alarm", "norm-medical-innocent"],
+        sopScenarioIds: ["gamma-point-source", "norm-and-extended", "gamma-alarm", "norm-medical-innocent"],
         sopShowDispositionTable: true,
         injectActions: [
             { scenario: "gamma_alarm" },
@@ -133,7 +133,7 @@ export const OPERATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         screenshotFile: "27-event-list.png",
         durationEstimate: "4 min",
         showSopReference: true,
-        sopScenarioIds: ["norm-medical-innocent", "neutron-alarm", "extended-occupancy"],
+        sopScenarioIds: ["norm-and-extended", "neutron-snm", "norm-medical-innocent", "neutron-alarm", "extended-occupancy"],
         injectActions: [
             { scenario: "norm_eml" },
             { scenario: "extended_occupancy" },

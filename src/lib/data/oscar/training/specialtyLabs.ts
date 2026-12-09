@@ -217,7 +217,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         screenshotFile: "61-ups-power-loss-alert-banner.png",
         durationEstimate: "4 min",
         showSopReference: true,
-        sopScenarioIds: ["ups-power-hub-offline"],
+        sopScenarioIds: ["ups-power-loss", "hub-network-offline", "ups-power-hub-offline"],
         copySnippets: [
             { value: "sudo bash oscar.sh ups status" },
         ],

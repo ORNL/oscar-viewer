@@ -513,6 +513,7 @@ export async function injectSandboxScenario(
     scenario: SandboxScenarioId,
     laneSlot: 1 | 2 = 1,
 ): Promise<{ ok: boolean; message: string }> {
+    const wireScenario = scenario === "medical_pass" ? "medical_alarm" : scenario;
     const response = await fetch(`${SANDBOX_BASE}/inject`, {
         method: "POST",
         credentials: "include",
@@ -521,7 +522,7 @@ export async function injectSandboxScenario(
             "Accept": "application/json",
             "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({ scenario, laneSlot }),
+        body: JSON.stringify({ scenario: wireScenario, laneSlot }),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
