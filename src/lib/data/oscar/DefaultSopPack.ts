@@ -95,16 +95,17 @@ export const SOP_MAX_SITE_NOTE_LENGTH = 500;
 
 const SCRIPT_OPEN_RE = /<\s*\/?\s*script\b/i;
 const HTML_TAG_RE = /<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s+[^>]*)?\/?>/;
-const HTML_COMMENT_RE = /<!--|-->/;
 const DANGEROUS_URI_RE = /(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
 const INLINE_EVENT_HANDLER_RE = /\bon(?:error|load|click|mouseover|focus|blur|input|submit|change|keydown|keyup)\s*=/i;
 
 export function containsUnsafeSopMarkup(value: string): boolean {
     if (!value) return false;
     return (
-        SCRIPT_OPEN_RE.test(value)
+        value.includes('<!--')
+        || value.includes('-->')
+        || value.includes('--!>')
+        || SCRIPT_OPEN_RE.test(value)
         || HTML_TAG_RE.test(value)
-        || HTML_COMMENT_RE.test(value)
         || DANGEROUS_URI_RE.test(value)
         || INLINE_EVENT_HANDLER_RE.test(value)
     );
