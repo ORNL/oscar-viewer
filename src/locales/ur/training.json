@@ -97,7 +97,13 @@
     "sopReferenceSummary": "ادارتی SOP اور ٹرائج پلے بک حوالہ",
     "trackSwitchConfirmPrompt": "{trackLabel} پر منتقل ہوں؟ اس سے مشقی لینز ری سیٹ ہوں گی اور فعال مشقی الارم صاف ہو جائیں گے۔",
     "trackSwitchConfirmBtn": "تبدیلی کی تصدیق کریں",
-    "academyZeroProdImpactNote": "آپ کا ذاتی OSCAR Academy کنٹینر مکمل طور پر الگ تھلگ ہے اور کبھی پروڈکشن کو متاثر نہیں کرتا۔"
+    "academyZeroProdImpactNote": "آپ کا ذاتی OSCAR Academy کنٹینر مکمل طور پر الگ تھلگ ہے اور کبھی پروڈکشن کو متاثر نہیں کرتا۔",
+    "siteFlowActiveBadge": "سائٹ بہاؤ فعال",
+    "siteFlowHiddenCount": "{count} پوشیدہ",
+    "siteFlowPromotedCount": "{count} بنیادی میں شامل",
+    "siteFlowNotesCount": "{count} نوٹ",
+    "siteProcedureNoteHeading": "سائٹ طریقہ کار نوٹ",
+    "promotedToCoreBadge": "سائٹ بنیادی"
   },
   "tracks": {
     "operator": {

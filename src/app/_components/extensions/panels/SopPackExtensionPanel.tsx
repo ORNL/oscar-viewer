@@ -28,6 +28,8 @@ import {
     exportActiveSopJson,
     fetchActiveSop,
     resetSopPack,
+    saveSopPackDocument,
+    SopTrainingFlowConfig,
     uploadSopPack,
 } from '@/lib/data/oscar/RuntimeExtensionsApi';
 import { getDefaultSopPack } from '@/lib/data/oscar/DefaultSopPack';
@@ -37,6 +39,7 @@ import {
     ExtensionSourceChip,
     FilenameDisplay,
 } from '@/app/_components/extensions/ExtensionPanelShared';
+import SopTrainingFlowEditor from '@/app/_components/extensions/panels/SopTrainingFlowEditor';
 import SopPlaybookPanel from '@/app/_components/sop/SopPlaybookPanel';
 
 export interface SopPackExtensionPanelProps {
@@ -161,10 +164,37 @@ export default function SopPackExtensionPanel({
         onSuccess(null);
         try {
             const updated = await uploadSopPack(file);
-            setActiveSop(updated);
+            setActiveSop((prev) => ({
+                ...updated,
+                siteFeatures: updated.siteFeatures ?? prev.siteFeatures,
+            }));
             onSuccess(`${sopCopy.uploadSuccessMsg} (${updated.pack.organizationName})`);
         } catch (err: any) {
             onError(err?.message || 'Unable to upload Organization SOP pack');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const handleSaveTrainingFlow = async (nextFlow: SopTrainingFlowConfig, successMsg: string) => {
+        setBusy(true);
+        onError(null);
+        onSuccess(null);
+        try {
+            const updated = await saveSopPackDocument(
+                {
+                    ...activeSop.pack,
+                    trainingFlow: nextFlow,
+                },
+                activeSop.fileName || 'organization-sop.json',
+            );
+            setActiveSop((prev) => ({
+                ...updated,
+                siteFeatures: updated.siteFeatures ?? prev.siteFeatures,
+            }));
+            onSuccess(`${successMsg} (${updated.pack.organizationName})`);
+        } catch (err: any) {
+            onError(err?.message || 'Unable to save site training flow');
         } finally {
             setBusy(false);
         }
@@ -344,6 +374,13 @@ export default function SopPackExtensionPanel({
                     </Card>
                 </Grid>
             </Grid>
+
+            <SopTrainingFlowEditor
+                language={language}
+                activeSop={activeSop}
+                busy={busy || uploading}
+                onSaveTrainingFlow={handleSaveTrainingFlow}
+            />
 
             <Box>
                 <Typography variant="h6" component="h2" sx={{ mb: 1.25, fontWeight: 700 }}>

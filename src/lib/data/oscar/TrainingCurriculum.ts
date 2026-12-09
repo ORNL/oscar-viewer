@@ -26,9 +26,17 @@ import { OPERATOR_TRAINING_LABS } from "@/lib/data/oscar/training/operatorLabs";
 import { SUPERVISOR_TRAINING_LABS } from "@/lib/data/oscar/training/supervisorLabs";
 import { ADMINISTRATOR_TRAINING_LABS } from "@/lib/data/oscar/training/administratorLabs";
 import { SPECIALTY_TRAINING_LABS } from "@/lib/data/oscar/training/specialtyLabs";
+import {
+    OPTIONAL_TRAINING_MODULES,
+    resolveEffectiveCurriculum,
+    ResolvedTrainingCurriculum,
+    ResolvedTrainingLab,
+} from "@/lib/data/oscar/training/flowResolver";
 import type { SandboxTrackId } from "@/lib/data/oscar/TrainingSandboxApi";
 
 export type {
+    ResolvedTrainingCurriculum,
+    ResolvedTrainingLab,
     TrainingCoachUiStrings,
     TrainingCopySnippet,
     TrainingInjectAction,
@@ -40,7 +48,12 @@ export type {
     TrainingTrackDefinition,
 };
 
-export { getLocalizedTrainingLab, hasSavedCustomDashboardLayout };
+export {
+    getLocalizedTrainingLab,
+    hasSavedCustomDashboardLayout,
+    OPTIONAL_TRAINING_MODULES,
+    resolveEffectiveCurriculum,
+};
 
 export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
     const raw = getLoadedTrainingPack(locale).coachUi;
@@ -188,6 +201,15 @@ export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
             interpolateTemplate(str("trackSwitchConfirmPrompt"), { trackLabel }),
         trackSwitchConfirmBtn: str("trackSwitchConfirmBtn"),
         academyZeroProdImpactNote: str("academyZeroProdImpactNote"),
+        siteFlowActiveBadge: str("siteFlowActiveBadge"),
+        siteFlowHiddenCount: (count) =>
+            interpolateTemplate(str("siteFlowHiddenCount"), { count }),
+        siteFlowPromotedCount: (count) =>
+            interpolateTemplate(str("siteFlowPromotedCount"), { count }),
+        siteFlowNotesCount: (count) =>
+            interpolateTemplate(str("siteFlowNotesCount"), { count }),
+        siteProcedureNoteHeading: str("siteProcedureNoteHeading"),
+        promotedToCoreBadge: str("promotedToCoreBadge"),
     };
 }
 

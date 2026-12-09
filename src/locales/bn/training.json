@@ -97,7 +97,13 @@
     "sopReferenceSummary": "সংস্থা SOP ও ট্রায়াজ প্লেবুক রেফারেন্স",
     "trackSwitchConfirmPrompt": "{trackLabel}-এ স্যুইচ করবেন? এতে অনুশীলন লেন রিসেট হবে এবং সক্রিয় সিমুলেটেড অ্যালার্ম মুছে যাবে।",
     "trackSwitchConfirmBtn": "স্যুইচ নিশ্চিত করুন",
-    "academyZeroProdImpactNote": "আপনার ব্যক্তিগত OSCAR Academy কন্টেইনার সম্পূর্ণ বিচ্ছিন্ন এবং কখনোই প্রোডাকশন স্পর্শ করে না।"
+    "academyZeroProdImpactNote": "আপনার ব্যক্তিগত OSCAR Academy কন্টেইনার সম্পূর্ণ বিচ্ছিন্ন এবং কখনোই প্রোডাকশন স্পর্শ করে না।",
+    "siteFlowActiveBadge": "সাইট প্রবাহ সক্রিয়",
+    "siteFlowHiddenCount": "{count}টি লুকানো",
+    "siteFlowPromotedCount": "{count}টি উন্নীত",
+    "siteFlowNotesCount": "{count}টি নোট",
+    "siteProcedureNoteHeading": "সাইট প্রক্রিয়া নোট",
+    "promotedToCoreBadge": "সাইট মূল"
   },
   "tracks": {
     "operator": {

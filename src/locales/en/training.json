@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Organization SOP & Triage Playbook Reference",
     "trackSwitchConfirmPrompt": "Switch to {trackLabel}? This resets practice lanes and clears active simulated alarms.",
     "trackSwitchConfirmBtn": "Confirm Switch",
-    "academyZeroProdImpactNote": "Your personal OSCAR Academy container is completely isolated and never touches production."
+    "academyZeroProdImpactNote": "Your personal OSCAR Academy container is completely isolated and never touches production.",
+    "siteFlowActiveBadge": "Site Flow Active",
+    "siteFlowHiddenCount": "{count} hidden",
+    "siteFlowPromotedCount": "{count} promoted",
+    "siteFlowNotesCount": "{count} note(s)",
+    "siteProcedureNoteHeading": "Site Procedure Note",
+    "promotedToCoreBadge": "Site Core"
   },
   "tracks": {
     "operator": {

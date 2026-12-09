@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.3.9 — 2026-12-08
+
+### Added & Fixed
+- **Pluggable Organization SOP & Customizable Site Training Flow (`ORNL/oscar-viewer#134`, `#135`):** Added the 9th Runtime Extension domain (**Organization SOP**, `/extensions?tab=sop`) with `SopPackExtensionPanel`, `SopPlaybookPanel` (surfaced in **Help (`?`) -> Triage Playbook & Org SOP** and inline in Training Coach Labs `1.4`, `1.5`, and `S.9`), and the point-and-click **Customize Site Training Flow** editor (`SopTrainingFlowEditor` + `flowResolver.ts`) allowing organizations to hide non-applicable labs (such as Cargo X-Ray WCO UFF `op-5`), promote site-mandatory specialty modules into core tracks, toggle auto-hiding for disabled site features, and attach plain-text per-lab **Site Procedure Notes** with live `TrainingCoachDock` and Completion Record PDF enforcement.
+- **Consumer-Grade Core + Specialty Academy Redesign & UX Fixes (`ORNL/oscar-viewer#134`):** Reorganized all 23 labs into a 30-second Welcome Primer + 4 tracks (**Operator Core** `5`, **Supervisor Core** `4`, **Admin Core** `5`, **Optional Specialty** `9` including **S.9 UPS Power-Loss & Offline Drill**) across all 11 languages (`4,265` localized strings), enforced true interactive `0`-preverified boot state, fixed Lab `1.3` `/lane-view` `DemoLane01` auto-selection, `sup-health` distinct spotlight labels, route/cross-track completion persistence, Completion Record PDF trainee prefill & backtick stripping, 1440px/Split-Pane Admin layout fit, and Academy-mode copy hygiene.
+
 ## 4.3.8 — 2026-12-08
 
 ### Fixed

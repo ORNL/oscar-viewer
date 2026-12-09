@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Справка по СОП организации и памятке триажа",
     "trackSwitchConfirmPrompt": "Переключиться на «{trackLabel}»? Учебные полосы будут сброшены, а активные учебные тревоги очищены.",
     "trackSwitchConfirmBtn": "Подтвердить переход",
-    "academyZeroProdImpactNote": "Ваш личный контейнер OSCAR Academy полностью изолирован и никогда не затрагивает рабочую среду."
+    "academyZeroProdImpactNote": "Ваш личный контейнер OSCAR Academy полностью изолирован и никогда не затрагивает рабочую среду.",
+    "siteFlowActiveBadge": "Программа объекта активна",
+    "siteFlowHiddenCount": "{count} скрыто",
+    "siteFlowPromotedCount": "{count} в базовом",
+    "siteFlowNotesCount": "{count} прим.",
+    "siteProcedureNoteHeading": "Примечание по процедуре объекта",
+    "promotedToCoreBadge": "Базовый объекта"
   },
   "tracks": {
     "operator": {

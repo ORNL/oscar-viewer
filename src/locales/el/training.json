@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Αναφορά SOP οργανισμού & εγχειριδίου διαλογής",
     "trackSwitchConfirmPrompt": "Αλλαγή σε {trackLabel}; Θα επαναφερθούν οι λωρίδες εξάσκησης και θα καθαριστούν οι ενεργοί προσομοιωμένοι συναγερμοί.",
     "trackSwitchConfirmBtn": "Επιβεβαίωση αλλαγής",
-    "academyZeroProdImpactNote": "Το προσωπικό σας κοντέινερ OSCAR Academy είναι πλήρως απομονωμένο και δεν αγγίζει ποτέ την παραγωγή."
+    "academyZeroProdImpactNote": "Το προσωπικό σας κοντέινερ OSCAR Academy είναι πλήρως απομονωμένο και δεν αγγίζει ποτέ την παραγωγή.",
+    "siteFlowActiveBadge": "Ενεργή ροή εγκατάστασης",
+    "siteFlowHiddenCount": "{count} κρυφά",
+    "siteFlowPromotedCount": "{count} προωθημένα",
+    "siteFlowNotesCount": "{count} σημείωση/εις",
+    "siteProcedureNoteHeading": "Σημείωση διαδικασίας εγκατάστασης",
+    "promotedToCoreBadge": "Βασικό εγκατάστασης"
   },
   "tracks": {
     "operator": {
