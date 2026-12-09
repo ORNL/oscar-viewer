@@ -74,13 +74,18 @@ function formatContainerRuntimeLabel(
     t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
     const normalized = raw.trim().toLowerCase();
-    if (normalized === "wsl-native" || normalized === "oscar-linux") {
+    if (normalized === "wsl-native" || normalized === "windows-wsl-native" || normalized === "oscar-linux") {
         return t("diagHostRuntimeWslNative");
     }
-    if (normalized === "docker-desktop") {
+    if (normalized === "docker-desktop" || normalized === "windows-docker-desktop") {
         return t("diagHostRuntimeDockerDesktop");
     }
-    if (normalized === "docker-ce" || normalized === "linux-docker-ce" || normalized === "docker") {
+    if (
+        normalized === "linux-dockerd"
+        || normalized === "docker-ce"
+        || normalized === "linux-docker-ce"
+        || normalized === "docker"
+    ) {
         return t("diagHostRuntimeLinuxDockerCe");
     }
     return raw.trim();
