@@ -25,6 +25,8 @@ import {
 import { OPERATOR_TRAINING_LABS } from "@/lib/data/oscar/training/operatorLabs";
 import { SUPERVISOR_TRAINING_LABS } from "@/lib/data/oscar/training/supervisorLabs";
 import { ADMINISTRATOR_TRAINING_LABS } from "@/lib/data/oscar/training/administratorLabs";
+import { SPECIALTY_TRAINING_LABS } from "@/lib/data/oscar/training/specialtyLabs";
+import type { SandboxTrackId } from "@/lib/data/oscar/TrainingSandboxApi";
 
 export type {
     TrainingCoachUiStrings,
@@ -169,6 +171,23 @@ export function getTrainingCoachUi(locale: Locale): TrainingCoachUiStrings {
         academyResetConfirmBtn: str("academyResetConfirmBtn"),
         academyEndConfirmBtn: str("academyEndConfirmBtn"),
         academyCancelActionBtn: str("academyCancelActionBtn"),
+        welcomeTitle: str("welcomeTitle"),
+        welcomeStep1Title: str("welcomeStep1Title"),
+        welcomeStep1Desc: str("welcomeStep1Desc"),
+        welcomeStep2Title: str("welcomeStep2Title"),
+        welcomeStep2Desc: str("welcomeStep2Desc"),
+        welcomeStep3Title: str("welcomeStep3Title"),
+        welcomeStep3Desc: str("welcomeStep3Desc"),
+        welcomePickTrackLabel: str("welcomePickTrackLabel"),
+        welcomeDismissBtn: str("welcomeDismissBtn"),
+        welcomeReopenBtn: str("welcomeReopenBtn"),
+        watchVideoCtaLabel: (badge, duration) =>
+            interpolateTemplate(str("watchVideoCtaLabel"), { badge, duration }),
+        sopReferenceSummary: str("sopReferenceSummary"),
+        trackSwitchConfirmPrompt: (trackLabel) =>
+            interpolateTemplate(str("trackSwitchConfirmPrompt"), { trackLabel }),
+        trackSwitchConfirmBtn: str("trackSwitchConfirmBtn"),
+        academyZeroProdImpactNote: str("academyZeroProdImpactNote"),
     };
 }
 
@@ -196,7 +215,7 @@ function createTrackFieldProxy(
     });
 }
 
-function makeTrack(id: "operator" | "supervisor" | "administrator"): TrainingTrackDefinition {
+function makeTrack(id: SandboxTrackId): TrainingTrackDefinition {
     return {
         id,
         shortLabel: createTrackFieldProxy(id, "shortLabel"),
@@ -210,12 +229,14 @@ export const TRAINING_TRACKS: readonly TrainingTrackDefinition[] = [
     makeTrack("operator"),
     makeTrack("supervisor"),
     makeTrack("administrator"),
+    makeTrack("specialty"),
 ];
 
 export const TRAINING_LABS: readonly TrainingLabDefinition[] = [
     ...OPERATOR_TRAINING_LABS,
     ...SUPERVISOR_TRAINING_LABS,
     ...ADMINISTRATOR_TRAINING_LABS,
+    ...SPECIALTY_TRAINING_LABS,
 ];
 
 export function getTrainingLabsForLocale(locale: Locale): TrainingLabDefinition[] {

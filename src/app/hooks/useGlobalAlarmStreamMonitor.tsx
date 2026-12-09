@@ -14,6 +14,8 @@ import {RootState} from "@/lib/state/Store";
 import {selectLaneMap} from "@/lib/state/OSCARLaneSlice";
 import {
     attachLiveAlarmEvent,
+    dismissAllLiveAlarms,
+    dismissLiveAlarm,
     markLiveAlarmCleared,
     pruneExpiredLiveAlarms,
     reportLiveAlarm,
@@ -21,6 +23,7 @@ import {
     setAlarmTrigger,
     updateLiveAlarmEventId,
 } from "@/lib/state/EventDataSlice";
+import {OSCAR_SANDBOX_LANES_EVENT} from "@/lib/data/oscar/TrainingSandboxApi";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {
     acquireSharedConnection,
@@ -170,6 +173,30 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
         }, 1_000);
         return () => window.clearInterval(timer);
     }, [dispatch, hasLatchedClearedAlarms]);
+
+    // Clear stale active alarm banners immediately whenever Training Sandbox
+    // re-stages or resets its lanes (e.g. switching from Track 2 -> Track 3).
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const onSandboxLanesChanged = () => {
+            dispatch(dismissAllLiveAlarms());
+            dispatch(setAlarmTrigger(false));
+        };
+        window.addEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxLanesChanged);
+        return () => {
+            window.removeEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxLanesChanged);
+        };
+    }, [dispatch]);
+
+    // Dismiss alarms targeting lanes that were removed from an active laneMap.
+    useEffect(() => {
+        if (activeLiveAlarms.length === 0 || laneMap.size === 0) return;
+        for (const alarm of activeLiveAlarms) {
+            if (!laneMap.has(alarm.laneName)) {
+                dispatch(dismissLiveAlarm(alarm.laneName));
+            }
+        }
+    }, [activeLiveAlarms, dispatch, laneMap]);
 
     useEffect(() => {
         const owner = ownerRef.current!;

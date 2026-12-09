@@ -25,7 +25,8 @@
       "policy-packs": "निर्णय नीति पैक",
       "eml": "EML अलार्म मूल्यांकन",
       "uff": "कार्गो NII (WCO UFF)",
-      "diagnostics": "पूर्वानुमानित रखरखाव"
+      "diagnostics": "पूर्वानुमानित रखरखाव",
+      "sop": "संस्था SOP"
     }
   },
   "diagnosticsExtension": {
@@ -498,5 +499,55 @@
   },
   "overflowTabs": {
     "defaultMoreLabel": "अधिक टैब"
+  },
+  "sopExtension": {
+    "statusCardTitle": "सक्रिय संस्था SOP और ट्रायेज प्लेबुक",
+    "uploadCardTitle": "संस्था SOP पैक (.json) अपलोड करें",
+    "organizationLabel": "संस्था:",
+    "siteLabel": "साइट / सुविधा:",
+    "revisionLabel": "संस्करण:",
+    "effectiveDateLabel": "प्रभावी तिथि:",
+    "fileLabel": "पैकेज फ़ाइल:",
+    "sha256Label": "SHA-256:",
+    "scenariosCountLabel": "प्लेबुक परिदृश्य:",
+    "dispositionCountLabel": "निपटान कोड मार्गदर्शिकाएँ:",
+    "downloadTemplateBtn": "प्रारंभिक टेम्पलेट डाउनलोड करें (.json)",
+    "exportActiveBtn": "सक्रिय SOP निर्यात करें (.json)",
+    "dropzoneHint": "सहायता (?) और प्रशिक्षण कोच में अपनी संस्था के ट्रायेज चरण, एस्केलेशन संपर्क और निपटान उदाहरण प्रकाशित करने के लिए मान्य oscar-sop-pack.json फ़ाइल छोड़ें।",
+    "uploadGuidance": "संस्था SOP पैक /var/lib/oscar/extensions/sop/ में अपग्रेड-सुरक्षित रहते हैं और प्रत्येक वर्कस्टेशन पर लाइव प्लेबुक तुरंत अपडेट करते हैं। रीसेट करने पर बिना डाउनटाइम डिफ़ॉल्ट SOP बहाल होता है।",
+    "backendUnsupportedNote": "यह बैकएंड संस्करण अभी /sensorhub/oscar/extensions/sop (HTTP 404) उपलब्ध नहीं कराता। डिफ़ॉल्ट बेसलाइन SOP दिखाया जा रहा है; आप फिर भी टेम्पलेट डाउनलोड और सक्रिय JSON निर्यात कर सकते हैं।",
+    "previewHeading": "लाइव इंटरैक्टिव प्लेबुक पूर्वावलोकन (ऑपरेटरों को क्या दिखता है)",
+    "confirmResetTitle": "संस्था SOP को डिफ़ॉल्ट पर रीसेट करें?",
+    "confirmResetBody": "OSCAR आपका कस्टम संस्था SOP हटा देगा और सहायता (?) तथा प्रशिक्षण कोच को तुरंत डिफ़ॉल्ट ट्रायेज प्लेबुक पर वापस लाएगा।",
+    "uploadSuccessMsg": "कस्टम संस्था SOP पैक प्रकाशित हो गया।",
+    "resetSuccessMsg": "डिफ़ॉल्ट बेसलाइन संस्था SOP बहाल हो गया।"
+  },
+  "sopPlaybook": {
+    "shippedDefaultBadge": "डिफ़ॉल्ट बेसलाइन SOP",
+    "customOrgBadge": "कस्टम संस्था SOP",
+    "revisionLabel": "संस्करण",
+    "effectiveDateLabel": "प्रभावी",
+    "scenariosHeading": "ट्रायेज प्लेबुक परिदृश्य",
+    "contactsHeading": "एस्केलेशन और संपर्क",
+    "triggerLabel": "ट्रिगर:",
+    "stepsHeading": "कार्रवाई चेकलिस्ट",
+    "doNotHeading": "ऐसा न करें",
+    "recommendedCodesLabel": "सामान्य निपटान कोड:",
+    "escalationLabel": "एस्केलेशन:",
+    "dispositionTableHeading": "निपटान कोड (1–11) व्यावहारिक गाइड",
+    "dispositionTableSubtitle": "NORM (कोड 4), घोषित शिपमेंट (कोड 5), गलत अलार्म (कोड 6–7) और वास्तविक अलार्म (कोड 1–2) में भ्रम से बचने के लिए इस तालिका का उपयोग करें।",
+    "colCode": "कोड और श्रेणी",
+    "colWhenToUse": "कब उपयोग करें",
+    "colExample": "व्यावहारिक उदाहरण",
+    "colDoNotConfuse": "इससे भ्रमित न हों",
+    "showAllScenariosBtn": "सभी परिदृश्य दिखाएँ",
+    "showFocusedScenariosBtn": "केवल लैब परिदृश्य दिखाएँ",
+    "fallbackNotice": "OSCAR का डिफ़ॉल्ट बेसलाइन SOP दिखाया जा रहा है। प्रशासक रनटाइम एक्सटेंशन में कस्टम संस्था SOP (.json) प्रकाशित कर सकते हैं।",
+    "severityLabels": {
+      "critical": "गंभीर",
+      "high": "उच्च प्राथमिकता",
+      "medium": "मानक",
+      "info": "मार्गदर्शन"
+    }
   }
 }

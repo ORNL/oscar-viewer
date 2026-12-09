@@ -73,9 +73,9 @@
     --coach-focus: var(--coach-focus-light);
 
     color-scheme: light dark;
-    inline-size: 420px;
+    inline-size: clamp(360px, 26.5vw, 400px);
     max-inline-size: 100vw;
-    flex: 0 0 420px;
+    flex: 0 0 clamp(360px, 26.5vw, 400px);
     min-inline-size: 0;
     border-inline-start: 1px solid var(--coach-edge-border);
     background-color: var(--coach-bg);
@@ -272,6 +272,69 @@
     color: var(--coach-role-text);
     font-size: 0.74rem;
     line-height: 1.38;
+}
+
+.oscar-coach-welcome-card {
+    padding: 11px 12px;
+    margin-block-end: 12px;
+    border-radius: 8px;
+    background-color: var(--coach-surface);
+    border: 1px solid var(--coach-role-border);
+    color: var(--coach-text);
+    min-inline-size: 0;
+}
+
+.oscar-coach-welcome-steps {
+    display: grid;
+    gap: 6px;
+    margin-block: 8px 10px;
+}
+
+.oscar-coach-welcome-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background-color: var(--coach-surface-subtle);
+    border: 1px solid var(--coach-border-subtle);
+    min-inline-size: 0;
+}
+
+.oscar-coach-welcome-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 999px;
+    background-color: var(--coach-progress-fill);
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-block-start: 1px;
+}
+
+.oscar-training-coach-aside[data-color-scheme="light"] .oscar-coach-welcome-step-num {
+    color: #ffffff;
+}
+
+.oscar-coach-track-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-block-end: 10px;
+    min-inline-size: 0;
+}
+
+.oscar-coach-track-confirm {
+    padding: 9px 10px;
+    margin-block-end: 10px;
+    border-radius: 8px;
+    background-color: var(--coach-warn-bg);
+    border: 1px solid var(--coach-warn-border);
+    color: var(--coach-warn-text);
 }
 
 .oscar-coach-accordion {

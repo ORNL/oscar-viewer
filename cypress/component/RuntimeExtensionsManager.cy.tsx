@@ -840,9 +840,9 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
                 .and('have.attr', 'data-testid')
                 .and('match', /^ext-more-item-/);
 
-            // End jumps to the last overflowed item (Predictive Maintenance)
+            // End jumps to the last overflowed item (Organization SOP)
             cy.focused().type('{end}');
-            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-diagnostics');
+            cy.focused().should('have.attr', 'data-testid', 'ext-more-item-sop');
 
             // Escape closes menu and restores focus to the ⋯ trigger button
             cy.focused().type('{esc}');
@@ -1623,6 +1623,109 @@ describe('RuntimeExtensionsManager & PMTiles Helpers', () => {
 
             cy.wait('@uploadOcrFail');
             cy.get('[role="alert"]').should('be.visible').and('contain.text', 'Invalid OCR manifest checksum');
+        });
+
+        it('manages Organization SOP packs (upload, live playbook preview, reset confirmation, and graceful 404 fallback)', () => {
+            cy.intercept('GET', '**/oscar/extensions/status', {
+                statusCode: 200,
+                body: MOCK_STATUS,
+            }).as('extStatus');
+
+            const customPack = {
+                schema: 'org.oscar.sop-pack',
+                schemaVersion: 1,
+                organizationName: 'Port of Harbor Customs Authority',
+                siteName: 'North Container Terminal',
+                revision: 'Rev 2026.4',
+                effectiveDate: '2026-12-01',
+                summary: 'Terminal-specific radiation portal triage steps.',
+                contacts: [
+                    { role: 'Shift Duty Officer', channel: 'VHF Ch. 16 / Ext. 4401', hours: '24/7' },
+                ],
+                scenarios: [
+                    {
+                        id: 'gamma-alarm',
+                        title: 'Gamma Point-Source Alarm',
+                        severity: 'high',
+                        trigger: 'Gamma CPS above NSIGMA',
+                        steps: ['Verify 5 retained frames', 'Divert to Secondary Bay B'],
+                        doNot: ['Do NOT clear without secondary RIID scan'],
+                        recommendedCodes: [1, 3, 4],
+                        escalation: 'Notify Shift Duty Officer on VHF Ch. 16.',
+                    },
+                ],
+                dispositionGuidance: [
+                    {
+                        code: 3,
+                        category: 'Innocent',
+                        label: 'Medical Isotope Found',
+                        whenToUse: 'Confirmed medical radioisotope in passenger.',
+                        example: 'Tc-99m cardiac stress test',
+                        doNotConfuseWith: 'Industrial point sources (Code 1/2)',
+                    },
+                ],
+            };
+
+            cy.intercept('GET', '**/oscar/extensions/sop', {
+                statusCode: 404,
+                body: { error: 'Not Found' },
+            }).as('getSopFallback');
+
+            cy.intercept('POST', '**/oscar/extensions/sop*', {
+                statusCode: 200,
+                body: {
+                    activeSource: 'custom',
+                    customActive: true,
+                    fileName: 'harbor-sop.json',
+                    sha256: 'deadbeef1234',
+                    pack: customPack,
+                },
+            }).as('uploadSop');
+
+            cy.intercept('DELETE', '**/oscar/extensions/sop', {
+                statusCode: 200,
+                body: { activeSource: 'builtin', customActive: false },
+            }).as('resetSop');
+
+            cy.mount(
+                <LanguageProvider>
+                    <RuntimeExtensionsManager />
+                </LanguageProvider>
+            );
+
+            cy.wait(['@sessionMe', '@extStatus']);
+            cy.get('[data-testid="ext-tab-sop"]').click();
+            cy.wait('@getSopFallback');
+
+            // Graceful 404 fallback renders shipped baseline SOP & preview cleanly
+            cy.get('[data-testid="sop-extension-panel"]').should('be.visible');
+            cy.get('[data-testid="sop-backend-fallback-alert"]').should('be.visible');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'OSCAR Standardized Baseline');
+            cy.get('[data-testid="ext-sop-live-preview"]').should('be.visible');
+            cy.get('[data-testid="ext-sop-download-template-btn"]').should('be.visible');
+            cy.get('[data-testid="ext-sop-export-active-btn"]').should('be.visible');
+
+            // Uploading a validated custom SOP updates status card and live preview immediately
+            cy.get('[data-testid="ext-sop-upload-input"]').selectFile(
+                {
+                    contents: Cypress.Buffer.from(JSON.stringify(customPack)),
+                    fileName: 'harbor-sop.json',
+                    mimeType: 'application/json',
+                },
+                { force: true }
+            );
+            cy.wait('@uploadSop');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'Port of Harbor Customs Authority');
+            cy.get('[data-testid="ext-sop-live-preview"]')
+                .should('contain.text', 'Port of Harbor Customs Authority')
+                .and('contain.text', 'VHF Ch. 16 / Ext. 4401')
+                .and('contain.text', 'Do NOT clear without secondary RIID scan');
+
+            // Reset opens native <dialog> confirmation and reverts to shipped default
+            cy.get('[data-testid="ext-sop-reset-btn"]').should('be.visible').click();
+            cy.get('[data-testid="ext-sop-confirm-reset-btn"]').should('be.visible').click();
+            cy.wait('@resetSop');
+            cy.get('[data-testid="sop-status-org-name"]').should('contain.text', 'OSCAR Standardized Baseline');
         });
     });
 });

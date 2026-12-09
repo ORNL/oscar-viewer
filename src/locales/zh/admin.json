@@ -25,7 +25,8 @@
       "policy-packs": "研判策略包",
       "eml": "EML 报警评估",
       "uff": "货物 NII (WCO UFF)",
-      "diagnostics": "预测性维护"
+      "diagnostics": "预测性维护",
+      "sop": "机构标准操作规程 (SOP)"
     }
   },
   "diagnosticsExtension": {
@@ -498,5 +499,55 @@
   },
   "overflowTabs": {
     "defaultMoreLabel": "更多选项卡"
+  },
+  "sopExtension": {
+    "statusCardTitle": "当前生效的机构 SOP 与分诊操作手册",
+    "uploadCardTitle": "上传机构 SOP 包 (.json)",
+    "organizationLabel": "所属机构：",
+    "siteLabel": "站点 / 设施：",
+    "revisionLabel": "修订版本：",
+    "effectiveDateLabel": "生效日期：",
+    "fileLabel": "包文件名：",
+    "sha256Label": "SHA-256：",
+    "scenariosCountLabel": "分诊情景数：",
+    "dispositionCountLabel": "处置代码指南数：",
+    "downloadTemplateBtn": "下载初始模板 (.json)",
+    "exportActiveBtn": "导出当前 SOP (.json)",
+    "dropzoneHint": "拖放通过架构校验的 oscar-sop-pack.json 文件，将贵机构的分诊步骤、升级联系人及处置示例实时发布至帮助 (?) 与培训教练。",
+    "uploadGuidance": "机构 SOP 包持久化保存在 /var/lib/oscar/extensions/sop/ 中，升级无损并立即同步至所有工作站。重置后可零停机恢复 OSCAR 内置基线 SOP。",
+    "backendUnsupportedNote": "当前后端版本尚未开放 /sensorhub/oscar/extensions/sop（HTTP 404）。当前显示内置基线 SOP，您仍可下载模板或导出当前 JSON。",
+    "previewHeading": "实时交互式手册预览（操作员所见内容）",
+    "confirmResetTitle": "将机构 SOP 重置为内置默认值？",
+    "confirmResetBody": "OSCAR 将移除自定义机构 SOP 覆盖配置，并立即将帮助 (?) 和培训教练恢复为内置基线分诊手册。",
+    "uploadSuccessMsg": "已发布自定义机构 SOP 包。",
+    "resetSuccessMsg": "已恢复内置基线机构 SOP。"
+  },
+  "sopPlaybook": {
+    "shippedDefaultBadge": "内置默认 SOP",
+    "customOrgBadge": "自定义机构 SOP",
+    "revisionLabel": "修订版",
+    "effectiveDateLabel": "生效日期",
+    "scenariosHeading": "分诊操作情景",
+    "contactsHeading": "升级与联系人",
+    "triggerLabel": "触发条件：",
+    "stepsHeading": "操作检查清单",
+    "doNotHeading": "严禁操作",
+    "recommendedCodesLabel": "常用处置代码：",
+    "escalationLabel": "升级路径：",
+    "dispositionTableHeading": "处置代码 (1–11) 实用指南",
+    "dispositionTableSubtitle": "在研判下拉框旁参照此表，避免混淆 NORM（代码 4）、已申报放射源货物（代码 5）、误报（代码 6–7）与真实/屏蔽威胁报警（代码 1–2）。",
+    "colCode": "代码与类别",
+    "colWhenToUse": "适用场景",
+    "colExample": "实际示例",
+    "colDoNotConfuse": "切勿混淆",
+    "showAllScenariosBtn": "显示全部情景",
+    "showFocusedScenariosBtn": "仅显示本实验情景",
+    "fallbackNotice": "当前显示 OSCAR 内置基线 SOP。管理员可在「运行时扩展」中发布自定义机构 SOP (.json)。",
+    "severityLabels": {
+      "critical": "严重",
+      "high": "高优先级",
+      "medium": "标准",
+      "info": "指引"
+    }
   }
 }

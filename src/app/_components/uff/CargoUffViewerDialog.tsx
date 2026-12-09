@@ -49,6 +49,7 @@ import {
 } from '@/lib/data/oscar/Tiff16Decoder';
 import { parseLocalUffFile, readLocalUffEntryBytes } from '@/lib/data/oscar/UffClientArchive';
 import { buildNodeBucketBaseUrl, VehiclePassProfileSample } from '@/lib/data/oscar/VehicleSearch';
+import { dispatchTrainingInteraction } from '@/lib/data/oscar/training/interactions';
 
 export interface CargoUffViewerDialogProps {
     open: boolean;
@@ -238,6 +239,12 @@ export default function CargoUffViewerDialog({
     const [windowRange, setWindowRange] = useState<[number, number]>([800, 62000]);
     const [logMode, setLogMode] = useState(false);
     const [invertPolarity, setInvertPolarity] = useState(false);
+
+    useEffect(() => {
+        if (open) {
+            dispatchTrainingInteraction({ type: 'cargo-xray-opened' });
+        }
+    }, [open]);
     const [highZStrip, setHighZStrip] = useState(false);
     const [showHemd, setShowHemd] = useState(true);
     const [hemdOpacity, setHemdOpacity] = useState(0.55);
