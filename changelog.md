@@ -1,6 +1,11 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.1 — 2026-12-09
+
+### Release Alignment
+- Aligned OSCAR Viewer release version metadata with **OSCAR 4.4.1** (Windows headless `OSCAR-Linux` runtime parity patch and fast preflight volume estimation). Includes `ORNL/oscar-viewer#139` (`ScadaHealthAndN42Guards.cy.tsx` domain filename hygiene).
+
 ## 4.4.0 (Gelato) — 2026-12-09
 
 ### Added & Fixed
