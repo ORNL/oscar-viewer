@@ -97,7 +97,13 @@
     "sopReferenceSummary": "مرجع SOP المؤسسية ودليل الفرز",
     "trackSwitchConfirmPrompt": "التبديل إلى {trackLabel}؟ سيؤدي ذلك إلى إعادة تهيئة مسارات التدريب ومسح الإنذارات المحاكاة النشطة.",
     "trackSwitchConfirmBtn": "تأكيد التبديل",
-    "academyZeroProdImpactNote": "حاوية OSCAR Academy الشخصية الخاصة بك معزولة تمامًا ولا تمس البيئة الإنتاجية أبدًا."
+    "academyZeroProdImpactNote": "حاوية OSCAR Academy الشخصية الخاصة بك معزولة تمامًا ولا تمس البيئة الإنتاجية أبدًا.",
+    "siteFlowActiveBadge": "مسار الموقع نشط",
+    "siteFlowHiddenCount": "{count} مخفي",
+    "siteFlowPromotedCount": "{count} مُرقّى",
+    "siteFlowNotesCount": "{count} ملاحظة",
+    "siteProcedureNoteHeading": "ملاحظة إجراء الموقع",
+    "promotedToCoreBadge": "أساسي الموقع"
   },
   "tracks": {
     "operator": {

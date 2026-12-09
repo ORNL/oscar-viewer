@@ -97,7 +97,13 @@
     "sopReferenceSummary": "संस्था SOP और ट्रायेज प्लेबुक संदर्भ",
     "trackSwitchConfirmPrompt": "{trackLabel} पर स्विच करें? इससे अभ्यास लेन रीसेट होंगी और सक्रिय सिम्युलेटेड अलार्म साफ़ होंगे।",
     "trackSwitchConfirmBtn": "स्विच की पुष्टि करें",
-    "academyZeroProdImpactNote": "आपका निजी OSCAR Academy कंटेनर पूरी तरह अलग है और कभी उत्पादन प्रणाली को नहीं छूता।"
+    "academyZeroProdImpactNote": "आपका निजी OSCAR Academy कंटेनर पूरी तरह अलग है और कभी उत्पादन प्रणाली को नहीं छूता।",
+    "siteFlowActiveBadge": "साइट प्रवाह सक्रिय",
+    "siteFlowHiddenCount": "{count} छिपे",
+    "siteFlowPromotedCount": "{count} मुख्य में शामिल",
+    "siteFlowNotesCount": "{count} नोट",
+    "siteProcedureNoteHeading": "साइट प्रक्रिया नोट",
+    "promotedToCoreBadge": "साइट मुख्य"
   },
   "tracks": {
     "operator": {

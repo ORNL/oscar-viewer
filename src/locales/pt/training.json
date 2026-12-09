@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Referência de SOP organizacional e guia de triagem",
     "trackSwitchConfirmPrompt": "Trocar para {trackLabel}? Isso redefine as pistas de prática e limpa alarmes simulados ativos.",
     "trackSwitchConfirmBtn": "Confirmar troca",
-    "academyZeroProdImpactNote": "Seu contêiner pessoal da OSCAR Academy é totalmente isolado e jamais toca a produção."
+    "academyZeroProdImpactNote": "Seu contêiner pessoal da OSCAR Academy é totalmente isolado e jamais toca a produção.",
+    "siteFlowActiveBadge": "Fluxo do local ativo",
+    "siteFlowHiddenCount": "{count} oculto(s)",
+    "siteFlowPromotedCount": "{count} promovido(s)",
+    "siteFlowNotesCount": "{count} nota(s)",
+    "siteProcedureNoteHeading": "Nota de procedimento do local",
+    "promotedToCoreBadge": "Essencial do local"
   },
   "tracks": {
     "operator": {

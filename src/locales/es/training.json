@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Referencia del POE organizacional y manual de triaje",
     "trackSwitchConfirmPrompt": "¿Cambiar a {trackLabel}? Esto restablece los carriles de práctica y limpia las alarmas simuladas.",
     "trackSwitchConfirmBtn": "Confirmar cambio",
-    "academyZeroProdImpactNote": "Su contenedor personal de OSCAR Academy está totalmente aislado y nunca afecta a producción."
+    "academyZeroProdImpactNote": "Su contenedor personal de OSCAR Academy está totalmente aislado y nunca afecta a producción.",
+    "siteFlowActiveBadge": "Flujo del sitio activo",
+    "siteFlowHiddenCount": "{count} oculto(s)",
+    "siteFlowPromotedCount": "{count} promovido(s)",
+    "siteFlowNotesCount": "{count} nota(s)",
+    "siteProcedureNoteHeading": "Nota de procedimiento del sitio",
+    "promotedToCoreBadge": "Básico del sitio"
   },
   "tracks": {
     "operator": {

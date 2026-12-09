@@ -97,7 +97,13 @@
     "sopReferenceSummary": "Référence SOP d’organisation et guide de triage",
     "trackSwitchConfirmPrompt": "Passer à {trackLabel} ? Cela réinitialise les voies de pratique et efface les alarmes simulées actives.",
     "trackSwitchConfirmBtn": "Confirmer",
-    "academyZeroProdImpactNote": "Votre conteneur personnel OSCAR Academy est entièrement isolé et ne touche jamais la production."
+    "academyZeroProdImpactNote": "Votre conteneur personnel OSCAR Academy est entièrement isolé et ne touche jamais la production.",
+    "siteFlowActiveBadge": "Parcours du site actif",
+    "siteFlowHiddenCount": "{count} masqué(s)",
+    "siteFlowPromotedCount": "{count} promu(s)",
+    "siteFlowNotesCount": "{count} note(s)",
+    "siteProcedureNoteHeading": "Consigne locale du site",
+    "promotedToCoreBadge": "Essentiel du site"
   },
   "tracks": {
     "operator": {

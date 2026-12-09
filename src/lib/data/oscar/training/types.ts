@@ -224,6 +224,12 @@ export interface TrainingCoachUiStrings {
     trackSwitchConfirmPrompt: (trackLabel: string) => string;
     trackSwitchConfirmBtn: string;
     academyZeroProdImpactNote: string;
+    siteFlowActiveBadge: string;
+    siteFlowHiddenCount: (count: number) => string;
+    siteFlowPromotedCount: (count: number) => string;
+    siteFlowNotesCount: (count: number) => string;
+    siteProcedureNoteHeading: string;
+    promotedToCoreBadge: string;
 }
 
 function countPagesInParsedLayout(parsed: unknown): number {

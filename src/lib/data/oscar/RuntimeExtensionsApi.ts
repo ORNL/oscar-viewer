@@ -15,6 +15,8 @@ import {
     SopExtensionStatus,
     SopScenario,
     SopSeverity,
+    SopSiteFeatures,
+    SopTrainingFlowConfig,
     validateSopPackCandidate,
 } from '@/lib/data/oscar/DefaultSopPack';
 
@@ -26,6 +28,8 @@ export type {
     SopExtensionStatus,
     SopScenario,
     SopSeverity,
+    SopSiteFeatures,
+    SopTrainingFlowConfig,
 };
 
 export type ExtensionDomain =
@@ -714,6 +718,61 @@ export async function uploadSopPack(file: File): Promise<ActiveSopResponse> {
     const body = await parseJsonOrThrow<Record<string, unknown>>(
         res,
         'Unable to upload Organization SOP pack'
+    );
+    notifySopUpdated();
+    if (body && (body.pack || body.scenarios || body.organizationName)) {
+        return normalizeActiveSopResponse(body, true);
+    }
+    return fetchActiveSop();
+}
+
+/**
+ * Validates and persists a structured Organization SOP document directly as JSON
+ * via `POST /sensorhub/oscar/extensions/sop?fileName=...` (used by the point-and-click
+ * Site Training Flow customizer in `/extensions?tab=sop`).
+ */
+export async function saveSopPackDocument(
+    pack: OrganizationSopPack,
+    fileName = 'organization-sop.json'
+): Promise<ActiveSopResponse> {
+    const validation = validateSopPackCandidate(pack);
+    if ('error' in validation) {
+        throw new Error(validation.error);
+    }
+    const cleanFileName = fileName.trim().toLowerCase().endsWith('.json')
+        ? fileName.trim()
+        : 'organization-sop.json';
+    const serialized = JSON.stringify(validation.pack, null, 2);
+
+    const params = new URLSearchParams({ fileName: cleanFileName });
+    let res = await requestExtensionsEndpoint(`/sop?${params.toString()}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'OSCAR-Viewer',
+            'X-File-Name': cleanFileName,
+        },
+        body: serialized,
+    });
+    if (res && res.status === 405) {
+        res = await requestExtensionsEndpoint(`/sop/upload?${params.toString()}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'OSCAR-Viewer',
+                'X-File-Name': cleanFileName,
+            },
+            body: serialized,
+        });
+    }
+    if (!res || res.status === 404) {
+        throw new Error(
+            'This OSCAR server release does not yet support saving custom Organization SOP packs (/sensorhub/oscar/extensions/sop returned 404). Upgrade OSCAR to publish site-wide SOP and Training Flow overrides.'
+        );
+    }
+    const body = await parseJsonOrThrow<Record<string, unknown>>(
+        res,
+        'Unable to save Organization SOP pack'
     );
     notifySopUpdated();
     if (body && (body.pack || body.scenarios || body.organizationName)) {

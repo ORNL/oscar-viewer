@@ -33,6 +33,8 @@ import MoreTimeRoundedIcon from "@mui/icons-material/MoreTimeRounded";
 import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRounded";
 import TipsAndUpdatesRoundedIcon from "@mui/icons-material/TipsAndUpdatesRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import PolicyRoundedIcon from "@mui/icons-material/PolicyRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import {
     PLATFORM_ICONS,
@@ -41,6 +43,12 @@ import {
     triggerPlatformSpotlight,
 } from "@/app/_components/common/PlatformIcons";
 import SopPlaybookPanel from "@/app/_components/sop/SopPlaybookPanel";
+import { getDefaultSopPack } from "@/lib/data/oscar/DefaultSopPack";
+import {
+    ActiveSopResponse,
+    fetchActiveSop,
+    OSCAR_SOP_UPDATED_EVENT,
+} from "@/lib/data/oscar/RuntimeExtensionsApi";
 import {
     getVideoGuideBySlug,
     getVideoGuideCaptionTracks,
@@ -71,6 +79,8 @@ import {
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import {
     getTrainingLabsForLocale,
+    resolveEffectiveCurriculum,
+    ResolvedTrainingLab,
     TRAINING_COACH_UI,
     TRAINING_TRACKS,
     TrainingLabDefinition,
@@ -164,13 +174,63 @@ export default function TrainingCoachDock({
     const verification = status.verification ?? EMPTY_VERIFICATION;
 
     const localizedLabs = React.useMemo(() => getTrainingLabsForLocale(locale), [locale]);
+    const [activeSop, setActiveSop] = React.useState<ActiveSopResponse>(() => ({
+        activeSource: "builtin",
+        customActive: false,
+        backendSupported: true,
+        pack: getDefaultSopPack(),
+    }));
+
+    React.useEffect(() => {
+        let cancelled = false;
+        let controller: AbortController | null = null;
+        const loadSop = () => {
+            controller?.abort();
+            controller = new AbortController();
+            fetchActiveSop({ signal: controller.signal })
+                .then((res) => {
+                    if (!cancelled) {
+                        setActiveSop(res);
+                    }
+                })
+                .catch(() => {
+                    // Fallback already handled inside fetchActiveSop
+                });
+        };
+        loadSop();
+        const onSopUpdated = () => loadSop();
+        if (typeof window !== "undefined") {
+            window.addEventListener(OSCAR_SOP_UPDATED_EVENT, onSopUpdated);
+        }
+        return () => {
+            cancelled = true;
+            controller?.abort();
+            if (typeof window !== "undefined") {
+                window.removeEventListener(OSCAR_SOP_UPDATED_EVENT, onSopUpdated);
+            }
+        };
+    }, []);
+
+    const effectiveCurriculum = React.useMemo(
+        () =>
+            resolveEffectiveCurriculum(
+                TRAINING_TRACKS,
+                localizedLabs,
+                activeSop.pack.trainingFlow,
+                activeSop.siteFeatures,
+            ),
+        [activeSop.pack.trainingFlow, activeSop.siteFeatures, localizedLabs],
+    );
+    const effectiveTracks = effectiveCurriculum.tracks;
+    const effectiveLabs = effectiveCurriculum.labs;
+
     const [selectedTrack, setSelectedTrack] = React.useState<SandboxTrackId>(() => {
         const saved = loadSavedSelectedTrack();
         return saved ?? status.activeTrack ?? "operator";
     });
     const trackLabs = React.useMemo(
-        () => localizedLabs.filter((lab) => lab.trackId === selectedTrack),
-        [localizedLabs, selectedTrack],
+        () => effectiveLabs.filter((lab) => lab.trackId === selectedTrack),
+        [effectiveLabs, selectedTrack],
     );
     const [selectedLabId, setSelectedLabId] = React.useState<string>(() => {
         const saved = loadSavedSelectedLabId();
@@ -368,6 +428,12 @@ export default function TrainingCoachDock({
     }, [shouldPollHost, pendingHostAction, refresherMode, onStatusUpdated, onRefreshRequested]);
 
     React.useEffect(() => {
+        if (effectiveTracks.length > 0 && !effectiveTracks.some((t) => t.id === selectedTrack)) {
+            setSelectedTrack(effectiveTracks[0]!.id);
+        }
+    }, [effectiveTracks, selectedTrack]);
+
+    React.useEffect(() => {
         if (!trackLabs.some((l) => l.id === selectedLabId) && trackLabs.length > 0) {
             setSelectedLabId(trackLabs[0].id);
         }
@@ -377,8 +443,8 @@ export default function TrainingCoachDock({
     // ONLY after initial boot hydration (never announce pre-verified items on boot).
     React.useEffect(() => {
         if (refresherMode) return;
-        const newlyVerified: TrainingLabDefinition[] = [];
-        for (const lab of localizedLabs) {
+        const newlyVerified: ResolvedTrainingLab[] = [];
+        for (const lab of effectiveLabs) {
             const nowVerified = lab.isAutoVerified(verification, interactions);
             if (nowVerified && !previouslyVerifiedRef.current.has(lab.id)) {
                 previouslyVerifiedRef.current.add(lab.id);
@@ -409,10 +475,10 @@ export default function TrainingCoachDock({
             }
         }
         bootHydratedRef.current = true;
-    }, [interactions, localizedLabs, refresherMode, verification, ui.verifiedBadgeLabel]);
+    }, [effectiveLabs, interactions, refresherMode, verification, ui.verifiedBadgeLabel]);
 
-    const activeLab: TrainingLabDefinition =
-        trackLabs.find((l) => l.id === selectedLabId) ?? trackLabs[0] ?? localizedLabs[0];
+    const activeLab: ResolvedTrainingLab =
+        trackLabs.find((l) => l.id === selectedLabId) ?? trackLabs[0] ?? effectiveLabs[0];
     const activeLabIndex = trackLabs.findIndex((l) => l.id === activeLab.id);
     const nextLabInTrack =
         activeLabIndex >= 0 && activeLabIndex + 1 < trackLabs.length
@@ -420,7 +486,7 @@ export default function TrainingCoachDock({
             : null;
 
     const activeTrackDef =
-        TRAINING_TRACKS.find((t) => t.id === selectedTrack) ?? TRAINING_TRACKS[0];
+        effectiveTracks.find((t) => t.id === selectedTrack) ?? effectiveTracks[0] ?? TRAINING_TRACKS[0];
     const videoGuide = getVideoGuideBySlug(activeLab.videoGuideSlug);
     const coachVideoRef = React.useRef<HTMLVideoElement | null>(null);
 
@@ -465,8 +531,23 @@ export default function TrainingCoachDock({
     );
 
     const completedInTrackCount = trackLabs.filter(isLabDone).length;
-    const completedOverallCount = localizedLabs.filter(isLabDone).length;
+    const completedOverallCount = effectiveLabs.filter(isLabDone).length;
     const showWelcomePrimer = welcomeForcedOpen || (!welcomeDismissed && completedOverallCount === 0);
+
+    const siteFlowSummaryLabel = React.useMemo(() => {
+        if (!effectiveCurriculum.isCustomized) return "";
+        const parts: string[] = [ui.siteFlowActiveBadge];
+        if (effectiveCurriculum.hiddenLabIds.length > 0) {
+            parts.push(ui.siteFlowHiddenCount(effectiveCurriculum.hiddenLabIds.length));
+        }
+        if (effectiveCurriculum.promotedLabIds.length > 0) {
+            parts.push(ui.siteFlowPromotedCount(effectiveCurriculum.promotedLabIds.length));
+        }
+        if (effectiveCurriculum.siteNotesCount > 0) {
+            parts.push(ui.siteFlowNotesCount(effectiveCurriculum.siteNotesCount));
+        }
+        return parts.join(" · ");
+    }, [effectiveCurriculum, ui]);
 
     const handleDismissWelcome = () => {
         setWelcomeDismissed(true);
@@ -642,7 +723,7 @@ export default function TrainingCoachDock({
     const executeTrackSwitch = async (trackId: SandboxTrackId) => {
         setPendingTrackSwitch(null);
         setSelectedTrack(trackId);
-        const firstLab = localizedLabs.find((l) => l.trackId === trackId);
+        const firstLab = effectiveLabs.find((l) => l.trackId === trackId);
         if (firstLab) {
             activateLabAndSyncRoute(firstLab);
         }
@@ -1022,7 +1103,7 @@ export default function TrainingCoachDock({
         setBusyAction(true);
         setFeedbackBanner(null);
         try {
-            const submissions: CompletedLabSubmission[] = localizedLabs.filter(isLabDone).map((lab) => ({
+            const submissions: CompletedLabSubmission[] = effectiveLabs.filter(isLabDone).map((lab) => ({
                 trackId: lab.trackId,
                 labId: lab.badge,
                 title: stripMarkdownAndIconTokens(lab.title),
@@ -1566,8 +1647,8 @@ export default function TrainingCoachDock({
                             {ui.welcomePickTrackLabel}
                         </Typography>
                         <div className="oscar-coach-track-grid" style={{ marginBlockEnd: 0 }}>
-                            {TRAINING_TRACKS.map((track) => {
-                                const count = localizedLabs.filter((l) => l.trackId === track.id).length;
+                            {effectiveTracks.map((track) => {
+                                const count = effectiveLabs.filter((l) => l.trackId === track.id).length;
                                 return (
                                     <Button
                                         key={`welcome-${track.id}`}
@@ -1601,11 +1682,23 @@ export default function TrainingCoachDock({
                     </section>
                 )}
 
+                {effectiveCurriculum.isCustomized && (
+                    <div className="oscar-coach-flow-badge-row">
+                        <span
+                            className="oscar-coach-flow-badge"
+                            data-testid="training-flow-customized-badge"
+                        >
+                            <TuneRoundedIcon sx={{ fontSize: 14, flexShrink: 0 }} aria-hidden="true" />
+                            <span>{siteFlowSummaryLabel}</span>
+                        </span>
+                    </div>
+                )}
+
                 {/* 4-Track Role & Optional Specialty Switcher */}
                 <div className="oscar-coach-track-grid">
-                    {TRAINING_TRACKS.map((track) => {
+                    {effectiveTracks.map((track) => {
                         const selected = track.id === selectedTrack;
-                        const labsInTrack = localizedLabs.filter((l) => l.trackId === track.id);
+                        const labsInTrack = effectiveLabs.filter((l) => l.trackId === track.id);
                         const doneInTrack = labsInTrack.filter(isLabDone).length;
                         return (
                             <Button
@@ -1638,7 +1731,7 @@ export default function TrainingCoachDock({
                 </div>
 
                 {pendingTrackSwitch && (() => {
-                    const targetTrack = TRAINING_TRACKS.find((t) => t.id === pendingTrackSwitch);
+                    const targetTrack = effectiveTracks.find((t) => t.id === pendingTrackSwitch);
                     const targetLabel = targetTrack?.shortLabel[locale] ?? targetTrack?.shortLabel.en ?? pendingTrackSwitch;
                     return (
                         <div className="oscar-coach-track-confirm" data-testid="training-track-switch-confirm">
@@ -1696,7 +1789,7 @@ export default function TrainingCoachDock({
                         <span id={trackProgressLabelId}>
                             {ui.trackProgressLabel(completedInTrackCount, trackLabs.length)}
                         </span>
-                        <span>{ui.overallProgressLabel(completedOverallCount, localizedLabs.length)}</span>
+                        <span>{ui.overallProgressLabel(completedOverallCount, effectiveLabs.length)}</span>
                     </div>
                     <progress
                         className="oscar-coach-progress"
@@ -1753,16 +1846,32 @@ export default function TrainingCoachDock({
                     }}
                 >
                     <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                        <Chip
-                            size="small"
-                            label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
-                            sx={{
-                                fontWeight: 700,
-                                bgcolor: isDark ? "#0c324a" : "#e0f2fe",
-                                color: isDark ? "#7dd3fc" : "#0369a1",
-                                height: 22,
-                            }}
-                        />
+                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                            <Chip
+                                size="small"
+                                label={`${ui.labBadgePrefix} ${activeLab.badge} · ${activeLab.durationEstimate}`}
+                                sx={{
+                                    fontWeight: 700,
+                                    bgcolor: isDark ? "#0c324a" : "#e0f2fe",
+                                    color: isDark ? "#7dd3fc" : "#0369a1",
+                                    height: 22,
+                                }}
+                            />
+                            {activeLab.promotedToCore && (
+                                <Chip
+                                    size="small"
+                                    label={ui.promotedToCoreBadge}
+                                    data-testid="training-lab-promoted-badge"
+                                    sx={{
+                                        fontWeight: 700,
+                                        height: 22,
+                                        fontSize: "0.68rem",
+                                        bgcolor: isDark ? "#14532d" : "#dcfce7",
+                                        color: isDark ? "#bbf7d0" : "#14532d",
+                                    }}
+                                />
+                            )}
+                        </Stack>
                         <Chip
                             size="small"
                             icon={isLabDone(activeLab) ? <CheckCircleRoundedIcon fontSize="small" /> : undefined}
@@ -1788,6 +1897,22 @@ export default function TrainingCoachDock({
                             {renderInlineCode(activeLab.title)}
                         </Typography>
                     </Stack>
+
+                    {activeLab.siteNote && (
+                        <div
+                            className="oscar-coach-site-note"
+                            role="note"
+                            data-testid="training-lab-site-note"
+                        >
+                            <div className="oscar-coach-site-note-heading">
+                                <PolicyRoundedIcon sx={{ fontSize: 15, flexShrink: 0 }} aria-hidden="true" />
+                                <span>
+                                    {ui.siteProcedureNoteHeading} · {activeSop.pack.organizationName}
+                                </span>
+                            </div>
+                            <p className="oscar-coach-site-note-body">{activeLab.siteNote}</p>
+                        </div>
+                    )}
 
                     <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
                         {activeLab.splitPaneAdmin ? (
@@ -2085,6 +2210,7 @@ export default function TrainingCoachDock({
                         <div className="oscar-coach-accordion-body">
                             <SopPlaybookPanel
                                 compact
+                                sopResponse={activeSop}
                                 focusScenarioIds={activeLab.sopScenarioIds}
                                 defaultOpenDispositionTable={Boolean(activeLab.sopShowDispositionTable)}
                                 testId="coach-sop-playbook"

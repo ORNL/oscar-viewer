@@ -97,7 +97,13 @@
     "sopReferenceSummary": "机构 SOP 与分诊操作手册参考",
     "trackSwitchConfirmPrompt": "切换到「{trackLabel}」？这会重置练习通道并清除当前模拟报警。",
     "trackSwitchConfirmBtn": "确认切换",
-    "academyZeroProdImpactNote": "您的个人 OSCAR Academy 容器完全隔离，绝不会触及生产系统。"
+    "academyZeroProdImpactNote": "您的个人 OSCAR Academy 容器完全隔离，绝不会触及生产系统。",
+    "siteFlowActiveBadge": "站点流程已启用",
+    "siteFlowHiddenCount": "{count} 项隐藏",
+    "siteFlowPromotedCount": "{count} 项提升",
+    "siteFlowNotesCount": "{count} 条说明",
+    "siteProcedureNoteHeading": "站点操作说明",
+    "promotedToCoreBadge": "站点核心"
   },
   "tracks": {
     "operator": {

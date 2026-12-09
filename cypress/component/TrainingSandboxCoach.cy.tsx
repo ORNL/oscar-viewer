@@ -21,10 +21,14 @@ import LaneViewReducer from "../../src/lib/state/LaneViewSlice";
 import PageLayoutReducer from "../../src/lib/state/PageLayoutSlice";
 import {
     getLocalizedTrainingLab,
+    OPTIONAL_TRAINING_MODULES,
+    resolveEffectiveCurriculum,
     TRAINING_COACH_UI,
     TRAINING_LABS,
     TRAINING_TRACKS,
 } from "../../src/lib/data/oscar/TrainingCurriculum";
+import { validateSopPackCandidate } from "../../src/lib/data/oscar/DefaultSopPack";
+import { OSCAR_SOP_UPDATED_EVENT } from "../../src/lib/data/oscar/RuntimeExtensionsApi";
 import {
     endAcademySession,
     getOrCreateSandboxTabId,
@@ -1907,5 +1911,263 @@ describe("Hands-On Training Sandbox Coach, Curriculum & Help Launcher", () => {
             .and("contain.text", "Medical Isotope Found")
             .and("contain.text", "NORM Found")
             .and("contain.text", "Do NOT");
+    });
+
+    it("enforces Organization SOP trainingFlow (hide op-5, promote op-4 to 1.6, op-2 site note, filtered PDF) and autoHideDisabledFeatures", () => {
+        // 1. Pure flowResolver & validateSopPackCandidate invariants
+        expect(OPTIONAL_TRAINING_MODULES).to.have.length(9);
+        expect(OPTIONAL_TRAINING_MODULES[0].labId).to.equal("op-5");
+
+        const allHidden = resolveEffectiveCurriculum(TRAINING_TRACKS, TRAINING_LABS, {
+            autoHideDisabledFeatures: false,
+            hiddenLabIds: TRAINING_LABS.map((l) => l.id),
+            promotedSpecialtyLabIds: [],
+            siteNotesByLabId: {},
+        });
+        expect(allHidden.labs.length, "safeguard keeps at least op-0 visible").to.be.at.least(1);
+        expect(allHidden.labs[0].id).to.equal("op-0");
+
+        const noSpecialty = resolveEffectiveCurriculum(TRAINING_TRACKS, TRAINING_LABS, {
+            autoHideDisabledFeatures: false,
+            hiddenLabIds: OPTIONAL_TRAINING_MODULES.map((m) => m.labId),
+            promotedSpecialtyLabIds: [],
+            siteNotesByLabId: {},
+        });
+        expect(noSpecialty.tracks.map((t) => t.id)).to.deep.equal([
+            "operator",
+            "supervisor",
+            "administrator",
+        ]);
+
+        const xssCheck = validateSopPackCandidate({
+            organizationName: "Test Port",
+            scenarios: [{ id: "s1", title: "S1", steps: ["Do X"] }],
+            trainingFlow: {
+                autoHideDisabledFeatures: false,
+                hiddenLabIds: [],
+                promotedSpecialtyLabIds: [],
+                siteNotesByLabId: { "op-2": "<script>alert(1)</script>" },
+            },
+        });
+        expect(xssCheck.valid).to.equal(false);
+
+        const inequalityCheck = validateSopPackCandidate({
+            organizationName: "Test Port",
+            scenarios: [{ id: "s1", title: "S1", steps: ["Do X"] }],
+            trainingFlow: {
+                autoHideDisabledFeatures: false,
+                hiddenLabIds: ["op-5"],
+                promotedSpecialtyLabIds: ["op-4"],
+                siteNotesByLabId: { "op-2": "Divert gamma > 500 cps in < 30 s to Bay 2." },
+            },
+        });
+        expect(inequalityCheck.valid).to.equal(true);
+
+        // 2. Full TrainingCoachDock enforcement with custom trainingFlow + PDF payload check
+        // Pre-seed op-5 as completed in localStorage to prove hidden labs are STILL excluded from PDF & progress!
+        window.localStorage.setItem(
+            "oscar.training.completedLabs.v1",
+            JSON.stringify({ "op-5": "completed" }),
+        );
+
+        cy.intercept("GET", "**/oscar/extensions/sop", {
+            statusCode: 200,
+            body: {
+                activeSource: "custom",
+                customActive: true,
+                siteFeatures: { cargoUffEnabled: true },
+                pack: {
+                    schema: "org.oscar.sop-pack",
+                    version: 1,
+                    packId: "port-flow-sop",
+                    organizationName: "Port of Harbor Authority",
+                    revision: "2.0",
+                    effectiveDate: "2026-12-01",
+                    summary: "Site SOP with customized training flow.",
+                    contacts: [],
+                    scenarios: [],
+                    dispositionGuidance: [],
+                    trainingFlow: {
+                        autoHideDisabledFeatures: false,
+                        hiddenLabIds: ["op-5"],
+                        promotedSpecialtyLabIds: ["op-4"],
+                        siteNotesByLabId: {
+                            "op-2": "Divert gamma alarms over 500 cps to Bay 2.",
+                        },
+                    },
+                },
+            },
+        }).as("getCustomFlowSop");
+
+        let capturedCertBody: any = null;
+        cy.intercept("POST", "/sensorhub/oscar/sandbox/certificate", (req) => {
+            capturedCertBody = req.body;
+            req.reply({
+                statusCode: 200,
+                headers: { "content-type": "application/pdf" },
+                body: "%PDF-1.4\n%%EOF",
+            });
+        }).as("downloadCert");
+
+        const sandboxStatus: SandboxActiveStatus = {
+            sandboxMode: true,
+            watermark: SANDBOX_WATERMARK_TEXT,
+            activeTrack: "operator",
+            remainingSeconds: 7000,
+            ttlMinutes: 120,
+            verification: {
+                configuredLaneCount: 1,
+                onlineLaneCount: 1,
+                lanesWithCameraCount: 1,
+                lanesWithOcrCount: 1,
+                operationalViewCount: 1,
+                totalOccupancies: 1,
+                gammaAlarmCount: 1,
+                neutronAlarmCount: 0,
+                emlCode9999Count: 0,
+                extendedCode9998Count: 0,
+                activeFaultOrTamper: false,
+                operatorAdjudicatedCount: 0,
+                adjudicatedWithEvidenceCount: 0,
+                adjudicatedWithVehicleIdCount: 0,
+                multiPassVehicleCount: 0,
+                generatedReportCount: 0,
+                offlineMapActive: false,
+                policyPackActive: false,
+                cargoUffEnabled: true,
+                cargoUffIndexedCount: 1,
+            },
+        };
+
+        const darkTheme = getTheme("dark");
+        cy.mount(
+            <ThemeProvider theme={darkTheme}>
+                <LanguageProvider>
+                    <TrainingCoachDock
+                        status={sandboxStatus}
+                        activePathname="/"
+                        onStatusUpdated={() => {}}
+                        onRefreshRequested={() => {}}
+                        onNavigateRoute={() => {}}
+                        splitAdminOpen={false}
+                        onToggleSplitAdmin={() => {}}
+                        onMinimize={() => {}}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        cy.wait("@getCustomFlowSop");
+
+        // Customized badge & adjusted counts (22 total, 6 Operator Core, 7 Optional Specialty; hidden op-5 ignored in 0/22!)
+        cy.get('[data-testid="training-flow-customized-badge"]')
+            .should("be.visible")
+            .and("contain.text", "Site Flow Active")
+            .and("contain.text", "1 hidden")
+            .and("contain.text", "1 promoted");
+        cy.get('[data-testid="training-track-progress"]')
+            .should("contain.text", "0 of 6")
+            .and("contain.text", "0/22");
+        cy.get('[data-testid="training-track-btn-operator"]').should("contain.text", "0/6");
+        cy.get('[data-testid="training-track-btn-specialty"]').should("contain.text", "0/7");
+
+        // op-4 (Vehicle OCR) is promoted into Operator Core as Lab 1.6
+        cy.get('[data-testid="training-lab-chip-op-4"]')
+            .should("be.visible")
+            .and("contain.text", "1.6")
+            .click();
+        cy.get('[data-testid="training-active-lab-card"]').should("contain.text", "Lab 1.6");
+        cy.get('[data-testid="training-lab-promoted-badge"]').should("be.visible");
+        cy.get('[data-testid="training-manual-complete-btn"]').click();
+
+        // Selecting Lab 1.4 (op-2) renders the high-contrast Site Procedure Note callout (>= 7:1 WCAG AAA in dark mode)
+        cy.get('[data-testid="training-lab-chip-op-2"]').click();
+        cy.get('[data-testid="training-lab-site-note"]')
+            .should("be.visible")
+            .and("contain.text", "Port of Harbor Authority")
+            .and("contain.text", "Divert gamma alarms over 500 cps to Bay 2.")
+            .then(($note) => {
+                const parseRgb = (c: string): [number, number, number] => {
+                    const m = c.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+                    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+                };
+                const lum = ([r, g, b]: [number, number, number]) => {
+                    const ch = [r, g, b].map((v) => {
+                        const s = v / 255;
+                        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+                    });
+                    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+                };
+                const ratio = (c1: [number, number, number], c2: [number, number, number]) => {
+                    const l1 = lum(c1);
+                    const l2 = lum(c2);
+                    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                };
+                const bg = parseRgb(window.getComputedStyle($note[0]).backgroundColor);
+                const bodyEl = $note.find(".oscar-coach-site-note-body")[0] ?? $note[0];
+                const fg = parseRgb(window.getComputedStyle(bodyEl).color);
+                expect(ratio(fg, bg), "dark-mode site procedure note WCAG AAA contrast").to.be.at.least(7.0);
+            });
+        cy.get('[data-testid="training-manual-complete-btn"]').click();
+
+        // Overall progress is now 2/22 (hidden op-5 is excluded even though pre-seeded in storage)
+        cy.get('[data-testid="training-track-progress"]').should("contain.text", "2/22");
+
+        // Verify Specialty track excludes BOTH op-5 (hidden) and op-4 (promoted to Operator Core)
+        cy.get('[data-testid="training-track-btn-specialty"]').click();
+        cy.get('[data-testid="training-lab-chip-op-5"]').should("not.exist");
+        cy.get('[data-testid="training-lab-chip-op-4"]').should("not.exist");
+        cy.get('[data-testid="training-lab-chip-adm-mobile-detectors"]').should("contain.text", "S.1");
+
+        // Download Completion Record PDF -> excludes hidden op-5 and reports promoted op-4 under operator 1.6
+        cy.get('[data-testid="training-download-certificate-btn"]').click();
+        cy.wait("@downloadCert").then(() => {
+            expect(capturedCertBody.completedLabs).to.have.length(2);
+            const badges = capturedCertBody.completedLabs.map((l: any) => `${l.trackId}:${l.labId}`);
+            expect(badges).to.deep.equal(["operator:1.4", "operator:1.6"]);
+            expect(JSON.stringify(capturedCertBody.completedLabs)).to.not.include("Cargo X-Ray");
+        });
+
+        // 3. Live OSCAR_SOP_UPDATED_EVENT switches to autoHideDisabledFeatures + cargoUffEnabled=false
+        cy.intercept("GET", "**/oscar/extensions/sop", {
+            statusCode: 200,
+            body: {
+                activeSource: "custom",
+                customActive: true,
+                siteFeatures: { cargoUffEnabled: false },
+                pack: {
+                    schema: "org.oscar.sop-pack",
+                    version: 1,
+                    packId: "auto-hide-sop",
+                    organizationName: "No-UFF Gate Site",
+                    revision: "1.0",
+                    effectiveDate: "2026-12-01",
+                    summary: "Auto-hide disabled UFF",
+                    contacts: [],
+                    scenarios: [],
+                    dispositionGuidance: [],
+                    trainingFlow: {
+                        autoHideDisabledFeatures: true,
+                        hiddenLabIds: [],
+                        promotedSpecialtyLabIds: [],
+                        siteNotesByLabId: {},
+                    },
+                },
+            },
+        }).as("getAutoHideSop");
+
+        cy.window().then((win) => {
+            win.dispatchEvent(new CustomEvent(OSCAR_SOP_UPDATED_EVENT));
+        });
+        cy.wait("@getAutoHideSop");
+
+        // op-5 is auto-hidden while op-4 returns to Optional Specialty (S.1), total = 22, Specialty = 8
+        cy.get('[data-testid="training-flow-customized-badge"]')
+            .should("be.visible")
+            .and("contain.text", "1 hidden");
+        cy.get('[data-testid="training-track-btn-operator"]').should("contain.text", "1/5");
+        cy.get('[data-testid="training-track-btn-specialty"]').should("contain.text", "1/8");
+        cy.get('[data-testid="training-lab-chip-op-5"]').should("not.exist");
+        cy.get('[data-testid="training-lab-chip-op-4"]').should("be.visible").and("contain.text", "S.1");
     });
 });

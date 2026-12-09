@@ -32,6 +32,17 @@ export interface SopDispositionGuideEntry {
     doNotConfuseWith?: string;
 }
 
+export interface SopTrainingFlowConfig {
+    autoHideDisabledFeatures: boolean;
+    hiddenLabIds: string[];
+    promotedSpecialtyLabIds: string[];
+    siteNotesByLabId: Record<string, string>;
+}
+
+export interface SopSiteFeatures {
+    cargoUffEnabled?: boolean;
+}
+
 export interface OrganizationSopPack {
     schema: string;
     version: number;
@@ -44,6 +55,7 @@ export interface OrganizationSopPack {
     contacts: SopEscalationContact[];
     scenarios: SopScenario[];
     dispositionGuidance: SopDispositionGuideEntry[];
+    trainingFlow?: SopTrainingFlowConfig;
     notes?: string;
 }
 
@@ -55,6 +67,9 @@ export interface SopExtensionStatus {
     organizationName?: string;
     revision?: string;
     effectiveDate?: string;
+    trainingFlowCustomized?: boolean;
+    hiddenLabCount?: number;
+    promotedLabCount?: number;
     loadedAt?: string | null;
     lastError?: string;
 }
@@ -67,10 +82,52 @@ export interface ActiveSopResponse {
     loadedAt?: string | null;
     lastError?: string;
     backendSupported: boolean;
+    siteFeatures?: SopSiteFeatures;
     pack: OrganizationSopPack;
 }
 
 export const SOP_PACK_SCHEMA = 'org.oscar.sop-pack';
+export const SOP_LAB_ID_PATTERN = /^[a-z0-9-]{2,64}$/;
+export const SOP_MAX_HIDDEN_LABS = 22;
+export const SOP_MAX_PROMOTED_LABS = 16;
+export const SOP_MAX_SITE_NOTES_BY_LAB = 32;
+export const SOP_MAX_SITE_NOTE_LENGTH = 500;
+
+const SCRIPT_OPEN_RE = /<\s*\/?\s*script\b/i;
+const HTML_TAG_RE = /<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s+[^>]*)?\/?>/;
+const HTML_COMMENT_RE = /<!--|-->/;
+const DANGEROUS_URI_RE = /(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
+const INLINE_EVENT_HANDLER_RE = /\bon(?:error|load|click|mouseover|focus|blur|input|submit|change|keydown|keyup)\s*=/i;
+
+export function containsUnsafeSopMarkup(value: string): boolean {
+    if (!value) return false;
+    return (
+        SCRIPT_OPEN_RE.test(value)
+        || HTML_TAG_RE.test(value)
+        || HTML_COMMENT_RE.test(value)
+        || DANGEROUS_URI_RE.test(value)
+        || INLINE_EVENT_HANDLER_RE.test(value)
+    );
+}
+
+export function getDefaultTrainingFlow(): SopTrainingFlowConfig {
+    return {
+        autoHideDisabledFeatures: false,
+        hiddenLabIds: [],
+        promotedSpecialtyLabIds: [],
+        siteNotesByLabId: {},
+    };
+}
+
+export function isTrainingFlowCustomized(flow?: SopTrainingFlowConfig | null): boolean {
+    if (!flow) return false;
+    return (
+        flow.autoHideDisabledFeatures === true
+        || flow.hiddenLabIds.length > 0
+        || flow.promotedSpecialtyLabIds.length > 0
+        || Object.keys(flow.siteNotesByLabId).length > 0
+    );
+}
 
 export const SHIPPED_DEFAULT_SOP_PACK: OrganizationSopPack = {
     schema: SOP_PACK_SCHEMA,
@@ -323,6 +380,12 @@ export const SHIPPED_DEFAULT_SOP_PACK: OrganizationSopPack = {
             doNotConfuseWith: 'Always include full explanatory notes and incident/ticket references — never leave blank.',
         },
     ],
+    trainingFlow: {
+        autoHideDisabledFeatures: false,
+        hiddenLabIds: [],
+        promotedSpecialtyLabIds: [],
+        siteNotesByLabId: {},
+    },
     notes: 'Administrators can customize every scenario, contact channel, and disposition example by uploading an Organization SOP Pack (.json) in Runtime Extensions -> Organization SOP.',
 };
 
@@ -337,6 +400,7 @@ export function getDefaultSopPack(): OrganizationSopPack {
             recommendedCodes: s.recommendedCodes ? [...s.recommendedCodes] : undefined,
         })),
         dispositionGuidance: SHIPPED_DEFAULT_SOP_PACK.dispositionGuidance.map((d) => ({ ...d })),
+        trainingFlow: getDefaultTrainingFlow(),
     };
 }
 
@@ -359,6 +423,70 @@ function normalizeSeverity(value: unknown): SopSeverity {
     if (raw === 'warn' || raw === 'warning') return 'medium';
     if (raw === 'error' || raw === 'urgent') return 'critical';
     return 'medium';
+}
+
+export function normalizeSopTrainingFlow(raw: unknown): SopTrainingFlowConfig {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return getDefaultTrainingFlow();
+    }
+    const obj = raw as Record<string, unknown>;
+    const autoHideDisabledFeatures = obj.autoHideDisabledFeatures === true;
+
+    const hiddenSet = new Set<string>();
+    if (Array.isArray(obj.hiddenLabIds)) {
+        for (const item of obj.hiddenLabIds) {
+            if (typeof item !== 'string') continue;
+            const id = item.trim();
+            if (SOP_LAB_ID_PATTERN.test(id)) {
+                hiddenSet.add(id);
+                if (hiddenSet.size >= SOP_MAX_HIDDEN_LABS) break;
+            }
+        }
+    }
+
+    const promotedSet = new Set<string>();
+    if (Array.isArray(obj.promotedSpecialtyLabIds)) {
+        for (const item of obj.promotedSpecialtyLabIds) {
+            if (typeof item !== 'string') continue;
+            const id = item.trim();
+            if (SOP_LAB_ID_PATTERN.test(id) && !hiddenSet.has(id)) {
+                promotedSet.add(id);
+                if (promotedSet.size >= SOP_MAX_PROMOTED_LABS) break;
+            }
+        }
+    }
+
+    const siteNotesByLabId: Record<string, string> = {};
+    if (obj.siteNotesByLabId && typeof obj.siteNotesByLabId === 'object' && !Array.isArray(obj.siteNotesByLabId)) {
+        for (const [key, val] of Object.entries(obj.siteNotesByLabId as Record<string, unknown>)) {
+            if (Object.keys(siteNotesByLabId).length >= SOP_MAX_SITE_NOTES_BY_LAB) break;
+            const labId = key.trim();
+            if (!SOP_LAB_ID_PATTERN.test(labId)) continue;
+            if (typeof val !== 'string') continue;
+            const note = val.trim();
+            if (!note || note.length > SOP_MAX_SITE_NOTE_LENGTH || containsUnsafeSopMarkup(note)) continue;
+            siteNotesByLabId[labId] = note;
+        }
+    }
+
+    return {
+        autoHideDisabledFeatures,
+        hiddenLabIds: Array.from(hiddenSet),
+        promotedSpecialtyLabIds: Array.from(promotedSet),
+        siteNotesByLabId,
+    };
+}
+
+export function normalizeSopSiteFeatures(raw: unknown): SopSiteFeatures | undefined {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return undefined;
+    }
+    const obj = raw as Record<string, unknown>;
+    const features: SopSiteFeatures = {};
+    if (typeof obj.cargoUffEnabled === 'boolean') {
+        features.cargoUffEnabled = obj.cargoUffEnabled;
+    }
+    return features;
 }
 
 export function normalizeSopPack(raw: unknown): OrganizationSopPack {
@@ -443,6 +571,7 @@ export function normalizeSopPack(raw: unknown): OrganizationSopPack {
         contacts: contacts.length > 0 ? contacts : def.contacts,
         scenarios,
         dispositionGuidance,
+        trainingFlow: normalizeSopTrainingFlow(obj.trainingFlow),
         notes: asNonEmptyString(obj.notes, '') || undefined,
     };
 }
@@ -465,12 +594,22 @@ export function normalizeActiveSopResponse(raw: unknown, backendSupported = true
             : obj.sop && typeof obj.sop === 'object'
                 ? obj.sop
                 : obj;
-    const pack = normalizeSopPack(rawPack);
+    const rawPackRecord = rawPack && typeof rawPack === 'object' && !Array.isArray(rawPack)
+        ? (rawPack as Record<string, unknown>)
+        : null;
+    const mergedRawPack = rawPackRecord && !('trainingFlow' in rawPackRecord) && obj.trainingFlow !== undefined
+        ? { ...rawPackRecord, trainingFlow: obj.trainingFlow }
+        : rawPack;
+    const pack = normalizeSopPack(mergedRawPack);
+    const siteFeatures = normalizeSopSiteFeatures(
+        obj.siteFeatures ?? rawPackRecord?.siteFeatures,
+    );
     const customActive = typeof obj.customActive === 'boolean'
         ? obj.customActive
         : (typeof obj.activeSource === 'string' && obj.activeSource.toLowerCase() === 'custom')
             || (pack.packId !== SHIPPED_DEFAULT_SOP_PACK.packId
-                && pack.organizationName !== SHIPPED_DEFAULT_SOP_PACK.organizationName);
+                && pack.organizationName !== SHIPPED_DEFAULT_SOP_PACK.organizationName)
+            || isTrainingFlowCustomized(pack.trainingFlow);
     const activeSource = asNonEmptyString(obj.activeSource, customActive ? 'custom' : 'builtin');
 
     return {
@@ -481,6 +620,7 @@ export function normalizeActiveSopResponse(raw: unknown, backendSupported = true
         loadedAt: typeof obj.loadedAt === 'string' ? obj.loadedAt : null,
         lastError: asNonEmptyString(obj.lastError, '') || undefined,
         backendSupported,
+        siteFeatures,
         pack,
     };
 }
@@ -494,8 +634,75 @@ export function buildSopStarterTemplatePack(): OrganizationSopPack {
         siteName: 'Primary Screening Facility (Replace with Site Name)',
         revision: '1.0',
         effectiveDate: new Date().toISOString().slice(0, 10),
-        notes: 'Customize contacts, scenario steps, Do NOT warnings, and local Disposition Code examples, then upload via Runtime Extensions -> Organization SOP.',
+        trainingFlow: getDefaultTrainingFlow(),
+        notes: 'Customize contacts, scenario steps, Do NOT warnings, local Disposition Code examples, and trainingFlow rules, then upload via Runtime Extensions -> Organization SOP.',
     };
+}
+
+function validateTrainingFlowCandidate(raw: unknown): string | null {
+    if (raw === undefined || raw === null) {
+        return null;
+    }
+    if (typeof raw !== 'object' || Array.isArray(raw)) {
+        return 'SOP "trainingFlow" must be a JSON object.';
+    }
+    const tf = raw as Record<string, unknown>;
+    if (
+        tf.autoHideDisabledFeatures !== undefined
+        && tf.autoHideDisabledFeatures !== null
+        && typeof tf.autoHideDisabledFeatures !== 'boolean'
+    ) {
+        return 'SOP "trainingFlow.autoHideDisabledFeatures" must be a boolean.';
+    }
+
+    const validateIdList = (field: 'hiddenLabIds' | 'promotedSpecialtyLabIds', maxItems: number): string | null => {
+        const val = tf[field];
+        if (val === undefined || val === null) return null;
+        if (!Array.isArray(val)) {
+            return `SOP "trainingFlow.${field}" must be a JSON array.`;
+        }
+        if (val.length > maxItems) {
+            return `SOP "trainingFlow.${field}" exceeds maximum count (${maxItems}).`;
+        }
+        for (let i = 0; i < val.length; i += 1) {
+            const item = val[i];
+            if (typeof item !== 'string' || !SOP_LAB_ID_PATTERN.test(item.trim())) {
+                return `Invalid lab ID in "trainingFlow.${field}[${i}]": expected 2-64 lowercase alphanumeric/hyphen characters.`;
+            }
+        }
+        return null;
+    };
+
+    const hiddenErr = validateIdList('hiddenLabIds', SOP_MAX_HIDDEN_LABS);
+    if (hiddenErr) return hiddenErr;
+    const promotedErr = validateIdList('promotedSpecialtyLabIds', SOP_MAX_PROMOTED_LABS);
+    if (promotedErr) return promotedErr;
+
+    if (tf.siteNotesByLabId !== undefined && tf.siteNotesByLabId !== null) {
+        if (typeof tf.siteNotesByLabId !== 'object' || Array.isArray(tf.siteNotesByLabId)) {
+            return 'SOP "trainingFlow.siteNotesByLabId" must be a JSON object.';
+        }
+        const entries = Object.entries(tf.siteNotesByLabId as Record<string, unknown>);
+        if (entries.length > SOP_MAX_SITE_NOTES_BY_LAB) {
+            return `SOP "trainingFlow.siteNotesByLabId" exceeds maximum count (${SOP_MAX_SITE_NOTES_BY_LAB}).`;
+        }
+        for (const [labId, noteVal] of entries) {
+            if (!SOP_LAB_ID_PATTERN.test(labId)) {
+                return `Invalid lab ID key in "trainingFlow.siteNotesByLabId": "${labId}".`;
+            }
+            if (typeof noteVal !== 'string' || noteVal.trim().length === 0) {
+                return `SOP "trainingFlow.siteNotesByLabId.${labId}" must be a non-empty plain-text string.`;
+            }
+            if (noteVal.trim().length > SOP_MAX_SITE_NOTE_LENGTH) {
+                return `SOP "trainingFlow.siteNotesByLabId.${labId}" exceeds ${SOP_MAX_SITE_NOTE_LENGTH} characters.`;
+            }
+            if (containsUnsafeSopMarkup(noteVal)) {
+                return `Rejected disallowed HTML/script markup in "trainingFlow.siteNotesByLabId.${labId}".`;
+            }
+        }
+    }
+
+    return null;
 }
 
 export function validateSopPackCandidate(raw: unknown): { valid: true; pack: OrganizationSopPack } | { valid: false; error: string } {
@@ -507,12 +714,17 @@ export function validateSopPackCandidate(raw: unknown): { valid: true; pack: Org
     if (!orgName) {
         return { valid: false, error: 'Missing required "organizationName" string in SOP pack JSON.' };
     }
+    const trainingFlowErr = validateTrainingFlowCandidate(obj.trainingFlow);
+    if (trainingFlowErr) {
+        return { valid: false, error: trainingFlowErr };
+    }
     const hasScenarios = Array.isArray(obj.scenarios) && obj.scenarios.length > 0;
     const hasDisp = Array.isArray(obj.dispositionGuidance) && obj.dispositionGuidance.length > 0;
-    if (!hasScenarios && !hasDisp) {
+    const normalizedFlow = normalizeSopTrainingFlow(obj.trainingFlow);
+    if (!hasScenarios && !hasDisp && !isTrainingFlowCustomized(normalizedFlow)) {
         return {
             valid: false,
-            error: 'SOP pack JSON must contain at least one entry in "scenarios" or "dispositionGuidance".',
+            error: 'SOP pack JSON must contain at least one entry in "scenarios", "dispositionGuidance", or customized "trainingFlow".',
         };
     }
     return { valid: true, pack: normalizeSopPack(obj) };
