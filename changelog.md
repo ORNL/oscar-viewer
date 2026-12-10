@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.2 (2026-12-09)
+- Remove false-alarm warning tone and alert border on healthy non-sparse Windows WSL 2 VHDX hosts in `HostHardwareHealthCard`; alert only when VHDX allocation combines with host disk pressure (`>= 200 GiB` & `>= 75%` disk, or `>= 500 GiB` absolute).
+- Pin Cypress `16.5.1`, configure Vite `optimizeDeps.entries` for cold-install stability, and synchronize `DashboardAlarmReadState.cy.tsx` on `@resilientWatermarkCount` (`ORNL/oscar-viewer#141`).
+
 ## 4.4.1 — 2026-12-09
 
 ### Release Alignment
