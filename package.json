@@ -92,5 +92,8 @@
   "bugs": {
     "url": "https://github.com/ORNL/oscar-viewer/issues"
   },
-  "homepage": "https://github.com/ORNL/oscar-viewer#readme"
+  "homepage": "https://github.com/ORNL/oscar-viewer#readme",
+  "overrides": {
+    "css-what": ">=8.1.0"
+  }
 }
