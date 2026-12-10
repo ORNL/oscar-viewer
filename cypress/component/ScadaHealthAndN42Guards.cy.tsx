@@ -540,6 +540,34 @@ describe("OSCAR v4.4.0 (Gelato): 503 Teardown baseUrl Guard, Retired-Lane N42 Di
                 .and("contain.text", "Non-sparse");
         });
 
+        it("renders Windows WSL 2 VHDX ext4 active data and reclaimable slack breakdown cleanly", () => {
+            const realitySnapshot: HostHealthSnapshot = {
+                configured: true,
+                available: true,
+                stale: false,
+                updatedAt: "2026-12-10T10:00:00Z",
+                diskUsedPct: 48.0,
+                containerRuntime: "windows-wsl-native",
+                wslVhdxBytes: Math.round(90.0 * 1024 ** 3),
+                wslVhdxSparse: false,
+                wslVhdxExt4UsedBytes: Math.round(74.5 * 1024 ** 3),
+                wslVhdxSlackBytes: Math.round(15.5 * 1024 ** 3),
+                hostWatchdogActive: true,
+            };
+
+            cy.mount(
+                <LanguageProvider>
+                    <HostHardwareHealthCard snapshot={realitySnapshot} />
+                </LanguageProvider>,
+            );
+
+            cy.get('[data-testid="host-health-metric-wsl-vhdx"]')
+                .should("contain.text", "90.0 GiB")
+                .and("contain.text", "Non-sparse")
+                .and("contain.text", "Active ext4: 74.5 GiB")
+                .and("contain.text", "Reclaimable slack: 15.5 GiB");
+        });
+
         it("renders SCADA telemetry cleanly in Arabic RTL layout without horizontal overflow", () => {
             window.localStorage.setItem("language", "ar");
             const rtlSnapshot: HostHealthSnapshot = {

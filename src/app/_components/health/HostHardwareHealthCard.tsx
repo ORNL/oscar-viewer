@@ -280,6 +280,22 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
             ? (snapshot.wslVhdxSparse ? t("diagHostVhdxSparseYes") : t("diagHostVhdxSparseNo"))
             : null;
         const combined = [sizePart, sparsePart].filter(Boolean).join(" · ");
+        const ext4UsedPart = typeof snapshot.wslVhdxExt4UsedBytes === "number"
+            ? t("diagHostVhdxExt4Used", {
+                size: formatHostBytesCompact(snapshot.wslVhdxExt4UsedBytes, intlLocale),
+            })
+            : null;
+        const computedSlackBytes = typeof snapshot.wslVhdxSlackBytes === "number"
+            ? snapshot.wslVhdxSlackBytes
+            : (typeof snapshot.wslVhdxBytes === "number" && typeof snapshot.wslVhdxExt4UsedBytes === "number"
+                ? Math.max(0, snapshot.wslVhdxBytes - snapshot.wslVhdxExt4UsedBytes)
+                : null);
+        const slackPart = typeof computedSlackBytes === "number"
+            ? t("diagHostVhdxSlack", {
+                size: formatHostBytesCompact(computedSlackBytes, intlLocale),
+            })
+            : null;
+        const detail = [ext4UsedPart, slackPart].filter(Boolean).join(" · ") || undefined;
         const vhdxAlert = typeof snapshot.wslVhdxBytes === "number" && (
             (snapshot.wslVhdxBytes >= WSL_VHDX_PRESSURE_WARNING_BYTES
                 && typeof snapshot.diskUsedPct === "number"
@@ -291,6 +307,7 @@ export default function HostHardwareHealthCard({snapshot}: HostHardwareHealthCar
             testId: "host-health-metric-wsl-vhdx",
             label: t("diagHostWslVhdx"),
             value: combined || "—",
+            detail,
             alert: vhdxAlert,
             tone: vhdxAlert ? "warning" : "default",
         });

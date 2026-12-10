@@ -1,6 +1,13 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.3 — 2026-12-10
+- **Windows WSL 2 VHDX Storage Reality & Guided Cancelable Compaction (`ORNL/oscar#271`):**
+  - Surfaced `wslVhdxExt4UsedBytes` (Active `ext4`) and `wslVhdxSlackBytes` (Reclaimable slack) under the Windows VHDX allocation metric in `HostHardwareHealthCard` on `/health?tab=infrastructure` while keeping Linux views uncluttered.
+  - Added the admin-only Windows **WSL 2 Virtual Disk Compaction** panel in `HostAdminConsole` (`wsl-vhdx-compact`) with storage reality chips, a wait-for-idle timeout selector (`0 / 10 / 30 / 60 min`), typed `COMPACT` confirmation modal, live `WAITING_FOR_IDLE` / `CANCELLED` status chips, an inline **Cancel Wait** button (`POST /sensorhub/oscar/host-admin/cancel`), and extended polling resilient across brief `502`/`503` stack restarts.
+  - Added all 22 new diagnostic and host-admin localization keys across all 11 registered languages (`4,310` localized strings, RTL-verified for `ar`/`ur`) with new Cypress component tests in `ScadaHealthAndN42Guards.cy.tsx` and `HostAdminConsole.cy.tsx`.
+- **React `#185` Render-Loop Hardening:** Eliminated per-render `[]` prop allocations on MUI `DataGrid` (`sortModel`, `pageSizeOptions`, `slots`, `localeText`) and unchanged-selection re-dispatches in `EventTable.tsx`, stabilized `!laneMapReady` return references and zero-occupancy clock ticks in `useLaneHealth.ts`, and memoized `healthTabItems` plus gated 1 s clock ticks to active occupied lanes on `health/page.tsx`.
+
 ## 4.4.2 (2026-12-09)
 - Remove false-alarm warning tone and alert border on healthy non-sparse Windows WSL 2 VHDX hosts in `HostHardwareHealthCard`; alert only when VHDX allocation combines with host disk pressure (`>= 200 GiB` & `>= 75%` disk, or `>= 500 GiB` absolute).
 - Pin Cypress `16.5.1`, configure Vite `optimizeDeps.entries` for cold-install stability, and synchronize `DashboardAlarmReadState.cy.tsx` on `@resilientWatermarkCount` (`ORNL/oscar-viewer#141`).
