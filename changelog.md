@@ -1,6 +1,15 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.5 — 2026-12-11
+- **Windows Host Maintenance Guidance & `OSCAR-Linux` Guest Telemetry (`ORNL/oscar#274`):**
+  - Extended `HostHealthSnapshot` (`SubsystemDiagnosticsApi.ts`) with optional Windows-only `wslGuestRebootRequired`, `wslGuestPendingSecurityUpdates`, and `wslGuestLastPatchedAt`.
+  - Added the `OSCAR-Linux` guest metric box (`host-health-metric-wsl-guest-maintenance`) and non-technical, RTL-safe **Windows Host Maintenance Guidance** panel (`windows-host-maintenance-guidance-card`) to `HostHardwareHealthCard.tsx` on `/health?tab=infrastructure` strictly when `containerRuntime === 'windows-wsl-native'` and guest reboot, pending security updates, `>= 90 d` patch age, or VHDX compaction slack are due (hidden on Linux).
+- **Queued Wait-for-Backup Upgrade Timer & Cancel Wait (`ORNL/oscar#274`):**
+  - Extended `SystemUpdateApi.ts` with `WAITING_FOR_BACKUP`, `CANCELLED`, `cancellable`, `waitElapsedSeconds`, `waitBudgetSeconds`, `waitReason`, `waitForBackupSeconds`, and `cancelSystemUpdateWait()`.
+  - Updated `SystemUpdateCard.tsx` with a live `WAITING_FOR_BACKUP` info banner (`mm:ss / mm:ss` elapsed/budget timer), inline **Cancel Wait** button (`data-testid="system-update-cancel-wait-btn"`, hidden once `RUNNING` starts), and `CANCELLED` banner (`data-testid="system-update-cancelled-alert"`).
+  - Updated all 11 locale packs (`4,334` strings validated, RTL-verified for `ar`/`ur`) with new Cypress component coverage in `ScadaHealthAndN42Guards.cy.tsx`, `SystemUpdateCard.cy.tsx`, and `RtlLayout.cy.tsx`.
+
 ## 4.4.4 — 2026-12-10
 - **Fix `/lane-view` SWR Chart Blanking on Live 1 Hz Lanes (`ORNL/oscar-viewer#145`):**
   - Stripped rolling per-second ConSys temporal metadata (`phenomenonTime`, `resultTime`, `runTimes`, `issueTime`, `executionTime`) inside `DiscoveryMetadataCache.computeDiscoverySnapshotFingerprint()` so background `3 s` SWR revalidation only triggers `resetDatasources()` when lane/datastream/controlstream topology actually changes.
