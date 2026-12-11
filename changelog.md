@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.8 — 2026-12-11
+- **Release Metadata Synchronization (`ORNL/oscar` v4.4.8):**
+  - Synchronized OSCAR Viewer release metadata (`4.4.8`) with OSCAR 4.4.8 (Gelato), which adds first-class Apple Silicon and Intel macOS deployment (`oscar-macos-vm.sh` headless Apple `Virtualization.framework` `vz` / Lima native `ext4` appliance, `oscar.sh` Darwin delegation, native `pmset` battery/USB-HID UPS bridging, and `LaunchDaemon` headless support).
+
 ## 4.4.7 — 2026-12-11
 - **Release Metadata Synchronization (`ORNL/oscar` v4.4.7):**
   - Synchronized OSCAR Viewer release metadata (`4.4.7`) with OSCAR 4.4.7 (Gelato), which adds native multi-architecture (`linux/amd64` + `linux/arm64`) PostgreSQL 19 + PostGIS 3.7 builds, public GitHub Container Registry images (`ghcr.io/ornl/postgis:19-3.7` and `ghcr.io/ornl/oscar-postgis`), and ARM64 FFmpeg JNI support (`libva-drm2`).
