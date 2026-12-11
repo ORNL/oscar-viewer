@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.7 — 2026-12-11
+- **Release Metadata Synchronization (`ORNL/oscar` v4.4.7):**
+  - Synchronized OSCAR Viewer release metadata (`4.4.7`) with OSCAR 4.4.7 (Gelato), which adds native multi-architecture (`linux/amd64` + `linux/arm64`) PostgreSQL 19 + PostGIS 3.7 builds, public GitHub Container Registry images (`ghcr.io/ornl/postgis:19-3.7` and `ghcr.io/ornl/oscar-postgis`), and ARM64 FFmpeg JNI support (`libva-drm2`).
+
 ## 4.4.6 — 2026-12-11
 - **Release Metadata & Media Synchronization (`ORNL/oscar#275`):**
   - Synchronized OSCAR Viewer release metadata (`4.4.6`) with the refreshed OSCAR 4.4.6 (Gelato) Windows 11 `wsl-native` Operator Manual screenshots (`64`, `68`, `69`, `70`), refreshed NVENC workflow video guides (`#23`, `#40`, 11-language captions), and `oscar-storage` backup-cleanup fast-path release.
