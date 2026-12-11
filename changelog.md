@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.4 — 2026-12-10
+- **Fix `/lane-view` SWR Chart Blanking on Live 1 Hz Lanes (`ORNL/oscar-viewer#145`):**
+  - Stripped rolling per-second ConSys temporal metadata (`phenomenonTime`, `resultTime`, `runTimes`, `issueTime`, `executionTime`) inside `DiscoveryMetadataCache.computeDiscoverySnapshotFingerprint()` so background `3 s` SWR revalidation only triggers `resetDatasources()` when lane/datastream/controlstream topology actually changes.
+  - Added a reactive `laneMapRevision` counter to `DataSourceContext` and guarded `/lane-view` (`page.tsx`) with a per-entry identity ref (`boundLaneEntryRef`) plus `VideoMedia.tsx` camera-stream signature guard (`boundVideoSignatureRef`), eliminating chart/HLS churn on unrelated lane updates while immediately re-binding fresh Gamma/Neutron/Threshold datasources when SWR genuinely replaces a `LaneMapEntry`.
+  - Added Cypress component regression tests in `WanCellularOptimizations.cy.tsx` covering volatile temporal field stability and genuine SWR datasource replacement re-binding.
+
 ## 4.4.3 — 2026-12-10
 - **Windows WSL 2 VHDX Storage Reality & Guided Cancelable Compaction (`ORNL/oscar#271`):**
   - Surfaced `wslVhdxExt4UsedBytes` (Active `ext4`) and `wslVhdxSlackBytes` (Reclaimable slack) under the Windows VHDX allocation metric in `HostHardwareHealthCard` on `/health?tab=infrastructure` while keeping Linux views uncluttered.
