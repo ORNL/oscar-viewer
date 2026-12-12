@@ -1,6 +1,16 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.4.9 — 2026-12-12
+- **Dark & Light Mode WCAG AA Exception Pill Contrast (`ORNL/oscar-viewer#157`):**
+  - Updated filled exception pills in `CollapsedLaneExceptionStrip.tsx` (`exception-pill-maintenance`, `exception-pill-cameras`, `exception-pill-rpms`, `exception-pill-tampers`, `exception-pill-active-alarm-*`) to use WCAG 2.1 AA+ (`>= 4.5:1`) surfaces (`#c62828` / `#ffffff` at `5.62:1` for critical/error pills; `#ffa726` / `#121212` dark and `#9a3412` / `#ffffff` light for warning pills) across LTR and RTL (`ar`/`ur`), with full contrast matrix assertions in `DarkModeContrast.cy.tsx`.
+- **11-Language Built-In Default Organization SOP Localization (`ORNL/oscar#285`):**
+  - Added complete `sopDefaultPack` translations and localized `Code {code}` chips across all 11 registered `admin.json` locale packs (`4,477` validated strings, `en`/`es`/`fr`/`el`/`zh`/`hi`/`ar`/`bn`/`pt`/`ru`/`ur`) plus `localizeSopPack.ts` display localization preserving custom site-authored SOP prose 100% verbatim and keeping semantic disposition group chip colors intact (`SopPlaybookI18n.cy.tsx`).
+- **Imported Single-Point Alarm Chart Legibility & Bounds (`AlarmTransferCharts.tsx`):**
+  - Added filled point markers with enlarged single-point radius (`4 px`) and Chart.js `chartArea` backing-pixel dataset attributes (`data-plot-top`/`bottom`/`left`/`right`) so single-sample imported alarms render clearly and expose exact plot bounds (`AlarmTransferImport.cy.tsx`).
+- **Safe Dependency Updates:**
+  - Integrated `next` `16.4.6 -> 16.5.1` (`#149`), `@types/react` `19.3.0 -> 19.3.3` (`#151`), and `actions/setup-node` `6 -> 7` (`#148`).
+
 ## 4.4.8 — 2026-12-11
 - **Release Metadata Synchronization (`ORNL/oscar` v4.4.8):**
   - Synchronized OSCAR Viewer release metadata (`4.4.8`) with OSCAR 4.4.8 (Gelato), which adds first-class Apple Silicon and Intel macOS deployment (`oscar-macos-vm.sh` headless Apple `Virtualization.framework` `vz` / Lima native `ext4` appliance, `oscar.sh` Darwin delegation, native `pmset` battery/USB-HID UPS bridging, and `LaunchDaemon` headless support).
