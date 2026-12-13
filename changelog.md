@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.1 — 2026-12-13
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.1):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.1`) with OSCAR 4.5.1 (Gelato), which adds defensive driver/parser input bounds, state-transition locking improvements, consistent adjudication API error handling, primary-key-scoped event-locator cleanup, and removal of unused legacy modules and runtime dependencies.
+
 ## 4.5.0 — 2026-12-12
 - **Unified Next.js `/admin` Console (`ORNL/oscar#276`):**
   - Built the complete, 11-language, WCAG 2.1 AA Next.js `/admin` console (`AdminWorkspace.tsx`, `AdminApi.ts`, `SchemaDrivenConfigForm.tsx`, `ModuleReadmeDrawer.tsx`, `AdminDialog.tsx`, and 6 panels: Lanes & CSV Sync, OSCAR Service, Mobile Detectors, Site Diagram, All Modules, and Site Reference), eliminating every dependency on legacy Vaadin 8 `/sensorhub/admin`.
