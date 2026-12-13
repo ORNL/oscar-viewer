@@ -276,6 +276,7 @@ export interface AdminPack {
     cargoUffViewer: Record<string, string>;
     usbBackup: Record<string, any>;
     systemUpdate: Record<string, any>;
+    adminConsole?: Record<string, string>;
     overflowTabs: {
         defaultMoreLabel: string;
     };
