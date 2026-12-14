@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.2 — 2026-12-13
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.2):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.2`) with OSCAR 4.5.2 (Gelato), which enforces hardware neutron alarm non-suppression invariants, hardens `/admin` configuration schema/codec/CSRF/host-bound secret handling, tightens bucket and relay role boundaries, strengthens support-bundle and site-reference redaction, bounds spectroscopy uploads and N42 channel expansion, hardens archive validation and host maintenance scripts, and enables signed update verification by default for web-triggered updates.
+
 ## 4.5.1 — 2026-12-13
 - **Release Metadata Synchronization (`ORNL/oscar` v4.5.1):**
   - Synchronized OSCAR Viewer release metadata (`4.5.1`) with OSCAR 4.5.1 (Gelato), which adds defensive driver/parser input bounds, state-transition locking improvements, consistent adjudication API error handling, primary-key-scoped event-locator cleanup, and removal of unused legacy modules and runtime dependencies.
