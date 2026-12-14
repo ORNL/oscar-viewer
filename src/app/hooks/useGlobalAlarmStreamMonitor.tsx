@@ -39,6 +39,7 @@ import {
 import {removeRealtimeEventSubscription} from "@/lib/data/oscar/RealtimeEventNotification";
 import {
     isGammaDataStream,
+    isLiveAlarmMobileLane,
     isNeutronDataStream,
     isOccupancyDataStream,
 } from "@/lib/data/oscar/Utilities";
@@ -247,6 +248,9 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                 return;
             }
             connectedLanes.add(laneId);
+            // A phone lane sounds through its live gamma/neutron alarm state; its occupancy arrives
+            // when the alarm ends and must not sound it a second time. It still opens Stage 2.
+            const silentOccupancy = isLiveAlarmMobileLane(lane);
             (lane.datastreams ?? []).forEach((ds: any) => {
                 const isGamma = isGammaDataStream(ds);
                 const isNeutron = isNeutronDataStream(ds);
@@ -292,7 +296,9 @@ export function useGlobalAlarmStreamMonitor(options?: GlobalAlarmStreamMonitorOp
                             return;
                         }
                         const nodeId = lane.parentNode?.id ?? null;
-                        dispatch(setAlarmTrigger(true));
+                        if (!silentOccupancy) {
+                            dispatch(setAlarmTrigger(true));
+                        }
                         dispatch(attachLiveAlarmEvent({
                             laneName: laneId,
                             channel,
