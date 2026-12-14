@@ -1,6 +1,13 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.5 — 2026-12-14
+- **Admin Caution Notices, Danger Zone, Settings Audit Log & Retired-Lane Map Hiding:**
+  - Added GitHub-style `<AdminCautionBanner>` and `<AdminDangerZone>` guardrails across `/admin`, `/users` (typed-username confirmation for deleting Administrator accounts), and Host Admin, plus client-side lock badges for server-locked infrastructure fields in `SchemaDrivenConfigForm`.
+  - Added the read-only **Audit Log** 7th tab (`/admin?tab=auditLog`, `AdminAuditLogPanel.tsx`) with zero polling, category/search filters, expandable redacted field diffs, disk-budget badge, and CSV/JSON export.
+  - Added `LaneMapEntry.isRetired` hydrated from `/sensorhub/oscar/diagnostics/active-lanes` (graceful fallback on pre-4.5.5 peers) and immediate discovery refresh from `/admin` so retired lanes vanish from `/map`, Dashboard, and Status of Health while preserving 100% of historical Event Log, Event Details, N42, Vehicle Search, and Reports data.
+  - Completed 11-language translation parity across all `adminConsole.*`, `help.json`, `training.json`, and `ui.json` packs (`4,726` validated strings), updated `WhatsNewCatalog.ts` to `4.5.5`, and expanded `VideoGuidesCatalog.ts` to `44` guides.
+
 ## 4.5.4 — 2026-12-14
 - **OSCAR-MIKE Phone Detector Integration & Hardening (`ORNL/oscar-viewer#161`):**
   - Added live OSCAR-MIKE phone walker tracking, live alarm transitions, stale-fix `"Position as of …"` indicator, escaped live count/dose/battery map popups, the **OSCAR-MIKE Phone** detector option in `/admin` Mobile Detectors, and the **OSCAR-MIKE Phone Upload** (`mobile-ingest`) account role in `/users` with full 11-locale parity.

@@ -123,6 +123,9 @@ export default function DashboardPage() {
         const nextLaneCollections = new Map<string, {lane: LaneMapEntry, collection: LaneDSColl}>();
 
         for (const [laneid, lane] of laneMap.entries()) {
+            if (lane.isRetired) {
+                continue;
+            }
             const cached = laneCollectionsRef.current.get(laneid);
             const laneDSColl = cached?.lane === lane ? cached.collection : new LaneDSColl();
 
