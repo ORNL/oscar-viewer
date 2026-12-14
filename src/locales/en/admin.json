@@ -88,8 +88,13 @@
       "viewer": {
         "label": "Viewer (Read-Only)",
         "desc": "Read-only access to live lanes, historical events, video/waveforms, and reports (cannot adjudicate or modify settings)."
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE Phone Upload",
+        "desc": "Lets an OSCAR-MIKE phone post its readings and alarms to its own mobile lane. Cannot sign in to the web UI."
       }
     },
+    "phoneAccountHint": "For an OSCAR-MIKE phone. The account can only upload to the mobile bucket and cannot use the web UI, so it is never asked to change its password. Enter this user name and password in the app, then add the user name to the phone lane's Allowed Users (Admin Console, Mobile Detectors).",
     "accountSummaryTitle": "Signed-In Account Summary",
     "staySignedInBadge": "Stays signed in until you click Log Out",
     "timedSessionBadge": "Auto-expires after {idle}m idle / {max}h max",
@@ -891,6 +896,9 @@
     "addMobileDetector": "Add Mobile Detector",
     "mobileNameRequired": "Mobile detector name is required.",
     "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "OSCAR-MIKE Phone",
+    "mobilePhoneHint": "The phone connects to this node, so it needs no host or port. After you create it, enter its lane key in OSCAR-MIKE under \"Lane id on the server\".",
+    "mobilePhoneCreatedNotice": "Phone lane created. In OSCAR-MIKE, set \"Lane id on the server\" to {laneKey}.",
     "noMobileDetectors": "No mobile detectors are configured yet.",
     "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
     "uploadSiteDiagram": "Upload PNG/JPEG",

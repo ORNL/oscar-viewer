@@ -1,6 +1,11 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.4 — 2026-12-14
+- **OSCAR-MIKE Phone Detector Integration & Hardening (`ORNL/oscar-viewer#161`):**
+  - Added live OSCAR-MIKE phone walker tracking, live alarm transitions, stale-fix `"Position as of …"` indicator, escaped live count/dose/battery map popups, the **OSCAR-MIKE Phone** detector option in `/admin` Mobile Detectors, and the **OSCAR-MIKE Phone Upload** (`mobile-ingest`) account role in `/users` with full 11-locale parity.
+  - Preserved `liveCounts` on GPS-only phone lanes without static GeoJSON coordinates, guarded closed/unchanged map popups against 1–2 Hz DOM churn, hardened `toEpochMs` against zero/boolean/whitespace inputs, used RTL-safe logical CSS and BiDi isolation on popup readings and upload paths, and ensured `mobile-ingest` password resets never force password change or expose web QR invites.
+
 ## 4.5.3 — 2026-12-14
 - **Release Metadata Synchronization (`ORNL/oscar` v4.5.3):**
   - Synchronized OSCAR Viewer release metadata (`4.5.3`) with OSCAR 4.5.3 (Gelato), which completes local-cache pre-staging outside DuckDB permits and bounded metadata caches in `ParquetArchiveReader`, improves coalescer/JDBC timestamp concurrency safety in `osh-addons`, caps Aspect occupancy sample batches and hardens HLS lease teardown in `osh-oakridge-modules`, improves Academy concurrent startup RAM reservation and Federation Hub restore cleanliness, and adds the unified Ubuntu Server Browser-Managed vs. CLI-Only Maintenance Matrix.

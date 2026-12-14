@@ -88,8 +88,13 @@
       "viewer": {
         "label": "ناظر (صرف مطالعہ)",
         "desc": "لائیو لینز، تاریخی واقعات، ویڈیو/ویو فارمز اور رپورٹس تک صرف مطالعہ کی رسائی (فیصلہ سازی یا ترتیبات میں تبدیلی نہیں کر سکتے)۔"
+      },
+      "mobile-ingest": {
+        "label": "OSCAR-MIKE فون اپ لوڈ",
+        "desc": "OSCAR-MIKE فون کو اپنی ریڈنگز اور الارم اپنی موبائل لین پر بھیجنے دیتا ہے۔ ویب UI میں سائن ان نہیں کر سکتا۔"
       }
     },
+    "phoneAccountHint": "OSCAR-MIKE فون کے لیے۔ یہ اکاؤنٹ صرف mobile بکٹ میں اپ لوڈ کر سکتا ہے اور ویب UI استعمال نہیں کرتا، اس لیے اس سے کبھی پاس ورڈ بدلنے کو نہیں کہا جاتا۔ ایپ میں یہ صارف نام اور پاس ورڈ درج کریں، پھر فون لین کے اجازت یافتہ صارفین میں نام شامل کریں (ایڈمن کنسول، موبائل ڈیٹیکٹرز)۔",
     "accountSummaryTitle": "سائن ان شدہ اکاؤنٹ کا خلاصہ",
     "staySignedInBadge": "جب تک آپ لاگ آؤٹ پر کلک نہ کریں سائن ان رہے گا",
     "timedSessionBadge": "{idle} منٹ غیر فعال رہنے / زیادہ سے زیادہ {max} گھنٹے بعد خودکار اختتام",
@@ -891,6 +896,9 @@
     "addMobileDetector": "Add Mobile Detector",
     "mobileNameRequired": "Mobile detector name is required.",
     "mobileCreatedNotice": "Mobile detector created.",
+    "detectorTypePhone": "OSCAR-MIKE فون",
+    "mobilePhoneHint": "فون خود اس نوڈ سے جڑتا ہے، اس لیے ہوسٹ یا پورٹ کی ضرورت نہیں۔ بنانے کے بعد، OSCAR-MIKE میں \"سرور پر لین کی شناخت\" میں اس کی لین کلید درج کریں۔",
+    "mobilePhoneCreatedNotice": "فون لین بن گئی۔ OSCAR-MIKE میں \"سرور پر لین کی شناخت\" کو {laneKey} پر سیٹ کریں۔",
     "noMobileDetectors": "No mobile detectors are configured yet.",
     "siteDiagramHeading": "Site Diagram & Lane Pin Coordinates",
     "uploadSiteDiagram": "Upload PNG/JPEG",
