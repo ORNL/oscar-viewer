@@ -407,12 +407,15 @@ export class Node implements INode {
     }
 
     async fetchActiveLaneUids(): Promise<Set<string> | null> {
-        const ep = `${this.getDiagnosticsEndpoint()}/active-lanes`;
-        const headers = {
-            ...this.getBasicAuthHeader(),
-            Accept: 'application/json',
-        };
+        if (!this.address) {
+            return null;
+        }
         try {
+            const ep = `${this.getDiagnosticsEndpoint()}/active-lanes`;
+            const headers = {
+                ...this.getBasicAuthHeader(),
+                Accept: 'application/json',
+            };
             const response = await fetch(ep, {
                 method: 'GET',
                 mode: 'cors',
