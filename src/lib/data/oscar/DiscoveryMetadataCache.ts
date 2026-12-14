@@ -258,17 +258,19 @@ function hashCollection(items: any[], volatileKeys: ReadonlySet<string> | null =
  * and command time-extent fields that advance every second on active lanes).
  */
 export function computeDiscoverySnapshotFingerprint(snapshot: RawDiscoverySnapshot): string {
-    const activeUidsSig = Array.isArray(snapshot.activeLaneUids)
-        ? `a:${snapshot.activeLaneUids.length}:${fingerprintString([...snapshot.activeLaneUids].sort().join("\u001d"))}`
-        : "a:none";
+    const baseSystemsHash = hashCollection(snapshot.systems);
+    const systemsHash = Array.isArray(snapshot.activeLaneUids)
+        ? fingerprintString(
+            `${baseSystemsHash}\u001c${snapshot.activeLaneUids.length}\u001c${[...snapshot.activeLaneUids].sort().join("\u001d")}`,
+        )
+        : baseSystemsHash;
     return [
         snapshot.systems.length,
-        hashCollection(snapshot.systems),
+        systemsHash,
         snapshot.datastreams.length,
         hashCollection(snapshot.datastreams, VOLATILE_DATASTREAM_FIELDS),
         snapshot.controlStreams.length,
         hashCollection(snapshot.controlStreams, VOLATILE_CONTROLSTREAM_FIELDS),
-        activeUidsSig,
     ].join(":");
 }
 
