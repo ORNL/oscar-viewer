@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.3 — 2026-12-14
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.3):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.3`) with OSCAR 4.5.3 (Gelato), which completes local-cache pre-staging outside DuckDB permits and bounded metadata caches in `ParquetArchiveReader`, improves coalescer/JDBC timestamp concurrency safety in `osh-addons`, caps Aspect occupancy sample batches and hardens HLS lease teardown in `osh-oakridge-modules`, improves Academy concurrent startup RAM reservation and Federation Hub restore cleanliness, and adds the unified Ubuntu Server Browser-Managed vs. CLI-Only Maintenance Matrix.
+
 ## 4.5.2 — 2026-12-13
 - **Release Metadata Synchronization (`ORNL/oscar` v4.5.2):**
   - Synchronized OSCAR Viewer release metadata (`4.5.2`) with OSCAR 4.5.2 (Gelato), which enforces hardware neutron alarm non-suppression invariants, hardens `/admin` configuration schema/codec/CSRF/host-bound secret handling, tightens bucket and relay role boundaries, strengthens support-bundle and site-reference redaction, bounds spectroscopy uploads and N42 channel expansion, hardens archive validation and host maintenance scripts, and enables signed update verification by default for web-triggered updates.
