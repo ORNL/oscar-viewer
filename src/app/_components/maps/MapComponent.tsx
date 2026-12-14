@@ -181,11 +181,12 @@ export default function MapComponent({
     const mapcontainer: string = containerId;
     const rawLaneMap = useSelector((state: RootState) => selectLaneMap(state));
     const laneMap = useMemo(() => {
-        if (!allowedLaneNames) return rawLaneMap;
-        const allowed = new Set(allowedLaneNames);
         const filtered = new Map<string, LaneMapEntry>();
+        const allowed = allowedLaneNames ? new Set(allowedLaneNames) : null;
         rawLaneMap.forEach((entry, key) => {
-            if (allowed.has(key)) filtered.set(key, entry);
+            if (entry.isRetired) return;
+            if (allowed && !allowed.has(key)) return;
+            filtered.set(key, entry);
         });
         return filtered;
     }, [allowedLaneNames, rawLaneMap]);
