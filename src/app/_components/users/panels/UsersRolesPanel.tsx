@@ -184,6 +184,7 @@ export default function UsersRolesPanel({
                         username: res.user.username,
                         password: res.temporaryPassword,
                         card,
+                        isPhoneAccount: formRole === 'mobile-ingest',
                     });
                 }
             }
@@ -206,9 +207,10 @@ export default function UsersRolesPanel({
 
     const handleResetPassword = async (u: AdminUserSummary) => {
         try {
-            const res = await adminResetUserPassword(u.username, { mustChangePassword: true });
+            const isPhone = u.role === 'mobile-ingest';
+            const res = await adminResetUserPassword(u.username, { mustChangePassword: !isPhone });
             if (res.temporaryPassword) {
-                const card: EnrolledInviteCard | undefined = res.inviteToken
+                const card: EnrolledInviteCard | undefined = res.inviteToken && !isPhone
                     ? {
                         user: res.user,
                         createdNew: false,
@@ -221,6 +223,7 @@ export default function UsersRolesPanel({
                     username: u.username,
                     password: res.temporaryPassword,
                     card,
+                    isPhoneAccount: isPhone,
                 });
             }
             await onReloadAll();
@@ -352,7 +355,9 @@ export default function UsersRolesPanel({
                                 {oneTimeTempPassword.password}
                             </Box>
                         </Typography>
-                        <Typography variant="body2">{copy.tempPasswordHint}</Typography>
+                        <Typography variant="body2">
+                            {oneTimeTempPassword.isPhoneAccount ? copy.phoneAccountHint : copy.tempPasswordHint}
+                        </Typography>
                     </Alert>
                 )}
 
@@ -395,7 +400,11 @@ export default function UsersRolesPanel({
                                             />
                                         </TableCell>
                                         <TableCell>
-                                            {u.allowedViews.length === 0 ? (
+                                            {u.role === 'mobile-ingest' ? (
+                                                <Typography variant="body2" color="text.secondary">
+                                                    —
+                                                </Typography>
+                                            ) : u.allowedViews.length === 0 ? (
                                                 <Typography variant="body2" color="text.secondary">
                                                     {copy.allGatesScope}
                                                 </Typography>

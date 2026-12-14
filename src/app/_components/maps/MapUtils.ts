@@ -504,12 +504,18 @@ export function isMobileLiveAlarm(alarm: MobileLiveAlarm | undefined): boolean {
 
 /** Milliseconds since the epoch from an ISO string, epoch seconds or epoch milliseconds. */
 export function toEpochMs(value: unknown): number | null {
-    if (value == null || value === "") return null;
-    const numeric = typeof value === "number" ? value : Number(value);
+    if (typeof value === "number") {
+        if (!Number.isFinite(value) || value <= 0) return null;
+        return value * (value < 1_000_000_000_000 ? 1000 : 1);
+    }
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const numeric = Number(trimmed);
     const ms = Number.isFinite(numeric)
-        ? numeric * (Math.abs(numeric) < 1_000_000_000_000 ? 1000 : 1)
-        : Date.parse(String(value));
-    return Number.isFinite(ms) ? ms : null;
+        ? (numeric > 0 ? numeric * (numeric < 1_000_000_000_000 ? 1000 : 1) : NaN)
+        : Date.parse(trimmed);
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
 }
 
 /** Latest readings shown in a phone lane's popup. Missing values are left out. */
@@ -591,7 +597,7 @@ export function mobileReadingsHtml(
     if (rows.length === 0) return "";
     return `<table class="popup-readings" style="margin:4px auto;font-size:0.85em;border-collapse:collapse">`
         + rows.map(([key, value]) =>
-            `<tr data-reading="${key}"><td style="padding:0 8px 0 0;text-align:left">${escapeHtml(label(key))}</td>`
-            + `<td style="padding:0;text-align:right"><strong>${escapeHtml(value)}</strong></td></tr>`).join("")
+            `<tr data-reading="${key}"><td style="padding:0;padding-inline-end:8px;text-align:start">${escapeHtml(label(key))}</td>`
+            + `<td style="padding:0;text-align:end"><strong dir="ltr" style="unicode-bidi:isolate">${escapeHtml(value)}</strong></td></tr>`).join("")
         + `</table>`;
 }

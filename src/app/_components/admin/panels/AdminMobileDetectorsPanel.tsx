@@ -283,7 +283,7 @@ export default function AdminMobileDetectorsPanel({
                                     </td>
                                     <td>{det.detector.type}</td>
                                     <td>
-                                        <code data-testid={`admin-mobile-endpoint-${det.id}`}>
+                                        <code dir="ltr" style={{ unicodeBidi: 'isolate' }} data-testid={`admin-mobile-endpoint-${det.id}`}>
                                             {det.detector.uploadPath
                                                 ? det.detector.uploadPath
                                                 : det.detector.remoteHost
