@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
+      "dialogTitle": "OSCAR 4.5.6 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
       "dialogSubtitle": "कंसोल कार्यप्रवाह, बहु-प्रारूप रिपोर्ट और विकिरण पोर्टल शब्दावली के लिए सरल-भाषा संदर्भ।",
       "tabs": {
         "pages": "कंसोल पृष्ठ",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "एयर-गैप्ड Ubuntu 24.04/26.04 LTS ऑटोइंस्टॉल USB ड्राइव बनाएँ (GUI, TUI और CLI)",
-        "summary": "Ubuntu 24.04 या 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, PBKDF2-हैश्ड प्रारंभिक OSCAR वेब व्यवस्थापक पासवर्ड, स्वचालित प्रथम-बूट सेटअप वाले lanes.csv और मुद्रण योग्य स्थानीय तकनीशियन हैंडओवर वन-शीट PDF (USB पर कभी नहीं लिखी जाती) को संयोजित करने के लिए Windows 11 या Ubuntu पर — डेस्कटॉप GUI, इंटरैक्टिव टर्मिनल TUI या CLI द्वारा — स्वतंत्र oscar-4.5.5-autoinstall-usb-creator.zip का उपयोग करें।"
+        "summary": "Ubuntu 24.04 या 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, PBKDF2-हैश्ड प्रारंभिक OSCAR वेब व्यवस्थापक पासवर्ड, स्वचालित प्रथम-बूट सेटअप वाले lanes.csv और मुद्रण योग्य स्थानीय तकनीशियन हैंडओवर वन-शीट PDF (USB पर कभी नहीं लिखी जाती) को संयोजित करने के लिए Windows 11 या Ubuntu पर — डेस्कटॉप GUI, इंटरैक्टिव टर्मिनल TUI या CLI द्वारा — स्वतंत्र oscar-4.5.6-autoinstall-usb-creator.zip का उपयोग करें।"
       },
       "32-custom-widget-dashboards": {
         "title": "कस्टम विजेट डैशबोर्ड बनाएँ, अनुकूलित करें और साझा करें",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.6 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "制作气隙 Ubuntu 24.04/26.04 LTS 裸机自动安装 U 盘（GUI、TUI 与 CLI）",
-        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.5.5-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
+        "summary": "在 Windows 11 或 Ubuntu 上通过桌面 GUI、交互式终端 TUI 或 CLI 运行独立的 oscar-4.5.6-autoinstall-usb-creator.zip，将 Ubuntu 24.04/26.04 LTS Server ISO、oscar-4.0.0-ubuntu-x86_64-offline-full.zip、PBKDF2 哈希初始 OSCAR Web 管理员密码和 lanes.csv 打包实现首次启动无人值守安装，并在本地生成可打印的单页技术人员交接单 PDF（绝不写入 U 盘）。"
       },
       "32-custom-widget-dashboards": {
         "title": "构建、定制与共享自定义组件仪表板",
