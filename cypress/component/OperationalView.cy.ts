@@ -451,14 +451,21 @@ describe("operational view scoping", () => {
 
     it("excludes retired lanes from the operational view catalog counts when activeLaneUids is populated", async () => {
         const retiredLane: any = geoJsonSystem("lane-1", "urn:osh:system:lane:lane-01", "Lane01");
-        retiredLane.properties.properties.keywords = ["oscar:view:east-gate", "oscar:view:entrance"];
         const activeLane: any = geoJsonSystem("lane-50", "urn:osh:system:lane:lane-50", "Lane50");
-        activeLane.properties.properties.keywords = ["oscar:view:pedestrian", "oscar:view:exit"];
 
         const node: any = Object.create(Node.prototype);
         node.operationalViewCatalogPromise = null;
         node.discoveredActiveLaneUids = new Set(["urn:osh:system:lane:lane-50"]);
         node.fetchSystems = cy.stub().resolves([retiredLane, activeLane]);
+        node.systemsApi = {
+            getSystemById: cy.stub().callsFake((id: string) => Promise.resolve({
+                properties: {
+                    keywords: id === "lane-1"
+                        ? ["oscar:view:east-gate", "oscar:view:entrance"]
+                        : ["oscar:view:pedestrian", "oscar:view:exit"],
+                },
+            })),
+        };
 
         const catalog = await node.fetchOperationalViewCatalog(false, [retiredLane, activeLane]);
         const merged = mergeOperationalViewCatalogs([catalog]);
