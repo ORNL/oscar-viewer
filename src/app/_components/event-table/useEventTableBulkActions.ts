@@ -174,7 +174,7 @@ export function useEventTableBulkActions({
                 if (signal?.aborted) {
                     throw new DOMException("Aborted", "AbortError");
                 }
-                collected.push(...await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false));
+                collected.push(...(await fetchPlanRows(plan, BULK_FETCH_SIZE, offset, cutoff, signal, false)));
             }
             return collected;
         }, undefined, signal ? {signal} : undefined);

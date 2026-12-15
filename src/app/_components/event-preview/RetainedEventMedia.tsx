@@ -320,10 +320,11 @@ function CameraGallery({
             <Stack spacing={1.25}>
                 <Typography
                     variant="subtitle1"
-                    fontWeight={600}
-                    sx={{overflowWrap: "anywhere"}}
                     data-testid="retained-media-camera-label"
-                >
+                    sx={{
+                        fontWeight: 600,
+                        overflowWrap: "anywhere"
+                    }}>
                     {t("retainedMediaCameraLabel", {camera: mediaSet.manifest.cameraUid})}
                 </Typography>
 
@@ -347,7 +348,9 @@ function CameraGallery({
                         }}
                     >
                         {selectedFrame.status === "loading" || selectedFrame.status === "idle" ? (
-                            <Stack alignItems="center" spacing={1} role="status">
+                            <Stack spacing={1} role="status" sx={{
+                                alignItems: "center"
+                            }}>
                                 <CircularProgress size={30}/>
                                 <Typography variant="body2">{t("retainedMediaFrameLoading")}</Typography>
                             </Stack>
@@ -387,10 +390,11 @@ function CameraGallery({
                     </Box>
                     <IconButton
                         aria-label={t("retainedMediaNextFrame")}
+                        data-testid="retained-media-next-frame-btn"
                         disabled={nextPublishedIndex === null}
                         onClick={() => nextPublishedIndex !== null && selectFrame(nextPublishedIndex)}
                     >
-                        <NavigateNextIcon/>
+                        <NavigateNextIcon data-testid="NavigateNextIcon" aria-hidden="true" />
                     </IconButton>
                 </Box>
 
@@ -461,7 +465,9 @@ function CameraGallery({
                                     ) : frame.status === "loading" ? (
                                         <CircularProgress size={20}/>
                                     ) : (
-                                        <Typography variant="caption" color="text.secondary">
+                                        <Typography variant="caption" sx={{
+                                            color: "text.secondary"
+                                        }}>
                                             {index + 1}
                                         </Typography>
                                     )}
@@ -557,14 +563,15 @@ export default function RetainedEventMedia({
     if (lookup.kind === "loading") {
         return (
             <Stack
-                minHeight={220}
-                alignItems="center"
-                justifyContent="center"
                 spacing={1}
                 role="status"
                 aria-live="polite"
                 data-testid="retained-media-loading"
-            >
+                sx={{
+                    minHeight: 220,
+                    alignItems: "center",
+                    justifyContent: "center"
+                }}>
                 <CircularProgress size={32}/>
                 <Typography>{t("retainedMediaLoading")}</Typography>
             </Stack>
@@ -622,7 +629,12 @@ export default function RetainedEventMedia({
             ))}
             {preservedSourceAvailable && (videos?.length || 0) > 0 && (
                 <Box data-testid="retained-media-source-video">
-                    <Typography variant="subtitle1" fontWeight={600} sx={{mb: 1}}>
+                    <Typography
+                        variant="subtitle1"
+                        sx={{
+                            fontWeight: 600,
+                            mb: 1
+                        }}>
                         {t("retainedMediaSourceVideo")}
                     </Typography>
                     <LegacyVideo {...legacyProps}/>
