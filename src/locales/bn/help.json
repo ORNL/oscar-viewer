@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 অপারেটর দ্রুত নির্দেশিকা ও শব্দকোষ",
+      "dialogTitle": "OSCAR 4.5.6 অপারেটর দ্রুত নির্দেশিকা ও শব্দকোষ",
       "dialogSubtitle": "কনসোল কর্মপ্রবাহ, বহু-ফরম্যাট প্রতিবেদন এবং বিকিরণ পোর্টাল পরিভাষার সহজবোধ্য রেফারেন্স।",
       "tabs": {
         "pages": "কনসোল পৃষ্ঠাসমূহ",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "এয়ার-গ্যাপড Ubuntu 24.04/26.04 LTS অটোইনস্টল USB ড্রাইভ তৈরি করুন (GUI, TUI ও CLI)",
-        "summary": "একটি Ubuntu 24.04 বা 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, PBKDF2-হ্যাশকৃত প্রাথমিক OSCAR ওয়েব অ্যাডমিন পাসওয়ার্ড, স্বয়ংক্রিয় প্রথম-বুট সেটআপসহ lanes.csv এবং একটি মুদ্রণযোগ্য স্থানীয় টেকনিশিয়ান হস্তান্তর ওয়ান-শিট PDF (কখনোই USB-তে লেখা হয় না) একত্রিত করতে Windows 11 বা Ubuntu-তে ডেস্কটপ GUI, ইন্টারেক্টিভ টার্মিনাল TUI বা CLI-এর মাধ্যমে স্বতন্ত্র oscar-4.5.5-autoinstall-usb-creator.zip ব্যবহার করুন।"
+        "summary": "একটি Ubuntu 24.04 বা 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, PBKDF2-হ্যাশকৃত প্রাথমিক OSCAR ওয়েব অ্যাডমিন পাসওয়ার্ড, স্বয়ংক্রিয় প্রথম-বুট সেটআপসহ lanes.csv এবং একটি মুদ্রণযোগ্য স্থানীয় টেকনিশিয়ান হস্তান্তর ওয়ান-শিট PDF (কখনোই USB-তে লেখা হয় না) একত্রিত করতে Windows 11 বা Ubuntu-তে ডেস্কটপ GUI, ইন্টারেক্টিভ টার্মিনাল TUI বা CLI-এর মাধ্যমে স্বতন্ত্র oscar-4.5.6-autoinstall-usb-creator.zip ব্যবহার করুন।"
       },
       "32-custom-widget-dashboards": {
         "title": "কাস্টম উইজেট ড্যাশবোর্ড তৈরি, কাস্টমাইজ ও শেয়ার করুন",

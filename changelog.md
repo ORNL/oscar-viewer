@@ -1,6 +1,16 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.6 — 2026-12-15
+- **Admin Audit Log & Server-Locked Nested Fields:**
+  - Aligned `AdminAuditLogPanel` category filter values with canonical backend categories (`user`, `token`, `security`, `extension`, `sop`, `update`, etc.) so every category returns matching audit records.
+  - Propagated `parentDisabled` recursively through `object` and `array` containers in `SchemaDrivenConfigForm` with `(Server-locked)` fieldset legends and disabled Add/Remove buttons whenever a parent infrastructure container is locked.
+- **Retired-Lane Scoping & Historical Report Completeness:**
+  - Filtered retired lanes (`isRetired: true`) out of live custom-dashboard controls (`useResolvedLane`, `LaneSourceField`, `PageToolbar`, and live `LaneSelectionField`) while keeping retired lanes selectable in historical widgets (`EventTableConfigForm`, `AlarmStatsConfigForm`).
+  - Added an `includeRetired` option with separate promise caching to `Node.fetchOperationalViewCatalog`, enabled it in the Report Generator (`/report`) and Vehicle Search scoped-view fallback, and fixed `VehicleSearch` to read `laneUids` from `catalog.views.get(activeViewKey)`.
+- **OSCAR-MIKE Phone Lane View:**
+  - Added `isPhoneDetectorLane`, phone telemetry subscriptions (`gammaCounts`, `neutronCounts`, `status`) in `MobileDetectorSummaryCard`, and a dedicated `PhoneDetectorLaneView` on `/lane-view` rendering live counts, GPS/telemetry summary, and occupancy history without fixed-portal camera placeholders, fault tables, or portal long-term health panels.
+
 ## 4.5.5 — 2026-12-14
 - **Admin Caution Notices, Danger Zone, Settings Audit Log & Retired-Lane Map Hiding:**
   - Added GitHub-style `<AdminCautionBanner>` and `<AdminDangerZone>` guardrails across `/admin`, `/users` (typed-username confirmation for deleting Administrator accounts), and Host Admin, plus client-side lock badges for server-locked infrastructure fields in `SchemaDrivenConfigForm`.

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.5",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.6",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Criar um Pendrive USB de Autoinstalação Ubuntu 24.04/26.04 LTS Isolado (GUI, TUI e CLI)",
-        "summary": "Use o pacote independente oscar-4.5.5-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
+        "summary": "Use o pacote independente oscar-4.5.6-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu — via GUI de desktop, TUI interativa de terminal ou CLI — para combinar uma ISO Ubuntu 24.04 ou 26.04 LTS Server, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, uma senha inicial de administrador web do OSCAR com hash PBKDF2, lanes.csv com configuração autônoma na primeira inicialização e um PDF local imprimível de Folha de Entrega Técnica (nunca gravado no USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 آپریٹر فوری رہنما اور فرہنگ",
+      "dialogTitle": "OSCAR 4.5.6 آپریٹر فوری رہنما اور فرہنگ",
       "dialogSubtitle": "کنسول کے طریقہ کار، کثیر فارمیٹ رپورٹس اور ریڈی ایشن پورٹل کی اصطلاحات کے لیے سادہ زبان میں حوالہ۔",
       "tabs": {
         "pages": "کنسول کے صفحات",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "ایئر گیپڈ Ubuntu 24.04/26.04 LTS آٹو انسٹال USB ڈرائیو بنائیں (GUI، TUI اور CLI)",
-        "summary": "Windows 11 یا Ubuntu پر ڈیسک ٹاپ GUI، انٹرایکٹو ٹرمینل TUI، یا CLI کے ذریعے علیحدہ oscar-4.5.5-autoinstall-usb-creator.zip استعمال کر کے Ubuntu 24.04 یا 26.04 LTS سرور ISO، oscar-4.0.0-ubuntu-x86_64-offline-full.zip، PBKDF2 ہیش شدہ ابتدائی OSCAR ویب ایڈمن پاس ورڈ، بغیر مداخلت پہلے بوٹ سیٹ اپ کے ساتھ lanes.csv، اور پرنٹ کے قابل مقامی ٹیکنیشن ہینڈ اوور یک صفحی PDF (کبھی USB پر نہ لکھا جانے والا) یکجا کریں۔"
+        "summary": "Windows 11 یا Ubuntu پر ڈیسک ٹاپ GUI، انٹرایکٹو ٹرمینل TUI، یا CLI کے ذریعے علیحدہ oscar-4.5.6-autoinstall-usb-creator.zip استعمال کر کے Ubuntu 24.04 یا 26.04 LTS سرور ISO، oscar-4.0.0-ubuntu-x86_64-offline-full.zip، PBKDF2 ہیش شدہ ابتدائی OSCAR ویب ایڈمن پاس ورڈ، بغیر مداخلت پہلے بوٹ سیٹ اپ کے ساتھ lanes.csv، اور پرنٹ کے قابل مقامی ٹیکنیشن ہینڈ اوور یک صفحی PDF (کبھی USB پر نہ لکھا جانے والا) یکجا کریں۔"
       },
       "32-custom-widget-dashboards": {
         "title": "کسٹم وجیٹ ڈیش بورڈز بنائیں، ترتیب دیں اور شیئر کریں",

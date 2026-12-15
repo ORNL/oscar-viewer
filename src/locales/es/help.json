@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.5",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.6",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Crear una unidad USB de autoinstalación Ubuntu 24.04/26.04 LTS sin conexión (GUI, TUI y CLI)",
-        "summary": "Use oscar-4.5.5-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
+        "summary": "Use oscar-4.5.6-autoinstall-usb-creator.zip en Windows 11 o Ubuntu —mediante GUI de escritorio, TUI interactiva o CLI— para combinar el ISO de Ubuntu 24.04 o 26.04 LTS, offline-full.zip, contraseña web inicial admin con hash PBKDF2, lanes.csv con auto-inicialización y un PDF local imprimible de hoja técnica de entrega (nunca guardado en el USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Crear, personalizar y compartir paneles de widgets a medida",

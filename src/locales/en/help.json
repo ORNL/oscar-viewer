@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.5 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.6 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -631,7 +631,7 @@
       },
       "31-bare-metal-autoinstall-usb-creator": {
         "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (GUI, TUI & CLI)",
-        "summary": "Use the standalone oscar-4.5.5-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
+        "summary": "Use the standalone oscar-4.5.6-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to combine an Ubuntu 24.04 or 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed initial OSCAR web admin password, lanes.csv with unattended first-boot setup, and a printable local Technician Handover One-Sheet PDF (never written to USB)."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",
