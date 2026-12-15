@@ -1,6 +1,12 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.7 — 2026-12-15
+- **Post-Occupancy Multi-Pill Global Alarm Banner & Settings Toggle:**
+  - Redesigned `GlobalActiveAlarmBanner` and `useGlobalAlarmStreamMonitor` so the top banner and fixed-lane alarm sound trigger only after a completed occupancy event arrives with a Gamma or Neutron alarm and no EML (`Code 9999`) or extended-occupancy (`Code 9998`) downgrade, while preserving live Dashboard lane highlights and OSCAR-MIKE live phone audio.
+  - Replaced the single-lane mid-transit `Watch Live` jump with a temporary multi-pill simultaneous alarm bar (`Lane · Type`), sorted Neutron-first, with a 30-second TTL paused on hover or keyboard focus, direct `/event-details` routing per pill (removing only the opened pill), per-pill dismiss (`×`), a 5-pill cap with `+N more in Event Log` overflow, and **Dismiss all**.
+  - Added a persisted **Alarm banner** switch (default ON) in the Navbar Settings menu right alongside Desktop Notifications and Alarm Volume, with full 11-language translation parity across `ui.json` and refreshed Operator Quick Guide & What's New entries across all 11 `help.json` packs.
+
 ## 4.5.6 — 2026-12-15
 - **Admin Audit Log & Server-Locked Nested Fields:**
   - Aligned `AdminAuditLogPanel` category filter values with canonical backend categories (`user`, `token`, `security`, `extension`, `sop`, `update`, etc.) so every category returns matching audit records.
