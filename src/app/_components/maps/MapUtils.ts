@@ -22,11 +22,13 @@ export const SITE_DIAGRAM_FIT_OPTIONS = {
 export const LANE_MARKER_ICON_SIZE: [number, number] = [24, 24];
 export const LANE_MARKER_ICON_ANCHOR: [number, number] = [12, 12];
 
-// Keep padding to the 12px marker radius plus 2px clearance so outermost lane
-// icons are never clipped by the map border while maximizing fractional zoom.
+// Keep top/left/right clearance tight (14px = 12px marker radius + 2px) while
+// reserving 52px at the bottom so southernmost lane icons never sit underneath
+// Leaflet's wrapped bottom attribution bar on narrow/mobile viewports.
 export const LANE_EXTENT_FIT_OPTIONS = {
     animate: false,
-    padding: [14, 14] as [number, number],
+    paddingTopLeft: [14, 14] as [number, number],
+    paddingBottomRight: [14, 52] as [number, number],
     maxZoom: 18,
 };
 

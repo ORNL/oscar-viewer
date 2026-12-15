@@ -854,8 +854,19 @@ export class Node implements INode {
                 return buildOperationalViewCatalog([]);
 
             this.discoveredSystems = systems;
-            const laneSystems = systems.filter((system) =>
-                system?.properties?.properties?.uid?.startsWith(LANE_SYSTEM_UID_PREFIX));
+            let activeLaneUids = this.discoveredActiveLaneUids ?? null;
+            if (forceRefresh || activeLaneUids === null) {
+                const fetchedActive = await this.fetchActiveLaneUids();
+                if (fetchedActive !== null) {
+                    activeLaneUids = fetchedActive;
+                    this.discoveredActiveLaneUids = fetchedActive;
+                }
+            }
+            const laneSystems = systems.filter((system) => {
+                const uid = system?.properties?.properties?.uid;
+                if (!uid?.startsWith(LANE_SYSTEM_UID_PREFIX)) return false;
+                return activeLaneUids === null || activeLaneUids.has(uid);
+            });
             await this.loadOperationalViewKeywordsBounded(laneSystems);
             return buildOperationalViewCatalog(laneSystems);
         })();
