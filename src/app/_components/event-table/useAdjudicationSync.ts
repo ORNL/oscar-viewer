@@ -118,12 +118,25 @@ export function useAdjudicationSync({
             channel = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
             channel.onmessage = (evt: MessageEvent) => {
                 const payload = evt?.data;
-                if (!payload || payload.type !== "adjudicated") return;
-                const obsId = typeof payload.occupancyObsId === "string" ? payload.occupancyObsId.trim() : "";
-                if (obsId) {
-                    onAdjudicationsRef.current(new Set([obsId]));
+                if (!payload) return;
+                if (payload.type === "adjudicated") {
+                    const obsId = typeof payload.occupancyObsId === "string" ? payload.occupancyObsId.trim() : "";
+                    if (obsId) {
+                        onAdjudicationsRef.current(new Set([obsId]));
+                    }
+                    onReconcileRef.current();
+                } else if (payload.type === "remote-adjudicated" && Array.isArray(payload.occupancyObsIds)) {
+                    const ids = new Set<string>();
+                    for (const raw of payload.occupancyObsIds) {
+                        if (typeof raw === "string" && raw.trim()) {
+                            ids.add(raw.trim());
+                        }
+                    }
+                    if (ids.size > 0) {
+                        onAdjudicationsRef.current(ids);
+                    }
+                    onReconcileRef.current();
                 }
-                onReconcileRef.current();
             };
         } catch {
             return;
@@ -224,6 +237,18 @@ export function useAdjudicationSync({
                 if (disposed) return;
                 if (collectedObsIds.size > 0) {
                     onAdjudicationsRef.current(collectedObsIds);
+                    if (typeof BroadcastChannel !== "undefined") {
+                        try {
+                            const relay = new BroadcastChannel(ADJUDICATION_SYNC_CHANNEL);
+                            relay.postMessage({
+                                type: "remote-adjudicated",
+                                occupancyObsIds: Array.from(collectedObsIds),
+                            });
+                            relay.close();
+                        } catch {
+                            // Ignore BroadcastChannel relay errors in restricted contexts.
+                        }
+                    }
                 }
                 if (needsFullReconcile) {
                     onReconcileRef.current();

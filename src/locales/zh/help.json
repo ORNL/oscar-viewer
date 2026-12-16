@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.11 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.12 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — 事件媒体视频/图片切换、存储维护健康告警与离线构建容错",
+        "subtitle": "在事件详情中新增紧凑的“视频 | 图片”切换以节省屏幕空间并延迟加载快照，在 /health 和支持包中展示 Parquet 压缩与留存媒体维护状态，并新增压缩磁盘余量保护和离线包 APT 镜像故障转移。",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "事件视频 / 图片切换与存储维护健康告警",
+            "summary": "当事件详情同时具备回溯视频和 5 张保留快照时，OSCAR 默认显示“视频”并通过单一“视频 | 图片”切换减少滚动，视频过期后自动仅显示图片。管理员还可在健康状态 (/health) 和支持包中查看 Parquet 压缩、保留媒体扫描及存储压力清理的实时健康状态。",
+            "routeLabel": "打开健康状态"
+          }
+        }
+      },
       "4.5.11": {
         "title": "OSCAR 4.5.11 (Gelato) — 多操作员实时告警同步、Parquet 压缩锁优化与媒体清理容错",
         "subtitle": "在所有操作员终端和大屏墙之间实时同步告警队列与横幅，消除 10 年 Parquet 压缩时的 PostgreSQL 共享内存锁耗尽问题，并在存储压力清理时安全隔离旧版或不可读媒体集。",

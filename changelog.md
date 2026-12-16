@@ -1,3 +1,8 @@
+## 4.5.12 (2026-12-16)
+- Added accessible exclusive `Video | Pictures` event media toggle in `RetainedEventMedia` defaulting to Video when both clip and retained snapshots exist (deferring JPEG fetches until Pictures is opened) and hiding the toggle / auto-showing Pictures once the clip ages out.
+- Added `StorageMaintenanceHealthCard` and top-level degraded alert banner on `/health` surfacing backend Parquet compaction, retained-media scanner, and storage-pressure cleanup consecutive failures across all 11 supported languages.
+- Updated `vite` devDependency to `^8.4.4` (`0` npm audit advisories) and synced 11-locale help/What's New metadata to OSCAR `4.5.12`.
+
 ## 4.5.11 — 2026-12-16
 ### Multi-Operator Live Wallboard Sync & Media Hold Resilience
 - Added `useAdjudicationSync` polling the zero-database `/sensorhub/oscar/diagnostics/adjudication-events?since=` revision log while tabs are visible, paired with same-origin `BroadcastChannel` notifications from `EventPreview`, `AdjudicationDetail`, and `useEventTableBulkActions`, so dashboards, wallboards, and the Global Active Alarm Banner immediately remove alarms adjudicated by other workstations, other tabs, or automated EML / extended-occupancy rules without reloading.
