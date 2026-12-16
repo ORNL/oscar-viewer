@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.11",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.12",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — Bascule Vidéo/Images, Santé de Maintenance du Stockage et Résilience Hors Ligne",
+        "subtitle": "Ajoute une bascule compacte Vidéo | Images dans les détails d'événement pour économiser l'espace écran et différer le chargement des images, expose la santé de compaction Parquet et des médias conservés dans /health et les dossiers de support, et renforce les gardes d'espace disque et la bascule de miroirs APT.",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "Bascule Vidéo / Images et Alertes de Maintenance du Stockage",
+            "summary": "Lorsque la vidéo et les 5 captures conservées sont disponibles dans les détails d'un événement, OSCAR affiche une bascule Vidéo | Images par défaut sur Vidéo et passe automatiquement sur Images dès que le clip expire. Les administrateurs consultent aussi l'état de compaction Parquet, du scanner de médias et du nettoyage sous pression dans État de santé (/health) et les dossiers de support.",
+            "routeLabel": "Ouvrir l'État de santé"
+          }
+        }
+      },
       "4.5.11": {
         "title": "OSCAR 4.5.11 (Gelato) — Synchronisation Multi-Opérateurs en Direct, Compactage Parquet et Résilience Média",
         "subtitle": "Synchronise les files d'alarmes et bannières sur tous les postes et écrans muraux en temps réel, supprime les saturations de verrous PostgreSQL lors du compactage Parquet et isole les médias hérités ou illisibles sous pression disque.",

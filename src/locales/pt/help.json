@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.11",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.12",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.12": {
+        "title": "OSCAR 4.5.12 (Gelato) — Alternância Vídeo/Imagens, Saúde de Manutenção de Armazenamento e Resiliência Offline",
+        "subtitle": "Adiciona um controle compacto Vídeo | Imagens nos detalhes do evento para economizar espaço na tela e adiar o download de fotos até serem abertas, exibe alertas de compactação Parquet e mídia retida em /health e pacotes de suporte, e inclui proteção de espaço em disco e failover de espelhos APT.",
+        "items": {
+          "event-media-toggle-and-storage-health": {
+            "title": "Alternância Vídeo / Imagens e Alertas de Manutenção de Armazenamento",
+            "summary": "Quando o vídeo e as 5 capturas retidas estão disponíveis nos Detalhes do Evento, o OSCAR exibe um seletor Vídeo | Imagens com Vídeo como padrão e muda automaticamente para Imagens quando o vídeo expira. Administradores também acompanham a saúde da compactação Parquet, do scanner de mídia e da limpeza por pressão em Status de Saúde (/health) e pacotes de suporte.",
+            "routeLabel": "Abrir Status de Saúde"
+          }
+        }
+      },
       "4.5.11": {
         "title": "OSCAR 4.5.11 (Gelato) — Sincronização Multioperador em Tempo Real, Compactação Parquet e Resiliência de Mídia",
         "subtitle": "Sincroniza filas de alarmes e banners entre todas as estações e painéis em tempo real, elimina limites de bloqueios do PostgreSQL na compactação Parquet e isola conjuntos de mídia legados ou ilegíveis sob pressão de disco.",
