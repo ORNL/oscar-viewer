@@ -1,3 +1,7 @@
+## 4.5.10 2026-12-16
+### Documentation & Release Metadata
+- Updated all 11 localized in-app Operator Quick Guide titles (`dialogTitle`), `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.10'`), and Video Guide `#31` summaries to OSCAR `4.5.10` covering both `server` (headless) and `desktop` (standalone workstation) Ubuntu Autoinstall USB profiles and linking refreshed Video Guide `#09` for the post-occupancy multi-pill Global Alarm Banner.
+
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 

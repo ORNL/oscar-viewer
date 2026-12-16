@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.7",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.10",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Plateforme Material UI v9 / MUI X v9, Mises à Jour Système et Guides d'Installation USB",
+        "subtitle": "Finalise la migration vers Material UI v9 / MUI X v9 (barres DataGrid WAI-ARIA, locales en 10 langues et sélecteurs de date accessibles), intègre FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 et actualise les captures et vidéos USB Serveur/Bureau et Bannière d'Alarme.",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Plateforme Material UI v9 / MUI X v9 et Guides USB Serveur/Bureau",
+            "summary": "Met à niveau OSCAR Viewer vers Material UI v9.6 et MUI X v9.0 avec des barres DataGrid WAI-ARIA, des locales chargées à la demande en 10 langues, la confirmation de sécurité pour l'adjudication groupée de neutrons et des captures/vidéos mises à jour pour les profils server/desktop et la Bannière d'Alarme.",
+            "routeLabel": "Ouvrir le Journal d'Événements"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — Bannière d’alarme multi-pastilles post-occupation et option dans Paramètres",
         "subtitle": "Refond la bannière d’alarme supérieure pour n’apparaître qu’après la création d’une alarme non déclassée, affiche des pastilles cliquables vers les Détails de l’événement pour les alarmes simultanées (Neutrons en premier) et ajoute un interrupteur dans Paramètres.",
@@ -641,8 +652,8 @@
         "summary": "Ouvrez Utilisateurs et accès -> Mise à jour système (/users?tab=update) pour interroger les versions officielles ORNL/oscar sans compte ni jeton GitHub, vérifier le condensé SHA-256, mettre à niveau avec repli automatique ou téléverser une archive .zip hors ligne."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Créer une clé USB d’installation automatique Ubuntu 24.04/26.04 LTS hors ligne (GUI, TUI et CLI)",
-        "summary": "Utilisez oscar-4.5.6-autoinstall-usb-creator.zip sous Windows 11 ou Ubuntu — via GUI de bureau, TUI interactive ou CLI — pour assembler l’ISO Ubuntu 24.04 ou 26.04 LTS, offline-full.zip, mot de passe web admin PBKDF2, lanes.csv avec initialisation automatique et une fiche technique PDF imprimable locale (jamais écrite sur la clé USB)."
+        "title": "Créer une Clé USB d'Autoinstallation Ubuntu 24.04/26.04 LTS Hors Ligne (Profils Server et Desktop)",
+        "summary": "Utilisez oscar-4.5.10-autoinstall-usb-creator.zip sur Windows 11 ou Ubuntu (GUI, TUI ou CLI) pour créer une clé Ubuntu Server sans écran (server, par défaut) ou Ubuntu Desktop autonome avec Firefox local (desktop, oscarop), associant l'ISO Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, le mot de passe admin PBKDF2, lanes.csv avec initialisation automatique et une fiche PDF technique imprimable."
       },
       "32-custom-widget-dashboards": {
         "title": "Créer, personnaliser et partager des tableaux de bord à widgets sur mesure",
