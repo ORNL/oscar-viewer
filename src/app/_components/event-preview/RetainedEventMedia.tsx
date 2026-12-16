@@ -3,6 +3,8 @@
 import BrokenImageRoundedIcon from "@mui/icons-material/BrokenImageRounded";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
+import PhotoLibraryRounded from "@mui/icons-material/PhotoLibraryRounded";
+import VideocamRounded from "@mui/icons-material/VideocamRounded";
 import {
     Alert,
     Box,
@@ -12,6 +14,8 @@ import {
     IconButton,
     Paper,
     Stack,
+    ToggleButton,
+    ToggleButtonGroup,
     Typography,
 } from "@mui/material";
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
@@ -496,6 +500,7 @@ export default function RetainedEventMedia({
 }: RetainedEventMediaProps) {
     const {t} = useLanguage();
     const [retryGeneration, setRetryGeneration] = useState(0);
+    const [mediaView, setMediaView] = useState<"video" | "pictures">("video");
     const [lookup, setLookup] = useState<LookupState>(() =>
         eventId?.trim() ? {kind: "loading"} : {kind: "legacy"});
     const normalizedEventId = eventId?.trim() || "";
@@ -503,6 +508,10 @@ export default function RetainedEventMedia({
         () => createRetainedFrameRequestScheduler(),
         [normalizedEventId],
     );
+
+    useEffect(() => {
+        setMediaView("video");
+    }, [normalizedEventId]);
 
     useEffect(() => {
         if (!normalizedEventId) {
@@ -607,6 +616,8 @@ export default function RetainedEventMedia({
     const preservedSourceAvailable = lookup.response.mediaSets.some(
         mediaSet => mediaSet.manifest.source.state === "PRESERVED_FOR_ROLLBACK",
     );
+    const hasPreservedVideo = preservedSourceAvailable && (videos?.length || 0) > 0;
+    const effectiveView: "video" | "pictures" = hasPreservedVideo ? mediaView : "pictures";
     const selectFrame = (mediaSet: RetainedMediaSetResponse, frame: RetainedMediaAssetResponse) => {
         const eventTime = frameEventTime(mediaSet, frame, startTime, endTime);
         if (eventTime !== null)
@@ -615,30 +626,64 @@ export default function RetainedEventMedia({
 
     return (
         <Stack spacing={1.5} data-testid="retained-media-gallery">
-            <Typography variant="h6">{t("retainedMediaTitle")}</Typography>
-            {lookup.response.mediaSets.map(mediaSet => (
-                <CameraGallery
-                    key={mediaSet.manifest.mediaSetId}
-                    eventId={lookup.response.eventId}
-                    mediaSet={mediaSet}
-                    node={selectedNode}
-                    fetchImpl={fetchImpl}
-                    scheduleRequest={scheduleFrameRequest}
-                    onSelect={frame => selectFrame(mediaSet, frame)}
-                />
-            ))}
-            {preservedSourceAvailable && (videos?.length || 0) > 0 && (
+            <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{alignItems: "center", justifyContent: "space-between", flexWrap: "wrap"}}
+            >
+                <Typography variant="h6">
+                    {effectiveView === "video" && hasPreservedVideo
+                        ? t("retainedMediaSourceVideo")
+                        : t("retainedMediaTitle")}
+                </Typography>
+                {hasPreservedVideo && (
+                    <ToggleButtonGroup
+                        size="small"
+                        exclusive
+                        value={effectiveView}
+                        onChange={(_event, nextView: "video" | "pictures" | null) => {
+                            if (nextView !== null) {
+                                setMediaView(nextView);
+                            }
+                        }}
+                        aria-label={t("retainedMediaViewToggleAria")}
+                        data-testid="retained-media-view-toggle"
+                    >
+                        <ToggleButton
+                            value="video"
+                            data-testid="retained-media-view-video"
+                            sx={{textTransform: "none", px: 1.5, minHeight: 32, gap: 0.75}}
+                        >
+                            <VideocamRounded fontSize="small" aria-hidden="true"/>
+                            {t("retainedMediaViewVideo")}
+                        </ToggleButton>
+                        <ToggleButton
+                            value="pictures"
+                            data-testid="retained-media-view-pictures"
+                            sx={{textTransform: "none", px: 1.5, minHeight: 32, gap: 0.75}}
+                        >
+                            <PhotoLibraryRounded fontSize="small" aria-hidden="true"/>
+                            {t("retainedMediaViewPictures")}
+                        </ToggleButton>
+                    </ToggleButtonGroup>
+                )}
+            </Stack>
+            {effectiveView === "video" && hasPreservedVideo ? (
                 <Box data-testid="retained-media-source-video">
-                    <Typography
-                        variant="subtitle1"
-                        sx={{
-                            fontWeight: 600,
-                            mb: 1
-                        }}>
-                        {t("retainedMediaSourceVideo")}
-                    </Typography>
                     <LegacyVideo {...legacyProps}/>
                 </Box>
+            ) : (
+                lookup.response.mediaSets.map(mediaSet => (
+                    <CameraGallery
+                        key={mediaSet.manifest.mediaSetId}
+                        eventId={lookup.response.eventId}
+                        mediaSet={mediaSet}
+                        node={selectedNode}
+                        fetchImpl={fetchImpl}
+                        scheduleRequest={scheduleFrameRequest}
+                        onSelect={frame => selectFrame(mediaSet, frame)}
+                    />
+                ))
             )}
         </Stack>
     );

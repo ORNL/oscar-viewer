@@ -59,6 +59,7 @@ import SubsystemDiagnosticsConsole, {
 import FleetHealthMatrixHeatmap from "@/app/_components/health/FleetHealthMatrixHeatmap";
 import MobileHealthStrip from "@/app/_components/health/MobileHealthStrip";
 import HostHardwareHealthCard from "@/app/_components/health/HostHardwareHealthCard";
+import StorageMaintenanceHealthCard from "@/app/_components/health/StorageMaintenanceHealthCard";
 import HostAdminConsole from "@/app/_components/health/HostAdminConsole";
 import HistoricalBackfillBanner, {
     HistoricalBackfillFooter,
@@ -1153,7 +1154,15 @@ export default function HealthPage() {
                     }}>
                         <DnsRounded
                             fontSize="small"
-                            color={isTlsExpiringOrExpired || isUpsOnBattery ? "warning" : "primary"}
+                            color={
+                                diagnosticsData?.storageMaintenance?.overallStatus === "DEGRADED"
+                                    ? "error"
+                                    : (isTlsExpiringOrExpired
+                                        || isUpsOnBattery
+                                        || diagnosticsData?.storageMaintenance?.overallStatus === "WARNING")
+                                        ? "warning"
+                                        : "primary"
+                            }
                             aria-hidden="true"
                         />
                         <Typography
@@ -1226,9 +1235,41 @@ export default function HealthPage() {
                                 sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
                             />
                         )}
+                        {diagnosticsData?.storageMaintenance && diagnosticsData.storageMaintenance.overallStatus !== "OK" && (
+                            <Chip
+                                size="small"
+                                variant="filled"
+                                color={diagnosticsData.storageMaintenance.overallStatus === "DEGRADED" ? "error" : "warning"}
+                                label={diagnosticsData.storageMaintenance.overallStatus === "DEGRADED"
+                                    ? t("storageMaintPostureDegraded")
+                                    : t("storageMaintPostureWarning")}
+                                data-testid="health-posture-storage-maint-chip"
+                                sx={{height: 20, fontSize: "0.7rem", fontWeight: 600}}
+                            />
+                        )}
                     </Stack>
                 </Box>
             </Box>
+
+            {diagnosticsData?.storageMaintenance?.overallStatus === "DEGRADED" && activeTab !== "infrastructure" && (
+                <Alert
+                    severity="warning"
+                    data-testid="health-storage-maintenance-banner"
+                    action={(
+                        <Button
+                            type="button"
+                            size="small"
+                            color="inherit"
+                            onClick={() => selectHealthTab("infrastructure")}
+                            sx={{textTransform: "none"}}
+                        >
+                            {t("storageMaintInspectAction")}
+                        </Button>
+                    )}
+                >
+                    {t("storageMaintDegradedBanner")}
+                </Alert>
+            )}
 
             {/* Single-Row URL-Synced 4-Tab Bar with modern overflow menu (modern-web-guidance: tabs Strategy 2 + menu) */}
             <OverflowTabs<HealthTabId>
@@ -1770,6 +1811,8 @@ export default function HealthPage() {
                 >
                     <Stack spacing={2}>
                         <HostHardwareHealthCard snapshot={hostSnapshot}/>
+
+                        <StorageMaintenanceHealthCard snapshot={diagnosticsData?.storageMaintenance}/>
 
                         {upsStatus?.configured ? (
                             <UpsStatusPanel status={upsStatus}/>
