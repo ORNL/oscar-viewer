@@ -36,7 +36,8 @@ import AdjudicationData, {
 } from "@/lib/data/oscar/adjudication/Adjudication";
 import {AdjudicationCode, AdjudicationCodes} from "@/lib/data/oscar/adjudication/models/AdjudicationConstants";
 import {randomUUID} from "osh-js/source/core/utils/Utils";
-import {setSelectedEvent, setAdjudicatedEventId} from "@/lib/state/EventDataSlice";
+import {dismissAlarmBannerEvent, setSelectedEvent, setAdjudicatedEventId} from "@/lib/state/EventDataSlice";
+import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
 import AdjudicationSelect from "@/app/_components/adjudication/AdjudicationSelect";
 import { setEventData } from "@/lib/state/EventDetailsSlice";
 import EventMedia from "@/app/_components/event-preview/EventMedia";
@@ -360,6 +361,8 @@ export function EventPreview() {
             // Dispatch actions
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
+            dispatch(dismissAlarmBannerEvent(comboData.occupancyObsId || String(updatedEvent.id)));
+            broadcastLocalAdjudication(comboData.occupancyObsId);
             // dispatch(triggerEventTableRefresh());
 
             setAdjSnackMsg(t('adjudicationSuccessful', {occupancyId: eventPreview.eventData.occupancyCount}));

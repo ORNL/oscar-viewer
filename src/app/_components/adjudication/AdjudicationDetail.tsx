@@ -72,7 +72,12 @@ import AdjudicationSelect from "./AdjudicationSelect";
 import IsotopeSelect from "./IsotopeSelect";
 import IconButton from "@mui/material/IconButton";
 import DeleteOutline from "@mui/icons-material/DeleteOutlineOutlined"
-import {setAdjudicatedEventId, setSelectedEvent} from "@/lib/state/EventDataSlice";
+import {
+    dismissAlarmBannerEvent,
+    setAdjudicatedEventId,
+    setSelectedEvent,
+} from "@/lib/state/EventDataSlice";
+import {broadcastLocalAdjudication} from "@/app/_components/event-table/useAdjudicationSync";
 import {useAppDispatch} from "@/lib/state/Hooks";
 import {INode} from "@/lib/data/osh/Node";
 import QrCode from "@mui/icons-material/QrCode";
@@ -1139,6 +1144,8 @@ export default function AdjudicationDetail(props: {
 
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
+            dispatch(dismissAlarmBannerEvent(tempAdjData.occupancyObsId || String(updatedEvent.id)));
+            broadcastLocalAdjudication(tempAdjData.occupancyObsId);
 
             setShouldFetchLogs(true);
             setRelatedSearchNonce(previous => previous + 1);

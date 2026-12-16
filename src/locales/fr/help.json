@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.10",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.11",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Synchronisation Multi-Opérateurs en Direct, Compactage Parquet et Résilience Média",
+        "subtitle": "Synchronise les files d'alarmes et bannières sur tous les postes et écrans muraux en temps réel, supprime les saturations de verrous PostgreSQL lors du compactage Parquet et isole les médias hérités ou illisibles sous pression disque.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Synchronisation d'Alarmes Multi-Opérateurs et Résilience Stockage",
+            "summary": "Les alarmes traitées par un autre poste, un autre onglet ou les règles EML automatiques disparaissent désormais automatiquement des tableaux de bord, écrans muraux et de la bannière globale sans rechargement. Le compactage Parquet utilise un verrou unique pour les grands lots et le nettoyage média normalise les gels hérités.",
+            "routeLabel": "Ouvrir le Tableau de bord"
+          }
+        }
+      },
       "4.5.10": {
         "title": "OSCAR 4.5.10 (Gelato) — Plateforme Material UI v9 / MUI X v9, Mises à Jour Système et Guides d'Installation USB",
         "subtitle": "Finalise la migration vers Material UI v9 / MUI X v9 (barres DataGrid WAI-ARIA, locales en 10 langues et sélecteurs de date accessibles), intègre FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 et actualise les captures et vidéos USB Serveur/Bureau et Bannière d'Alarme.",

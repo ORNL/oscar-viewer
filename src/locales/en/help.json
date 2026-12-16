@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.10 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.11 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Live Multi-Operator Wallboard Sync, Archive Compaction & Media Retention Resilience",
+        "subtitle": "Synchronizes alarm queues and banners across all operator workstations and wallboards in real time, eliminates PostgreSQL shared-memory lock limits during 10-year Parquet compaction, and isolates legacy or unreadable retained-media entries during storage-pressure cleanup.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Live Multi-Operator Alarm Sync & Storage-Pressure Resilience",
+            "summary": "Alarms adjudicated by another workstation, another browser tab, or automated EML / extended-occupancy rules now clear automatically from live Dashboard queues, wallboards, and the Global Alarm Banner within seconds without reloading. Backend Parquet compaction now escalates large batches to a single store lock, and retained-media cleanup safely normalizes legacy holds and isolates unreadable media sets.",
+            "routeLabel": "Open Dashboard"
+          }
+        }
+      },
       "4.5.10": {
         "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 Platform, Runtime Updates & Refreshed Autoinstall Media",
         "subtitle": "Completes the Material UI v9 / MUI X v9 UI modernization (WAI-ARIA DataGrid toolbars, 10-language DataGrid/DatePicker locales, accessible DatePickers, and smaller client chunks), folds in FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 runtime updates, and refreshes the Server & Desktop Autoinstall USB and Dashboard Alarm Banner guides.",
