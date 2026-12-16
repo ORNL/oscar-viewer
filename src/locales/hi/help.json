@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.7 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
+      "dialogTitle": "OSCAR 4.5.10 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
       "dialogSubtitle": "कंसोल कार्यप्रवाह, बहु-प्रारूप रिपोर्ट और विकिरण पोर्टल शब्दावली के लिए सरल-भाषा संदर्भ।",
       "tabs": {
         "pages": "कंसोल पृष्ठ",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "पुनः लोड करें और नया क्या है देखें"
     },
     "releases": {
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 प्लेटफ़ॉर्म, रनटाइम अपडेट और नई ऑटो-इंस्टॉल गाइड",
+        "subtitle": "Material UI v9 / MUI X v9 आधुनिकीकरण (WAI-ARIA DataGrid टूलबार, 10 भाषाओं में लोकेल और सुलभ DatePicker) पूरा करता है, FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 जोड़ता है, और सर्वर/डेस्कटॉप USB व अलार्म बैनर स्क्रीनशॉट/वीडियो अपडेट करता है।",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Material UI v9 / MUI X v9 प्लेटफ़ॉर्म और सर्वर/डेस्कटॉप USB गाइड",
+            "summary": "OSCAR Viewer को Material UI v9.6 और MUI X v9.0 पर अपग्रेड करता है, जिसमें WAI-ARIA DataGrid टूलबार, 10 भाषाओं में लोकेल, न्यूट्रॉन बल्क एडजुडिकेशन सुरक्षा पुष्टि और server व desktop प्रोफ़ाइल के लिए अद्यतन ऑटो-इंस्टॉल USB तथा अलार्म बैनर गाइड शामिल हैं।",
+            "routeLabel": "इवेंट लॉग खोलें"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — ऑक्यूपेंसी-पश्चात मल्टी-पिल अलार्म बैनर और सेटिंग्स टॉगल",
         "subtitle": "शीर्ष वैश्विक अलार्म बैनर को केवल गैर-डाउनग्रेड अलार्म पूर्ण होने के बाद दिखने के लिए पुनः डिज़ाइन किया गया है, समकालिक अलार्म के लिए न्यूट्रॉन-प्रथम क्लिकेबल ईवेंट विवरण पिल्स दिखाता है और सेटिंग्स में टॉगल जोड़ता है।",
@@ -641,8 +652,8 @@
         "summary": "बिना किसी GitHub लॉगिन या टोकन के आधिकारिक ORNL/oscar GitHub रिलीज़ जाँचने, SHA-256 डाइजेस्ट सत्यापित करने, स्वचालित रोलबैक के साथ स्वच्छ सहोदर निर्देशिका में स्थापित करने या एयर-गैप्ड .zip पैकेज अपलोड करने के लिए उपयोगकर्ता और पहुँच -> सिस्टम अपडेट (/users?tab=update) खोलें।"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "एयर-गैप्ड Ubuntu 24.04/26.04 LTS ऑटोइंस्टॉल USB ड्राइव बनाएँ (GUI, TUI और CLI)",
-        "summary": "Ubuntu 24.04 या 26.04 LTS Server ISO, oscar-4.0.0-ubuntu-x86_64-offline-full.zip, PBKDF2-हैश्ड प्रारंभिक OSCAR वेब व्यवस्थापक पासवर्ड, स्वचालित प्रथम-बूट सेटअप वाले lanes.csv और मुद्रण योग्य स्थानीय तकनीशियन हैंडओवर वन-शीट PDF (USB पर कभी नहीं लिखी जाती) को संयोजित करने के लिए Windows 11 या Ubuntu पर — डेस्कटॉप GUI, इंटरैक्टिव टर्मिनल TUI या CLI द्वारा — स्वतंत्र oscar-4.5.6-autoinstall-usb-creator.zip का उपयोग करें।"
+        "title": "एयर-गैप्ड Ubuntu 24.04/26.04 LTS ऑटोइंस्टॉल USB बनाएं (Server व Desktop प्रोफ़ाइल)",
+        "summary": "Windows 11 या Ubuntu पर GUI, TUI या CLI के ज़रिए oscar-4.5.10-autoinstall-usb-creator.zip का उपयोग कर हेडलेस Ubuntu Server (server, डिफ़ॉल्ट) या लोकल Firefox सहित स्टैंडअलोन Ubuntu Desktop (desktop, oscarop) इंस्टॉलर बनाएं, जिसमें Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, PBKDF2 एडमिन पासवर्ड, lanes.csv ऑटो-इनिट और प्रिंट करने योग्य हैंडओवर PDF शामिल हैं।"
       },
       "32-custom-widget-dashboards": {
         "title": "कस्टम विजेट डैशबोर्ड बनाएँ, अनुकूलित करें और साझा करें",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.7 آپریٹر فوری رہنما اور فرہنگ",
+      "dialogTitle": "OSCAR 4.5.10 آپریٹر فوری رہنما اور فرہنگ",
       "dialogSubtitle": "کنسول کے طریقہ کار، کثیر فارمیٹ رپورٹس اور ریڈی ایشن پورٹل کی اصطلاحات کے لیے سادہ زبان میں حوالہ۔",
       "tabs": {
         "pages": "کنسول کے صفحات",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "دوبارہ لوڈ کریں اور نیا کیا ہے دیکھیں"
     },
     "releases": {
+      "4.5.10": {
+        "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 پلیٹ فارم، رن ٹائم اپڈیٹس اور نئی USB گائیڈز",
+        "subtitle": "Material UI v9 / MUI X v9 اپ گریڈ (WAI-ARIA DataGrid ٹول بارز، 10 زبانوں کی لوکیلز اور قابلِ رسائی DatePicker) مکمل کرتا ہے، FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 شامل کرتا ہے، اور سرور/ڈیسک ٹاپ USB و الارم بینر اسکرین شاٹس اور ویڈیوز اپڈیٹ کرتا ہے۔",
+        "items": {
+          "mui-v9-platform-and-autoinstall-docs": {
+            "title": "Material UI v9 / MUI X v9 پلیٹ فارم اور سرور/ڈیسک ٹاپ USB گائیڈز",
+            "summary": "OSCAR Viewer کو Material UI v9.6 اور MUI X v9.0 پر اپ گریڈ کرتا ہے، جس میں WAI-ARIA DataGrid ٹول بارز، 10 زبانوں کی لوکیلز، نیوٹران بلک ایڈجوڈیکیشن حفاظتی تصدیق، اور server و desktop پروفائلز نیز الارم بینر کی تازہ ترین تصاویر اور ویڈیوز شامل ہیں۔",
+            "routeLabel": "ایونٹ لاگ کھولیں"
+          }
+        }
+      },
       "4.5.7": {
         "title": "OSCAR 4.5.7 — عبور کے بعد ملٹی پِل الارم بینر اور ترتیبات کا ٹوگل",
         "subtitle": "بالائی عمومی الارم بینر کو صرف غیر کم درج شدہ الارم مکمل ہونے کے بعد ظاہر ہونے کے لیے ازسرِنو ڈیزائن کیا گیا ہے، بیک وقت الارمز کے لیے نیوٹران-اول کلک ایبل واقعے کی تفصیلات کی پِلز دکھاتا ہے اور ترتیبات میں ٹوگل شامل کرتا ہے۔",
@@ -641,8 +652,8 @@
         "summary": "کسی GitHub لاگ ان یا ٹوکن کے بغیر آفیشل ORNL/oscar GitHub ریلیزز چیک کرنے، SHA-256 ڈائجسٹ کی تصدیق کرنے، خودکار رول بیک کے ساتھ صاف ہم منصب ڈائریکٹری میں انسٹال کرنے، یا ایئر گیپڈ .zip بنڈل اپ لوڈ کرنے کے لیے صارفین اور رسائی -> سسٹم اپ ڈیٹ (/users?tab=update) کھولیں۔"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "ایئر گیپڈ Ubuntu 24.04/26.04 LTS آٹو انسٹال USB ڈرائیو بنائیں (GUI، TUI اور CLI)",
-        "summary": "Windows 11 یا Ubuntu پر ڈیسک ٹاپ GUI، انٹرایکٹو ٹرمینل TUI، یا CLI کے ذریعے علیحدہ oscar-4.5.6-autoinstall-usb-creator.zip استعمال کر کے Ubuntu 24.04 یا 26.04 LTS سرور ISO، oscar-4.0.0-ubuntu-x86_64-offline-full.zip، PBKDF2 ہیش شدہ ابتدائی OSCAR ویب ایڈمن پاس ورڈ، بغیر مداخلت پہلے بوٹ سیٹ اپ کے ساتھ lanes.csv، اور پرنٹ کے قابل مقامی ٹیکنیشن ہینڈ اوور یک صفحی PDF (کبھی USB پر نہ لکھا جانے والا) یکجا کریں۔"
+        "title": "آف لائن Ubuntu 24.04/26.04 LTS آٹو انسٹال USB بنائیں (Server اور Desktop پروفائلز)",
+        "summary": "Windows 11 یا Ubuntu پر GUI، TUI یا CLI کے ذریعے oscar-4.5.10-autoinstall-usb-creator.zip استعمال کر کے ہیڈلیس Ubuntu Server (server، ڈیفالٹ) یا مقامی Firefox کے ساتھ خود مختار Ubuntu Desktop (desktop، oscarop) انسٹالر بنائیں، جس میں Ubuntu 24.04/26.04 LTS ISO، oscar-4.5.10-ubuntu-x86_64-offline-full.zip، PBKDF2 ایڈمن پاس ورڈ، lanes.csv آٹو انِٹ اور پرنٹ کے قابل ہینڈ اوور PDF شامل ہیں۔"
       },
       "32-custom-widget-dashboards": {
         "title": "کسٹم وجیٹ ڈیش بورڈز بنائیں، ترتیب دیں اور شیئر کریں",
