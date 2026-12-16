@@ -203,4 +203,39 @@ describe("OSCAR 4.5.11 Live Multi-Operator Adjudication Sync & Media Hold Resili
         expect(parsed.mediaSets[0].manifest.hold.active).to.equal(true);
         expect(parsed.mediaSets[0].manifest.hold.placedAt).to.equal("2019-06-15T12:00:00Z");
     });
+
+    it("relays remote-adjudicated BroadcastChannel messages to background tabs in the same origin", () => {
+        const receivedIds: string[][] = [];
+        let reconcileCount = 0;
+        const stubFetch = (() =>
+            Promise.resolve(
+                new Response(JSON.stringify({revision: 1, reset: false, events: []}), {
+                    status: 200,
+                    headers: {"Content-Type": "application/json"},
+                }),
+            )) as unknown as typeof fetch;
+
+        cy.mount(
+            <SyncHarness
+                nodes={[]}
+                onIds={(ids) => receivedIds.push(ids)}
+                onReconcile={() => {
+                    reconcileCount += 1;
+                }}
+                fetchImpl={stubFetch}
+            />,
+        );
+
+        cy.get('[data-testid="sync-harness-mounted"]').should("be.visible").then(() => {
+            const ch = new BroadcastChannel("oscar-adjudication-sync");
+            ch.postMessage({type: "remote-adjudicated", occupancyObsIds: ["obs-relay-99", "obs-relay-100"]});
+            ch.close();
+        });
+
+        cy.wrap(null).should(() => {
+            expect(receivedIds.flat()).to.include("obs-relay-99");
+            expect(receivedIds.flat()).to.include("obs-relay-100");
+            expect(reconcileCount).to.be.greaterThan(0);
+        });
+    });
 });
