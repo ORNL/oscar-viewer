@@ -55,7 +55,7 @@ import {
 } from "@/lib/data/oscar/DashboardAlarmReadState";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {NotificationService, NotificationTemplates} from "../notifications/NotificationService";
-import {getDataGridLocaleText, getIntlLocale} from "@/app/utils/LocaleUtils";
+import {getIntlLocale, useDataGridLocaleText} from "@/app/utils/LocaleUtils";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import CustomToolbar, {ToolbarTimeWindowOption} from "@/app/_components/CustomToolbar";
 import {
@@ -131,6 +131,7 @@ import {
     parseLaneWatermarksByKey,
     QueryPlan,
     REALTIME_ID_RESOLUTION_TIMEOUT_MS,
+    resolveVisibleSelectionKeys,
     UnreadSummary,
 } from "@/app/_components/event-table/eventTableHelpers";
 import {buildEventTableColumns, EVENT_TABLE_GRID_SX} from "@/app/_components/event-table/eventTableColumns";
@@ -1114,7 +1115,7 @@ export default function EventTable({
     );
 
     const handleSelectionChange = (model: GridRowSelectionModel) => {
-        const visible = new Set(model.map(String));
+        const visible = resolveVisibleSelectionKeys(model, activePageSourceRows);
         if (allFilteredSelected) {
             setExcludedKeys(previous => {
                 let changed = false;
@@ -1154,10 +1155,7 @@ export default function EventTable({
         }
     };
 
-    const dataGridLocaleText = useMemo(
-        () => getDataGridLocaleText(language),
-        [language],
-    );
+    const dataGridLocaleText = useDataGridLocaleText(language);
 
     const selectedCount = allFilteredSelected ? Math.max(0, allFilteredTotal - excludedKeys.size) : selectedKeys.size;
 
@@ -1637,6 +1635,9 @@ export default function EventTable({
                     rowCount={tableRowCount}
                     pageSizeOptions={EVENT_TABLE_PAGE_SIZE_OPTIONS}
                     checkboxSelection
+                    // Keep header Select-All scoped to explicit visible page IDs; server-wide
+                    // "Select all filtered" uses its own snapshot cutoff + O(1) Neutron /count.
+                    disableRowSelectionExcludeModel
                     isRowSelectable={params => isEventSelectableForBulk(params.row)}
                     disableRowSelectionOnClick
                     keepNonExistentRowsSelected
@@ -1654,6 +1655,7 @@ export default function EventTable({
                         }
                     }}
                     onRowDoubleClick={(params: GridRowParams<EventTableData>) => previewEvent(params.row, true)}
+                    showToolbar
                     slots={EVENT_TABLE_SLOTS}
                     slotProps={{
                         toolbar: {

@@ -8,7 +8,8 @@
 import React, {useContext, useEffect} from "react";
 import {useSelector} from "react-redux";
 import {Alert, Box, Button, IconButton, Stack, Typography} from "@mui/material";
-import {CloseRounded, OpenInNewRounded} from "@mui/icons-material";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {DataSourceContext} from "@/app/contexts/DataSourceContext";
 import {useAppDispatch} from "@/lib/state/Hooks";
@@ -248,10 +249,11 @@ export default function GlobalActiveAlarmBanner({
             <Stack
                 direction="row"
                 spacing={1}
-                alignItems="center"
-                flexWrap="wrap"
                 useFlexGap
-            >
+                sx={{
+                    alignItems: "center",
+                    flexWrap: "wrap"
+                }}>
                 <Typography
                     variant="body2"
                     component="span"
