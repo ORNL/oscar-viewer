@@ -1,6 +1,10 @@
 # OSCAR Viewer Change Log
 All notable changes to this project will be documented in this file. 
 
+## 4.5.8 — 2026-12-15
+- **Release Metadata Synchronization (`ORNL/oscar` v4.5.8):**
+  - Synchronized OSCAR Viewer release metadata (`4.5.8`) with OSCAR 4.5.8 (Gelato), which hardens `RestApiServlet`, `FileHandler`, and `BucketServlet` request logging (`org.vast.ows.trustProxyHeaders` gating, control-character stripping, and query-parameter redaction), caps UCUM expression length in `UnitParserUCUM`, invokes `EmlRuntimeRegistry` listeners outside `installLock`, redacts unexpected HTTP 500 details in `TrainingSandboxServlet`, adds malformed/non-finite numeric guards in `SetupNeutronConfig`/`SetupNeutronOutput`, adds per-user sliding-window rate limiting to `SupportBundleHandler`, rejects Unicode BiDi characters in `HostAdminBridge` hold reasons, clears stale `AspectStateManager` parsed lines on malformed frames, and enables weekly Gradle Dependabot coverage.
+
 ## 4.5.7 — 2026-12-15
 - **Post-Occupancy Multi-Pill Global Alarm Banner & Settings Toggle:**
   - Redesigned `GlobalActiveAlarmBanner` and `useGlobalAlarmStreamMonitor` so the top banner and fixed-lane alarm sound trigger only after a completed occupancy event arrives with a Gamma or Neutron alarm and no EML (`Code 9999`) or extended-occupancy (`Code 9998`) downgrade, while preserving live Dashboard lane highlights and OSCAR-MIKE live phone audio.
