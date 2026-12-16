@@ -1,3 +1,11 @@
+## 4.5.11 — 2026-12-16
+### Multi-Operator Live Wallboard Sync & Media Hold Resilience
+- Added `useAdjudicationSync` polling the zero-database `/sensorhub/oscar/diagnostics/adjudication-events?since=` revision log while tabs are visible, paired with same-origin `BroadcastChannel` notifications from `EventPreview`, `AdjudicationDetail`, and `useEventTableBulkActions`, so dashboards, wallboards, and the Global Active Alarm Banner immediately remove alarms adjudicated by other workstations, other tabs, or automated EML / extended-occupancy rules without reloading.
+- Updated `EventTable` real-time identity resolution to immediately remove EML-resolved rows from `alarmtable` and dismiss matching Global Active Alarm Banner pills instead of leaving stale rows queued on never-reloaded wallboards.
+- Updated `EventDataSlice.dismissAlarmBannerEvent` to match entries by `id`, `eventId`, or `eventData.occupancyObsId`, and wired `GlobalActiveAlarmBanner` to auto-dismiss pills when remote adjudications arrive on non-dashboard routes.
+- Normalized legacy retained-media manifests with `hold.active === true` and `hold.placedAt == null` to `createdAt` in `RetainedMedia.ts`, matching the backend resilience fix.
+- Updated all 11 localized in-app Operator Quick Guide titles (`dialogTitle`), `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.11'`), and Video Guide `#31` artifact references to OSCAR `4.5.11`.
+
 ## 4.5.10 2026-12-16
 ### Documentation & Release Metadata
 - Updated all 11 localized in-app Operator Quick Guide titles (`dialogTitle`), `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.10'`), and Video Guide `#31` summaries to OSCAR `4.5.10` covering both `server` (headless) and `desktop` (standalone workstation) Ubuntu Autoinstall USB profiles and linking refreshed Video Guide `#09` for the post-occupancy multi-pill Global Alarm Banner.

@@ -42,6 +42,7 @@ import {
     setSelectedRowId,
 } from "@/lib/state/EventPreviewSlice";
 import {
+    dismissAlarmBannerEvent,
     selectAdjudicatedEventId,
     selectDashboardAcknowledgeNonce,
     selectDashboardUnreadOnly,
@@ -85,6 +86,7 @@ import {
     useAbortableEventQueries,
 } from "@/lib/data/oscar/EventTableRequests";
 import {useVehicleOcrMap} from "@/app/_components/event-table/useVehicleOcrMap";
+import {useAdjudicationSync} from "@/app/_components/event-table/useAdjudicationSync";
 import {EventTableColumnSetting} from "@/lib/layout/PageConfigTypes";
 import {
     applyColumnSettings,
@@ -289,6 +291,9 @@ export default function EventTable({
     const eventCacheRef = useRef<Map<string, EventTableData>>(new Map());
     const selectedKeysRef = useRef<Set<string>>(selectedKeys);
     const excludedKeysRef = useRef<Set<string>>(excludedKeys);
+    const bulkDialogOpenRef = useRef<boolean>(bulkDialogOpen);
+    const allFilteredSelectedRef = useRef<boolean>(allFilteredSelected);
+    const remoteReconcileTimerRef = useRef<number | null>(null);
     const selectedRowIdRef = useRef(selectedRowId);
     const realtimeResolutionJobsRef = useRef<Set<{
         controller: AbortController;
@@ -308,6 +313,23 @@ export default function EventTable({
     useEffect(() => {
         excludedKeysRef.current = excludedKeys;
     }, [excludedKeys]);
+
+    useEffect(() => {
+        bulkDialogOpenRef.current = bulkDialogOpen;
+    }, [bulkDialogOpen]);
+
+    useEffect(() => {
+        allFilteredSelectedRef.current = allFilteredSelected;
+    }, [allFilteredSelected]);
+
+    useEffect(() => {
+        return () => {
+            if (remoteReconcileTimerRef.current !== null) {
+                window.clearTimeout(remoteReconcileTimerRef.current);
+                remoteReconcileTimerRef.current = null;
+            }
+        };
+    }, []);
 
     useEffect(() => {
         allFilteredCutoffRef.current = null;
@@ -710,6 +732,9 @@ export default function EventTable({
         fetchPlanRows,
     });
 
+    const rowsRef = useRef<EventTableData[]>(rows);
+    rowsRef.current = rows;
+
     const replaceRealtimeEventIdentity = useCallback((original: EventTableData, resolved: EventTableData) => {
         if (!resolved.occupancyObsId || resolved === original) return;
 
@@ -741,6 +766,87 @@ export default function EventTable({
         }
     }, [cacheEventBounded, dispatch, isAlarmTable, resolveEventNodeId, setRows]);
 
+    const adjudicationSyncNodes = useMemo(() => {
+        const byKey = new Map<string, LaneMapEntry["parentNode"]>();
+        for (const lane of stableLaneMap.values()) {
+            const node = lane.parentNode;
+            if (!node) continue;
+            const key = node.id || `${node.address}:${node.port}`;
+            if (!byKey.has(key)) {
+                byKey.set(key, node);
+            }
+        }
+        return Array.from(byKey.values());
+    }, [stableLaneMap]);
+
+    const scheduleRemoteAdjudicationReconcile = useCallback(() => {
+        if (!isAlarmTable) return;
+        if (remoteReconcileTimerRef.current !== null) {
+            window.clearTimeout(remoteReconcileTimerRef.current);
+        }
+        remoteReconcileTimerRef.current = window.setTimeout(() => {
+            remoteReconcileTimerRef.current = null;
+            invalidatePrefetch();
+            const cutoff = advanceSnapshotCutoff();
+            setUnreadReconcileEpoch(previous => previous + 1);
+            void refreshCounts(cutoff);
+            if (
+                !bulkDialogOpenRef.current
+                && !allFilteredSelectedRef.current
+                && selectedKeysRef.current.size === 0
+            ) {
+                void fetchPage(currentPageRef.current, cutoff);
+            }
+        }, 350);
+    }, [advanceSnapshotCutoff, currentPageRef, fetchPage, invalidatePrefetch, isAlarmTable, refreshCounts]);
+
+    const handleRemoteAdjudicationsReceived = useCallback((occupancyObsIds: Set<string>) => {
+        if (!isAlarmTable || occupancyObsIds.size === 0) return;
+        for (const obsId of occupancyObsIds) {
+            dispatch(dismissAlarmBannerEvent(obsId));
+        }
+        const matchedRows = rowsRef.current.filter(
+            row => Boolean(row.occupancyObsId && occupancyObsIds.has(row.occupancyObsId)),
+        );
+        if (matchedRows.length === 0) return;
+        const removedSelectionKeys = new Set(matchedRows.map(eventSelectionKey));
+        setRows(previous => {
+            const next = previous.filter(
+                row => !(row.occupancyObsId && occupancyObsIds.has(row.occupancyObsId)),
+            );
+            return next.length !== previous.length ? next : previous;
+        });
+        setRowCount(previous => Math.max(0, previous - matchedRows.length));
+        const pruneKeys = (previous: Set<string>) => {
+            let changed = false;
+            for (const key of removedSelectionKeys) {
+                if (previous.has(key)) {
+                    changed = true;
+                    break;
+                }
+            }
+            if (!changed) return previous;
+            const next = new Set(previous);
+            for (const key of removedSelectionKeys) {
+                next.delete(key);
+            }
+            return next;
+        };
+        setSelectedKeys(pruneKeys);
+        setExcludedKeys(pruneKeys);
+        setPostSelectionKeys(pruneKeys);
+        for (const key of removedSelectionKeys) {
+            eventCacheRef.current.delete(key);
+        }
+    }, [dispatch, isAlarmTable, setRowCount, setRows]);
+
+    useAdjudicationSync({
+        enabled: isAlarmTable && stableLaneMap.size > 0,
+        nodes: adjudicationSyncNodes,
+        onAdjudicationsReceived: handleRemoteAdjudicationsReceived,
+        onFullReconcileNeeded: scheduleRemoteAdjudicationReconcile,
+    });
+
     const resolveIdentityAndNotify = useCallback((event: EventTableData, lane: LaneMapEntry) => {
         if (event.status === "None" || (event.adjudicatedIds?.length ?? 0) > 0) return;
 
@@ -761,6 +867,42 @@ export default function EventTable({
             .then(async resolved => {
                 if (job.cancelledByCleanup) return;
                 if (!resolved.occupancyObsId || resolved === event) return;
+                if (isAlarmTable && (resolved.adjudicatedIds?.length ?? 0) > 0) {
+                    const originalKey = eventSelectionKey(event);
+                    const resolvedKey = eventSelectionKey(resolved);
+                    eventCacheRef.current.delete(originalKey);
+                    eventCacheRef.current.delete(resolvedKey);
+                    const presentInRows = rowsRef.current.some(
+                        row => row === event
+                            || row.id === event.id
+                            || row.occupancyObsId === resolved.occupancyObsId,
+                    );
+                    if (presentInRows) {
+                        setRows(previous => {
+                            const next = previous.filter(
+                                row => row !== event
+                                    && row.id !== event.id
+                                    && row.occupancyObsId !== resolved.occupancyObsId,
+                            );
+                            return next.length !== previous.length ? next : previous;
+                        });
+                        setRowCount(previous => Math.max(0, previous - 1));
+                    }
+                    const pruneKeys = (previous: Set<string>) => {
+                        if (!previous.has(originalKey) && !previous.has(resolvedKey)) return previous;
+                        const next = new Set(previous);
+                        next.delete(originalKey);
+                        next.delete(resolvedKey);
+                        return next;
+                    };
+                    setSelectedKeys(pruneKeys);
+                    setExcludedKeys(pruneKeys);
+                    setPostSelectionKeys(pruneKeys);
+                    dispatch(dismissAlarmBannerEvent(resolved.occupancyObsId));
+                    dispatch(dismissAlarmBannerEvent(String(event.id)));
+                    scheduleRemoteAdjudicationReconcile();
+                    return;
+                }
                 replaceRealtimeEventIdentity(event, resolved);
                 if ((resolved.adjudicatedIds?.length ?? 0) > 0) return;
                 await fallbackDelivery;
@@ -775,7 +917,7 @@ export default function EventTable({
                 window.clearTimeout(job.timeout);
                 realtimeResolutionJobsRef.current.delete(job);
             });
-    }, [replaceRealtimeEventIdentity, sendNotification]);
+    }, [dispatch, isAlarmTable, replaceRealtimeEventIdentity, scheduleRemoteAdjudicationReconcile, sendNotification, setRowCount, setRows]);
 
     const rowPassesLocalFilters = useCallback((event: EventTableData, lane: LaneMapEntry): boolean => {
         if (tableMode === "alarmtable") {
@@ -895,9 +1037,12 @@ export default function EventTable({
     useEffect(() => {
         if (!adjudicatedEventId || tableMode !== "alarmtable") return;
         invalidatePrefetch();
-        setRows(previous => previous.filter(row => row.id !== adjudicatedEventId));
+        setRows(previous => previous.filter(
+            row => row.id !== adjudicatedEventId && row.occupancyObsId !== String(adjudicatedEventId),
+        ));
         setRowCount(previous => Math.max(0, previous - 1));
         setUnreadReconcileEpoch(previous => previous + 1);
+        dispatch(dismissAlarmBannerEvent(String(adjudicatedEventId)));
         dispatch(setAdjudicatedEventId(null));
         const cutoff = advanceSnapshotCutoff();
         void refreshCounts(cutoff);

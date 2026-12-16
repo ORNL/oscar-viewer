@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.10 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.11 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — 多操作员实时告警同步、Parquet 压缩锁优化与媒体清理容错",
+        "subtitle": "在所有操作员终端和大屏墙之间实时同步告警队列与横幅，消除 10 年 Parquet 压缩时的 PostgreSQL 共享内存锁耗尽问题，并在存储压力清理时安全隔离旧版或不可读媒体集。",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "多操作员告警实时同步与存储压力容错",
+            "summary": "由其他工作站、其他浏览器标签页或自动 EML 规则处置的告警，现可在数秒内自动从仪表板告警列表、大屏墙和全局告警横幅中清除，无需刷新页面。后端 Parquet 压缩对大批量自动升级为单锁，媒体清理会规范化旧版保留标记并跳过不可读目录。",
+            "routeLabel": "打开仪表板"
+          }
+        }
+      },
       "4.5.10": {
         "title": "OSCAR 4.5.10 (Gelato) — Material UI v9 / MUI X v9 界面平台、运行库升级与自动安装媒体更新",
         "subtitle": "完成 Material UI v9 / MUI X v9 升级（WAI-ARIA DataGrid 工具栏、10 种语言按需本地化与无障碍日期选择器），集成 FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4，并更新服务器/桌面 USB 自动安装及报警横幅截图与视频。",

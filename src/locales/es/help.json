@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.10",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.11",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Sincronización en Vivo entre Operadores, Compactación de Archivo y Resiliencia Multimedia",
+        "subtitle": "Sincroniza en tiempo real las colas de alarmas y banners en todas las estaciones y paneles, evita límites de bloqueos en memoria compartida de PostgreSQL durante la compactación Parquet y aísla elementos multimedia heredados o ilegibles en la limpieza por presión de almacenamiento.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Sincronización de Alarmas Multioperador y Resiliencia de Almacenamiento",
+            "summary": "Las alarmas adjudicadas desde otra estación, otra pestaña o por reglas automáticas EML ahora desaparecen automáticamente del Panel, las pantallas murales y el banner global en segundos sin recargar. La compactación Parquet usa un único bloqueo de almacén en lotes grandes y la limpieza multimedia normaliza retenciones heredadas.",
+            "routeLabel": "Abrir Panel"
+          }
+        }
+      },
       "4.5.10": {
         "title": "OSCAR 4.5.10 (Gelato) — Plataforma Material UI v9 / MUI X v9, Actualizaciones de Entorno y Guías de Autoinstalación",
         "subtitle": "Completa la modernización a Material UI v9 / MUI X v9 (barras DataGrid WAI-ARIA, locales en 10 idiomas y selectores de fecha accesibles), incorpora FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 y actualiza las capturas y videos de Autoinstalación USB (Servidor y Escritorio) y Banner de Alarma.",

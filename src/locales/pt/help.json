@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.10",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.11",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -320,6 +320,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.11": {
+        "title": "OSCAR 4.5.11 (Gelato) — Sincronização Multioperador em Tempo Real, Compactação Parquet e Resiliência de Mídia",
+        "subtitle": "Sincroniza filas de alarmes e banners entre todas as estações e painéis em tempo real, elimina limites de bloqueios do PostgreSQL na compactação Parquet e isola conjuntos de mídia legados ou ilegíveis sob pressão de disco.",
+        "items": {
+          "live-multi-operator-adjudication-sync": {
+            "title": "Sincronização de Alarmes Multioperador e Resiliência de Armazenamento",
+            "summary": "Alarmes adjudicados em outra estação, outra aba ou por regras automáticas EML desaparecem automaticamente do Painel, dos painéis de parede e do banner global em segundos sem recarregar. A compactação Parquet usa um bloqueio único em lotes grandes e a limpeza de mídia normaliza retenções legadas.",
+            "routeLabel": "Abrir Painel"
+          }
+        }
+      },
       "4.5.10": {
         "title": "OSCAR 4.5.10 (Gelato) — Plataforma Material UI v9 / MUI X v9, Atualizações de Runtime e Guias de Autoinstalação",
         "subtitle": "Conclui a modernização para Material UI v9 / MUI X v9 (barras DataGrid WAI-ARIA, locales em 10 idiomas e seletores de data acessíveis), incorpora FFmpeg 8 / j2mod 3.4 / Tailscale / Gradle 9.9.4 e atualiza capturas e vídeos de USB Servidor/Desktop e Banner de Alarme.",
