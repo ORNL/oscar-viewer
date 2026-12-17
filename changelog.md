@@ -1,3 +1,6 @@
+## 4.5.15 (2026-12-17)
+- Synchronized OSCAR Viewer package metadata and all 11 localized in-app Operator Quick Guide dialog titles to OSCAR `4.5.15` alongside the backend `ArchiveCatalog` epoch-cached mutated-IDs optimization, `DAILY_EVENTS` + 24-hour `MONTHLY_EVENTS` overlay defragmentation, automatic post-crash `ANALYZE`, cross-release single-backup post-commit cleanup, Windows WSL 2 VHDX telemetry resilience, and zero-downtime post-upgrade housekeeping.
+
 ## 4.5.14 (2026-12-17)
 - Added accessible contextual **Common Troubleshooting** `<details>` panels inside the 11-language in-app Operator Quick Guide (`HelpDialog.tsx` / `src/locales/*/help.json`) across Dashboard/Live Video (H.265/HEVC → H.264 camera codec fix & Local Root CA trust), Events, Status of Health (GUI `tls-refresh`, Windows 11 WSL 2 VHDX GUI Compaction, macOS online `fstrim`, and Storage Maintenance Health triage), USB Backups (mains-powered USB 3.2 hub & `oscar-backup-key.txt`), and Admin Console (detector reachability & safe bare-metal BIOS/UEFI VMD→AHCI guardrails).
 - Synchronized OSCAR Viewer package metadata, 11-language Help dialog titles, and Cypress Help/Troubleshooting tests to OSCAR `4.5.14`.
