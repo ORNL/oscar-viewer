@@ -1,3 +1,7 @@
+## 4.5.14 (2026-12-17)
+- Added accessible contextual **Common Troubleshooting** `<details>` panels inside the 11-language in-app Operator Quick Guide (`HelpDialog.tsx` / `src/locales/*/help.json`) across Dashboard/Live Video (H.265/HEVC → H.264 camera codec fix & Local Root CA trust), Events, Status of Health (GUI `tls-refresh`, Windows 11 WSL 2 VHDX GUI Compaction, macOS online `fstrim`, and Storage Maintenance Health triage), USB Backups (mains-powered USB 3.2 hub & `oscar-backup-key.txt`), and Admin Console (detector reachability & safe bare-metal BIOS/UEFI VMD→AHCI guardrails).
+- Synchronized OSCAR Viewer package metadata, 11-language Help dialog titles, and Cypress Help/Troubleshooting tests to OSCAR `4.5.14`.
+
 ## 4.5.13 (2026-12-17)
 - Synchronized OSCAR Viewer release metadata and all 11 localized in-app Operator Quick Guide titles to OSCAR `4.5.13` alongside host/appliance post-upgrade pruning (`<= 1` prior image + bounded BuildKit cache), automated zero-downtime macOS VM online `fstrim` maintenance, native macOS `diskutil image attach`, and cross-OS Autoinstall USB KVM certification.
 
