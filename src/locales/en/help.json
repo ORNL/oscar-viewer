@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.12 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.13 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",

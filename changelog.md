@@ -1,3 +1,6 @@
+## 4.5.13 (2026-12-17)
+- Synchronized OSCAR Viewer release metadata and all 11 localized in-app Operator Quick Guide titles to OSCAR `4.5.13` alongside host/appliance post-upgrade pruning (`<= 1` prior image + bounded BuildKit cache), automated zero-downtime macOS VM online `fstrim` maintenance, native macOS `diskutil image attach`, and cross-OS Autoinstall USB KVM certification.
+
 ## 4.5.12 (2026-12-16)
 - Added accessible exclusive `Video | Pictures` event media toggle in `RetainedEventMedia` defaulting to Video when both clip and retained snapshots exist (deferring JPEG fetches until Pictures is opened) and hiding the toggle / auto-showing Pictures once the clip ages out.
 - Added `StorageMaintenanceHealthCard` and top-level degraded alert banner on `/health` surfacing backend Parquet compaction, retained-media scanner, and storage-pressure cleanup consecutive failures across all 11 supported languages.
