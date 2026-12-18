@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.16",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.17",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — Parches SCADA de SO Ubuntu y Docker",
+        "subtitle": "Parches verificados GPG para Ubuntu 24.04/26.04 LTS conectados y aislados, protección /boot, guardas TPM2/LUKS2 y visibilidad en /health.",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "Parches de seguridad de SO Ubuntu y Docker sin SSH y paquetes GPG sin conexión",
+            "summary": "Se agregó oscar.sh os-patch y controles de Linux en /health?tab=infrastructure (comprobar actualizaciones, exportar manifiesto sin conexión, aplicar actualizaciones con confirmación PATCH), junto con telemetría de /boot, reinicio requerido, antigüedad de caché APT y fin de soporte LTS. Rechaza ejecución en batería UPS, protege núcleos en /boot, restaura bloqueos de Docker, protege reinicios LUKS2+TPM2 y verifica paquetes sin conexión mediante GPG oficial.",
+            "routeLabel": "Abrir Infraestructura y Parches de SO"
+          }
+        }
+      },
       "4.5.16": {
         "title": "OSCAR 4.5.16 (Gelato) — Instalador Guiado de Una Descarga en 11 Idiomas, Consola de Dispositivo y Diagnóstico Automático",
         "subtitle": "Sustituye la descarga manual de múltiples archivos por un único instalador guiado de ~250 KiB en 11 idiomas para Windows 11, macOS y Ubuntu que descarga y verifica automáticamente Ubuntu LTS y OSCAR, incorpora una Consola de Dispositivo en tty1 con código QR y cambio de idioma [L], y guarda diagnósticos sin secretos en el USB ante fallos.",
