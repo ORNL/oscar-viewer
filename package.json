@@ -63,7 +63,7 @@
     "@mui/material": "^9.6.0",
     "@mui/x-data-grid": "^9.19.0",
     "@mui/x-date-pickers": "^9.19.0",
-    "@reduxjs/toolkit": "^2.2.7",
+    "@reduxjs/toolkit": "^2.16.0",
     "chartjs-adapter-moment": "^1.0.1",
     "chartjs-plugin-annotation": "^3.0.1",
     "dayjs": "^1.11.13",
