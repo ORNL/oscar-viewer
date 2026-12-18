@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.15",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.16",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — Instalador Guiado de Una Descarga en 11 Idiomas, Consola de Dispositivo y Diagnóstico Automático",
+        "subtitle": "Sustituye la descarga manual de múltiples archivos por un único instalador guiado de ~250 KiB en 11 idiomas para Windows 11, macOS y Ubuntu que descarga y verifica automáticamente Ubuntu LTS y OSCAR, incorpora una Consola de Dispositivo en tty1 con código QR y cambio de idioma [L], y guarda diagnósticos sin secretos en el USB ante fallos.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "Instalador Guiado en 11 Idiomas y Consola de Dispositivo en Vivo",
+            "summary": "Descargue oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) y abra Install-OSCAR.bat, Install-OSCAR.command o Install-OSCAR.sh para elegir entre 11 idiomas, descargar y verificar (Ed25519+SHA-256) Ubuntu 26.04/24.04 LTS y OSCAR automáticamente (o usar archivos locales), crear USB de Servidor, USB de Escritorio o instalación local, y generar la Guía de Entrega Interactiva HTML en 11 idiomas y el PDF de 2 páginas.",
+            "routeLabel": "Abrir Estado de Salud"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Selector Video/Imágenes, Salud de Mantenimiento de Almacenamiento y Resiliencia Offline",
         "subtitle": "Agrega un selector compacto Video | Imágenes en los detalles del evento para ahorrar espacio en pantalla y diferir la descarga de fotos hasta abrirlas, muestra alertas de compactación Parquet y medios retenidos en /health y paquetes de soporte, e incorpora límites de margen de disco y respaldo de espejos APT.",

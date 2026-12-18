@@ -1,3 +1,6 @@
+## 4.5.16 (2026-12-18)
+- Updated `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.16'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`), and Video Guide `#31` summaries to OSCAR `4.5.16` highlighting the 11-Language One-Download Guided Installer (`~250 KiB` `oscar-4.5.16-autoinstall-usb-creator.zip` across Windows 11, macOS, and Ubuntu), live `tty1` Headless Appliance Console (QR code + `[L]` language/keyboard switching), offline 11-language Interactive Handover Guide HTML, self-healing USB failure diagnostics, and enterprise security-software hardening.
+
 ## 4.5.15 (2026-12-17)
 - Synchronized OSCAR Viewer package metadata and all 11 localized in-app Operator Quick Guide dialog titles to OSCAR `4.5.15` alongside the backend `ArchiveCatalog` epoch-cached mutated-IDs optimization, `DAILY_EVENTS` + 24-hour `MONTHLY_EVENTS` overlay defragmentation, automatic post-crash `ANALYZE`, cross-release single-backup post-commit cleanup, Windows WSL 2 VHDX telemetry resilience, and zero-downtime post-upgrade housekeeping.
 

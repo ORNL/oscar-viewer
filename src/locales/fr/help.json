@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.15",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.16",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — Installateur Guidé Unique en 11 Langues, Console d’Appliance et Diagnostic Automatique",
+        "subtitle": "Remplace la préparation multi-fichiers par un seul installateur guidé de ~250 KiB en 11 langues pour Windows 11, macOS et Ubuntu qui télécharge et vérifie automatiquement Ubuntu LTS et OSCAR, ajoute une Console d’Appliance tty1 avec QR code et touche [L] de langue, et enregistre des diagnostics sans secret sur USB en cas d’échec.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "Installateur Guidé en 11 Langues et Console d’Appliance en Direct",
+            "summary": "Téléchargez oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) et lancez Install-OSCAR.bat, Install-OSCAR.command ou Install-OSCAR.sh pour basculer entre 11 langues, télécharger et vérifier (Ed25519+SHA-256) Ubuntu 26.04/24.04 LTS et OSCAR automatiquement (ou choisir des fichiers locaux), créer une clé USB Serveur, Poste de Travail ou une installation locale, et générer le Guide Interactif HTML 11 langues + PDF 2 pages.",
+            "routeLabel": "Ouvrir l’État de Santé"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Bascule Vidéo/Images, Santé de Maintenance du Stockage et Résilience Hors Ligne",
         "subtitle": "Ajoute une bascule compacte Vidéo | Images dans les détails d'événement pour économiser l'espace écran et différer le chargement des images, expose la santé de compaction Parquet et des médias conservés dans /health et les dossiers de support, et renforce les gardes d'espace disque et la bascule de miroirs APT.",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.15",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.16",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — Instalador Guiado de Download Único em 11 Idiomas, Console do Appliance e Autodiagnóstico",
+        "subtitle": "Substitui o preparo de vários arquivos por um único instalador guiado de ~250 KiB em 11 idiomas para Windows 11, macOS e Ubuntu que baixa e verifica automaticamente Ubuntu LTS e OSCAR, adiciona um Console do Appliance ao vivo no tty1 com QR code e tecla [L] de idioma, e salva diagnósticos sem segredos no USB em caso de falha.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "Instalador Guiado em 11 Idiomas e Console do Appliance ao Vivo",
+            "summary": "Baixe oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) e execute Install-OSCAR.bat, Install-OSCAR.command ou Install-OSCAR.sh para alternar entre 11 idiomas, baixar e verificar (Ed25519+SHA-256) Ubuntu 26.04/24.04 LTS e OSCAR automaticamente (ou selecionar arquivos locais), criar USB de Servidor, Desktop ou instalação local, e gerar o Guia Interativo HTML em 11 idiomas + PDF de 2 páginas.",
+            "routeLabel": "Abrir Status de Saúde"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Alternância Vídeo/Imagens, Saúde de Manutenção de Armazenamento e Resiliência Offline",
         "subtitle": "Adiciona um controle compacto Vídeo | Imagens nos detalhes do evento para economizar espaço na tela e adiar o download de fotos até serem abertas, exibe alertas de compactação Parquet e mídia retida em /health e pacotes de suporte, e inclui proteção de espaço em disco e failover de espelhos APT.",

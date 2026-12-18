@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.15 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.16 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — 11-Language One-Download Guided Installer, Appliance Console & Self-Healing Diagnostics",
+        "subtitle": "Replaces multi-file USB staging with a single ~250 KiB 11-language guided installer across Windows 11, macOS, and Ubuntu Linux that automatically downloads and verifies Ubuntu LTS and OSCAR, adds a live tty1 Headless Appliance Console with QR code and [L] language switching, and captures zero-secret USB failure diagnostics.",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "11-Language One-Download Guided Installer & Live Headless Appliance Console",
+            "summary": "Download oscar-4.5.16-autoinstall-usb-creator.zip (~250 KiB) and run Install-OSCAR.bat, Install-OSCAR.command, or Install-OSCAR.sh to switch between all 11 languages, auto-download and Ed25519+SHA-256 verify Ubuntu 26.04/24.04 LTS and OSCAR (or pick local offline files), build Dedicated Server USB, Desktop Workstation USB, or Local installs, generate an offline 11-language Interactive Handover Guide HTML + 2-page PDF, and run hardened pure-PowerShell/pure-Python verification across enterprise security environments.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — Event Media Video/Pictures Toggle, Storage Maintenance Health & Offline Resilience",
         "subtitle": "Adds a compact Video | Pictures toggle on event details to save screen space and defer picture downloads until opened, surfaces Parquet compaction and retained-media health alerts in /health and Support Bundles, and adds bounded compaction headroom guards plus APT mirror failover for offline bundle builds.",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.15 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.16 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.16": {
+        "title": "OSCAR 4.5.16 (Gelato) — 11 语言单文件引导式安装器、无头设备控制台与自愈故障诊断",
+        "subtitle": "使用单个约 250 KiB 的 11 语言跨平台引导安装器（Windows 11 / macOS / Ubuntu）自动下载并校验 Ubuntu LTS 与 OSCAR，新增带二维码和 [L] 实时切换语言的 tty1 设备控制台，并在安装遇硬件/BIOS 故障时自动向 U 盘保存脱敏诊断包。",
+        "items": {
+          "multilingual-guided-installer-and-appliance-console": {
+            "title": "11 语言单文件引导安装器与实时无头设备控制台",
+            "summary": "下载 oscar-4.5.16-autoinstall-usb-creator.zip（约 250 KiB）并运行 Install-OSCAR.bat、Install-OSCAR.command 或 Install-OSCAR.sh，即可在 11 种语言间自由切换，自动下载并执行 Ed25519+SHA-256 校验获取 Ubuntu 26.04/24.04 LTS 和 OSCAR（也支持离线本地文件），制作专用服务器 USB、独立桌面工作站 USB 或本机安装，并生成离线 11 语言交互式交接指南 HTML 与双页 PDF。",
+            "routeLabel": "打开健康状态"
+          }
+        }
+      },
       "4.5.12": {
         "title": "OSCAR 4.5.12 (Gelato) — 事件媒体视频/图片切换、存储维护健康告警与离线构建容错",
         "subtitle": "在事件详情中新增紧凑的“视频 | 图片”切换以节省屏幕空间并延迟加载快照，在 /health 和支持包中展示 Parquet 压缩与留存媒体维护状态，并新增压缩磁盘余量保护和离线包 APT 镜像故障转移。",
