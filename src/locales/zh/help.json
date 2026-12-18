@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.16 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.17 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — SCADA 级 Ubuntu 宿主机系统与 Docker 安全补丁",
+        "subtitle": "支持联网与离线 GPG 验证的 Ubuntu 24.04/26.04 LTS 补丁管理、/boot 防护、TPM2/LUKS2 重启保护及 /health 可视化。",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "免 SSH 的 Ubuntu 系统与 Docker 安全补丁及离线 GPG 补丁包",
+            "summary": "新增 oscar.sh os-patch 及 /health?tab=infrastructure 中的 Linux 管理控件（检查更新、导出离线清单、输入 PATCH 确认应用更新），并在健康状态中呈现 /boot 空间、重启需求、APT 缓存时效与 LTS 截止时间。UPS 电池供电时自动拒绝，安全清理旧内核并保留回退内核，自动恢复 Docker 锁定，拦截未确认的 LUKS2+TPM2 引导重启，并离线校验官方 GPG 签名链。",
+            "routeLabel": "打开基础设施与系统补丁"
+          }
+        }
+      },
       "4.5.16": {
         "title": "OSCAR 4.5.16 (Gelato) — 11 语言单文件引导式安装器、无头设备控制台与自愈故障诊断",
         "subtitle": "使用单个约 250 KiB 的 11 语言跨平台引导安装器（Windows 11 / macOS / Ubuntu）自动下载并校验 Ubuntu LTS 与 OSCAR，新增带二维码和 [L] 实时切换语言的 tty1 设备控制台，并在安装遇硬件/BIOS 故障时自动向 U 盘保存脱敏诊断包。",

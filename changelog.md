@@ -1,3 +1,8 @@
+## 4.5.17 (2026-12-18)
+- Added Ubuntu Linux `/boot` free-space telemetry, Ubuntu OS & Docker security update status (`hostOsPendingSecurityUpdates`, `hostOsPendingDockerUpdates`, `hostOsRebootRequired`, `hostOsAptCacheAgeDays`, `hostOsLtsEolDate`, `hostOsTpm2LuksActive`), and a dedicated Linux Maintenance Guidance card on `/health?tab=infrastructure` (`HostHardwareHealthCard.tsx`).
+- Added Linux-only **Ubuntu OS & Docker Security Patching** controls inside the Zero-SSH Host Administration Console (`HostAdminSystemLogsCard.tsx` / `HostAdminConsole.tsx`) supporting `os-patch-check`, `os-patch-apply` (with wait-for-idle lock queueing, controlled reboot, typed `PATCH` confirmation, and TPM2/LUKS2 recovery-key acknowledgment guard), and `os-patch-export-manifest` for air-gapped sites across all 11 supported languages (`+39` keys x 11 locales = `4,833` validated strings).
+- Updated `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.17'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`), and Cypress component tests (`HostAdminConsole.cy.tsx`, `ScadaHealthAndN42Guards.cy.tsx`, `TrainingSandboxCoach.cy.tsx`) to OSCAR `4.5.17`.
+
 ## 4.5.16 (2026-12-18)
 - Updated `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.16'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`), and Video Guide `#31` summaries to OSCAR `4.5.16` highlighting the 11-Language One-Download Guided Installer (`~250 KiB` `oscar-4.5.16-autoinstall-usb-creator.zip` across Windows 11, macOS, and Ubuntu), live `tty1` Headless Appliance Console (QR code + `[L]` language/keyboard switching), offline 11-language Interactive Handover Guide HTML, self-healing USB failure diagnostics, and enterprise security-software hardening.
 

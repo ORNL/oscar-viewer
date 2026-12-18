@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.16 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.17 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — SCADA Ubuntu Host OS & Docker Security Patching",
+        "subtitle": "Connected and air-gapped GPG-verified Ubuntu 24.04/26.04 LTS patching, /boot protection, TPM2/LUKS2 reboot guards, and /health visibility.",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "Zero-SSH Ubuntu OS & Docker Security Patching + Air-Gapped GPG Patch Bundles",
+            "summary": "Added oscar.sh os-patch and Linux-only /health?tab=infrastructure controls (Check OS Updates, Export Air-Gapped Manifest, Apply OS Updates with typed PATCH confirmation) alongside /boot capacity, reboot-required, APT cache age, and Ubuntu LTS EOL health telemetry. Refuses to run on UPS battery power, safely prunes obsolete kernels beyond running + fallback, preserves Docker apt-mark holds, blocks LUKS2+TPM2 bootloader reboots until recovery key acknowledgement, and verifies offline patch bundles end to end via official Ubuntu/Docker GPG InRelease -> Packages -> .deb SHA-256.",
+            "routeLabel": "Open Infrastructure & OS Patching"
+          }
+        }
+      },
       "4.5.16": {
         "title": "OSCAR 4.5.16 (Gelato) — 11-Language One-Download Guided Installer, Appliance Console & Self-Healing Diagnostics",
         "subtitle": "Replaces multi-file USB staging with a single ~250 KiB 11-language guided installer across Windows 11, macOS, and Ubuntu Linux that automatically downloads and verifies Ubuntu LTS and OSCAR, adds a live tty1 Headless Appliance Console with QR code and [L] language switching, and captures zero-secret USB failure diagnostics.",

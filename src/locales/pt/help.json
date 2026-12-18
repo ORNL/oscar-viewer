@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.16",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.17",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — Patches SCADA de SO Ubuntu e Docker",
+        "subtitle": "Patches verificados por GPG para Ubuntu 24.04/26.04 LTS conectados e isolados, proteção /boot, guardas TPM2/LUKS2 e visibilidade em /health.",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "Patches de segurança de SO Ubuntu e Docker sem SSH e pacotes GPG offline",
+            "summary": "Adicionado oscar.sh os-patch e controles Linux em /health?tab=infrastructure (verificar atualizações, exportar manifesto offline, aplicar com confirmação PATCH), além de telemetria de /boot, reinicialização pendente, idade do cache APT e fim do LTS. Recusa execução em bateria UPS, protege kernels em /boot, restaura retenções Docker, bloqueia reinicializações LUKS2+TPM2 sem confirmação e valida pacotes offline via GPG oficial.",
+            "routeLabel": "Abrir Infraestrutura e Patches de SO"
+          }
+        }
+      },
       "4.5.16": {
         "title": "OSCAR 4.5.16 (Gelato) — Instalador Guiado de Download Único em 11 Idiomas, Console do Appliance e Autodiagnóstico",
         "subtitle": "Substitui o preparo de vários arquivos por um único instalador guiado de ~250 KiB em 11 idiomas para Windows 11, macOS e Ubuntu que baixa e verifica automaticamente Ubuntu LTS e OSCAR, adiciona um Console do Appliance ao vivo no tty1 com QR code e tecla [L] de idioma, e salva diagnósticos sem segredos no USB em caso de falha.",

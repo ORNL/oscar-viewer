@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.16 آپریٹر فوری رہنما اور فرہنگ",
+      "dialogTitle": "OSCAR 4.5.17 آپریٹر فوری رہنما اور فرہنگ",
       "dialogSubtitle": "کنسول کے طریقہ کار، کثیر فارمیٹ رپورٹس اور ریڈی ایشن پورٹل کی اصطلاحات کے لیے سادہ زبان میں حوالہ۔",
       "tabs": {
         "pages": "کنسول کے صفحات",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "دوبارہ لوڈ کریں اور نیا کیا ہے دیکھیں"
     },
     "releases": {
+      "4.5.17": {
+        "title": "OSCAR 4.5.17 (Gelato) — SCADA Ubuntu ہوسٹ OS اور Docker سیکیورٹی پیچنگ",
+        "subtitle": "منسلک اور آف لائن GPG تصدیق شدہ Ubuntu 24.04/26.04 LTS پیچنگ، /boot تحفظ، TPM2/LUKS2 ری بوٹ گارڈز اور /health نگرانی۔",
+        "items": {
+          "scada-ubuntu-os-and-docker-patching": {
+            "title": "زیرو-SSH Ubuntu OS اور Docker سیکیورٹی پیچنگ اور آف لائن GPG بنڈلز",
+            "summary": "oscar.sh os-patch اور /health?tab=infrastructure میں Linux کنٹرولز (اپ ڈیٹس چیک، آف لائن مینی فیسٹ برآمد، PATCH تصدیق کے ساتھ اطلاق) کے ساتھ /boot گنجائش، ری بوٹ کی ضرورت، APT کیش عمر اور LTS اختتام کی ٹیلی میٹری شامل کی گئی۔ UPS بیٹری پر انکار، /boot کرنل تحفظ، Docker ہولڈ بحالی، LUKS2+TPM2 ری بوٹ تحفظ اور آف لائن GPG تصدیق شامل ہے۔",
+            "routeLabel": "انفراسٹرکچر اور OS پیچنگ کھولیں"
+          }
+        }
+      },
       "4.5.16": {
         "title": "OSCAR 4.5.16 (Gelato) — 11-زبانوں والا ون ڈاؤن لوڈ گائیڈڈ انسٹالر، اپلائنس کنسول اور خودکار تشخیص",
         "subtitle": "Windows 11، macOS اور Ubuntu پر صرف ایک ~250 KiB 11-زبانوں والے گائیڈڈ انسٹالر کے ساتھ Ubuntu LTS اور OSCAR کی خودکار ڈاؤن لوڈنگ و تصدیق، QR کوڈ اور [L] زبان کی تبدیلی والا لائیو tty1 اپلائنس کنسول، اور USB پر رازوں سے پاک خرابی کی تشخیص ZIP شامل کرتا ہے۔",
