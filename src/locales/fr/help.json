@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.19",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.20",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.20": {
+        "title": "OSCAR 4.5.20 (Gelato) — Durcissement de l'ingestion, appairage QR mobile et vérification EML",
+        "subtitle": "Jetons oscar_mob_* liés à la voie avec QR/SPKI, limitation de débit et quotas, validation XXE avant écriture et vérification EML SHA-256/Ed25519.",
+        "items": {
+          "ingest-boundary-and-mobile-qr-pairing": {
+            "title": "Jetons QR mobiles dédiés, quotas de stockage et vérification EML",
+            "summary": "Renforce chaque point d'ingestion externe : les voies OSCAR-MIKE refusent tout envoi par défaut tant qu'un jeton Bearer oscar_mob_* lié à la voie (généré en un clic par QR avec épinglage TLS SPKI sur LAN dans /admin/ ou /users) ou un utilisateur autorisé n'est pas configuré ; ajoute une limitation de débit 429, des quotas de 1 Gio/voie et 8 Gio avec protection 507 et purge à 90 jours, la validation XXE N42 et des octets magiques avant persistance, ainsi que les badges de vérification SHA-256/Ed25519 pour EML.",
+            "routeLabel": "Ouvrir les détecteurs mobiles"
+          }
+        }
+      },
       "4.5.19": {
         "title": "OSCAR 4.5.19 (Gelato) — Wi-Fi optionnel et dimensionnement 10 ans actualisé",
         "subtitle": "Champs Wi-Fi repliés dans le créateur USB avec hachage PBKDF2 PSK, menu console [W], paquets wpasupplicant hors ligne et projections empiriques sur 4 plateformes.",
