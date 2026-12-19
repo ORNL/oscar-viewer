@@ -1,3 +1,6 @@
+## 4.5.19 (2026-12-19)
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.19'`), all 11 localized in-app Operator Quick Guide dialog titles (`dialogTitle`) and What's New entries, and Cypress Help tests to OSCAR `4.5.19` highlighting optional WPA2/WPA3-Personal Wi-Fi setup in the 11-Language Guided USB Creator and first-boot / Appliance Console TUI plus refreshed 4-platform 10-year hardware sizing projections.
+
 ## 4.5.18 (2026-12-18)
 - Migrated Custom Dashboards (`PageHost.tsx`) from `react-grid-layout` v1 `WidthProvider` HOC to native `react-grid-layout` v2 (`~2.4.0`: `ResponsiveGridLayout`, `useContainerWidth`, `dragConfig`, `resizeConfig`, `verticalCompactor`), removed deprecated `@types/react-grid-layout` (superseding Dependabot `#182`), and integrated `@reduxjs/toolkit` `2.16.0` (`#181`), `@types/react-redux` `7.1.35` (`#183`), and `fflate` `0.8.4` (`#184`).
 - Added Cypress component coverage for `PageHost` rendering and edit-mode drag/resize handle behavior under `react-grid-layout` v2 (`CustomDashboards.cy.tsx`).
