@@ -67,7 +67,7 @@
     "chartjs-plugin-annotation": "^3.0.1",
     "dayjs": "^1.11.13",
     "fflate": "^0.8.4",
-    "hls.js": "^1.6.13",
+    "hls.js": "^1.7.5",
     "leaflet": "^1.9.4",
     "next": "^16.5.1",
     "osh-js": "https://codeload.github.com/ORNL/osh-js/tar.gz/3a1521b66d55ffebc1898c456cda9c411f9fc72b",
