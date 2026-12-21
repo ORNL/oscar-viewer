@@ -1,3 +1,12 @@
+## 4.5.23 (2026-12-21)
+
+### Modular Viewer Architecture, Scoped Page-0 Live Arrival & `/lane-view` CLS Polish, and Bundle-Size CI Budget
+- Decomposed four large Viewer components into focused, cleanly organized modules (`SubsystemDiagnosticsConsole`, `AdjudicationDetail`, `TrainingCoachDock`, and `Navbar`, reducing the four shell files by 81.6%) and converted conditional modal/QR/Admin/Coach dialogs to lazy `next/dynamic` chunks while preserving direct `<AlarmAudio/>` mounting and all 11-language layouts.
+- Fixed the transient scoped Dashboard Page-0 live arrival race under heavy multi-station concurrent adjudication load by scope-filtering `useAdjudicationSync` to the active view's lanes and preserving in-flight / commit-lag live MQTT alarms across Page-0 fetches and count refreshes with dual-key (`occupancyObsId` + tuple) deduplication.
+- Eliminated `/lane-view` Long-Term Health `<Collapse>` layout shift (CLS) by replacing `height: "auto"` SVGs with fixed heights and reserving fixed-height skeleton slots across `LanePeerEnvelopeChart`, `DiurnalClockHeatmap` (including `whiteSpace: "nowrap"` Local/UTC toggles), `SeasonalYoyAnalysisCard`, and `EventBurstBarcode`.
+- Added a zero-dependency initial-route JS bundle-size CI gate (`scripts/check-bundle-budget.mjs`) wired into `npm run postbuild` covering all 19 exported routes and single-chunk gzip ceilings.
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.23'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress specs to OSCAR `4.5.23`.
+
 ## 4.5.22 (2026-12-21)
 
 ### Streamlined Mobile Detectors, Dependency Modernization & TypeScript 7 Migration

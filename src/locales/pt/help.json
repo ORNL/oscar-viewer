@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.22",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.23",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Arquitetura modular, estabilidade de painéis e gráficos, endurecimento de parsers e continuidade SPKI",
+        "subtitle": "Elimina corridas de chegada em painéis filtrados e saltos de layout em /lane-view, aplica orçamento de pacotes JS na CI, preserva pinos TLS SPKI em renovações planejadas, endurece parsers externos e adiciona envio SIEM syslog-over-TLS opcional.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Painéis filtrados estáveis, gráficos sem saltos, parsers endurecidos e renovações TLS contínuas",
+            "summary": "Decompõe nove grandes módulos de armazenamento, serviços, autenticação e Viewer em componentes focados com testes de caracterização e zero mudança de comportamento. Corrige a corrida transitória de chegada de alarmes ao vivo na página 0 em painéis filtrados sob alta carga multiestação, elimina o deslocamento vertical na Saúde de longo prazo em /lane-view e aplica orçamento de pacote JS inicial na CI. Preserva pinos TLS SPKI em renovações planejadas com refresh-tls (com --rotate-key / -RotateKey para rotação por comprometimento), corrige o pareamento QR móvel SPKI com CA raiz local de 2 níveis, endurece parsers de Cargo UFF, .spe/.chn, CSV e JSON de frota, e adiciona envio opcional SIEM syslog-over-TLS (desativado por padrão).",
+            "routeLabel": "Abrir Estado de saúde"
+          }
+        }
+      },
       "4.5.22": {
         "title": "OSCAR 4.5.22 (Gelato) — Arquitetura de drivers simplificada, dependências modernizadas, CI de segurança e guias atualizados",
         "subtitle": "Remove drivers obsoletos, fixa lista explícita de módulos Gradle, conclui migrações JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6, adiciona Java CodeQL, CycloneDX SBOM e Trivy na publicação e atualiza o Vídeo #33.",

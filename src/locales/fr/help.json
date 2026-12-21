@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.22",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.23",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Architecture modulaire, stabilité des tableaux et graphiques, durcissement des parseurs et continuité SPKI",
+        "subtitle": "Supprime les courses d'arrivée sur les murs filtrés et les décalages de mise en page sur /lane-view, impose un budget JS par route, préserve les empreintes TLS SPKI lors des renouvellements planifiés, durcit les parseurs externes et ajoute le transfert SIEM syslog-sur-TLS optionnel.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Tableaux filtrés fiables, graphiques sans saut, parseurs durcis et renouvellements TLS transparents",
+            "summary": "Décompose neuf grands modules de stockage, de services, d'authentification et du Viewer en composants ciblés avec tests de caractérisation sans changement fonctionnel. Corrige la perte transitoire d'alarmes en direct en page 0 des tableaux de bord filtrés sous forte charge multiposte, supprime les décalages verticaux dans Santé long terme sur /lane-view et vérifie automatiquement la taille initiale des bundles JS en CI. Préserve l'empreinte SPKI TLS lors des renouvellements planifiés refresh-tls (avec --rotate-key / -RotateKey en cas de compromission), corrige l'appairage QR mobile SPKI avec l'AC racine locale à 2 niveaux, durcit les parseurs Cargo UFF, .spe/.chn, CSV et JSON de flotte, et ajoute le transfert optionnel SIEM syslog sur TLS (désactivé par défaut).",
+            "routeLabel": "Ouvrir l'État de santé"
+          }
+        }
+      },
       "4.5.22": {
         "title": "OSCAR 4.5.22 (Gelato) — Architecture de pilotes épurée, dépendances modernisées, CI sécurité et guides actualisés",
         "subtitle": "Retire les pilotes inutilisés, verrouille une liste explicite de modules Gradle, migre vers JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6, ajoute CodeQL Java, SBOM CycloneDX et Trivy à la publication et actualise la Vidéo #33.",

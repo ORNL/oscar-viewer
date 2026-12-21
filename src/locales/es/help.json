@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.22",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.5.23",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Arquitectura modular, estabilidad del panel y gráficas, endurecimiento de analizadores y continuidad SPKI",
+        "subtitle": "Elimina carreras de llegada en paneles filtrados y saltos visuales en /lane-view, aplica presupuestos de paquete JS por ruta, preserva pines TLS SPKI en renovaciones planificadas, refuerza los analizadores externos y agrega reenvío SIEM syslog sobre TLS opcional.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Paneles filtrados estables, gráficas sin saltos, analizadores endurecidos y renovaciones TLS sin reemparejamiento",
+            "summary": "Descompone nueve módulos grandes de almacenamiento, servicios, autenticación y Viewer en componentes enfocados con pruebas de caracterización sin cambios de comportamiento. Corrige la pérdida transitoria de alarmas en vivo en la página 0 de paneles filtrados bajo carga multiestación, elimina el desplazamiento vertical en Salud a largo plazo de /lane-view y agrega un control de presupuesto de paquete JS en CI. Preserva los pines TLS SPKI durante renovaciones planificadas con refresh-tls (con --rotate-key / -RotateKey para rotación por compromiso), corrige el emparejamiento QR móvil SPKI con CA raíz local de 2 niveles, refuerza los analizadores de Cargo UFF, .spe/.chn, importación CSV de carriles y JSON de flota, y añade reenvío opcional SIEM syslog sobre TLS (desactivado por defecto).",
+            "routeLabel": "Abrir Estado de salud"
+          }
+        }
+      },
       "4.5.22": {
         "title": "OSCAR 4.5.22 (Gelato) — Arquitectura de controladores simplificada, dependencias modernizadas, CI de seguridad y guías actualizadas",
         "subtitle": "Retira controladores obsoletos, fija una lista explícita de módulos Gradle, completa migraciones a JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6, añade CodeQL Java, CycloneDX SBOM y Trivy en publicación y actualiza el Vídeo #33.",
