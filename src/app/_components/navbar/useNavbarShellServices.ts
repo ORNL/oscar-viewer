@@ -52,6 +52,28 @@ import {
     isUpsAlertState,
     type UpsPowerStatus,
 } from '@/lib/data/oscar/UpsStatusApi';
+import type {TrainingCoachDockProps} from '@/app/_components/sandbox/TrainingCoachDock';
+
+let cachedTrainingCoachDock: React.ComponentType<TrainingCoachDockProps> | null = null;
+let trainingCoachDockLoadPromise: Promise<React.ComponentType<TrainingCoachDockProps>> | null = null;
+
+function loadTrainingCoachDock(): Promise<React.ComponentType<TrainingCoachDockProps>> {
+    if (cachedTrainingCoachDock) {
+        return Promise.resolve(cachedTrainingCoachDock);
+    }
+    if (!trainingCoachDockLoadPromise) {
+        trainingCoachDockLoadPromise = import('@/app/_components/sandbox/TrainingCoachDock')
+            .then((mod) => {
+                cachedTrainingCoachDock = mod.default;
+                return mod.default;
+            })
+            .catch((err) => {
+                trainingCoachDockLoadPromise = null;
+                throw err;
+            });
+    }
+    return trainingCoachDockLoadPromise;
+}
 
 export function useNavbarShellServices() {
     const {isDesktop} = useBreakpoint();
@@ -69,6 +91,8 @@ export function useNavbarShellServices() {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [sandboxStatus, setSandboxStatus] = useState<SandboxActiveStatus>({sandboxMode: false});
     const [coachOpen, setCoachOpen] = useState<boolean>(false);
+    const [trainingCoachDockComponent, setTrainingCoachDockComponent] =
+        useState<React.ComponentType<TrainingCoachDockProps> | null>(() => cachedTrainingCoachDock);
     const [splitAdminOpen, setSplitAdminOpen] = useState<boolean>(false);
     const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
     const [addPageDialogOpen, setAddPageDialogOpen] = useState(false);
@@ -217,9 +241,21 @@ export function useNavbarShellServices() {
         const controller = new AbortController();
 
         fetchSandboxActiveStatus(controller.signal)
-            .then((initial) => {
+            .then(async (initial) => {
                 if (cancelled) return;
+                let loadedCoachDock: React.ComponentType<TrainingCoachDockProps> | null = cachedTrainingCoachDock;
+                if (initial.sandboxMode && !loadedCoachDock) {
+                    try {
+                        loadedCoachDock = await loadTrainingCoachDock();
+                    } catch {
+                        loadedCoachDock = null;
+                    }
+                    if (cancelled) return;
+                }
                 prevSandboxVerificationRef.current = initial.verification;
+                if (loadedCoachDock) {
+                    setTrainingCoachDockComponent(() => loadedCoachDock);
+                }
                 setSandboxStatus(initial);
                 if (initial.sandboxMode) {
                     setCoachOpen(true);
@@ -243,6 +279,21 @@ export function useNavbarShellServices() {
             if (pollTimer) clearInterval(pollTimer);
         };
     }, [applyNextSandboxStatus]);
+
+    useEffect(() => {
+        if (!coachOpen || trainingCoachDockComponent) return;
+        let cancelled = false;
+        loadTrainingCoachDock()
+            .then((loaded) => {
+                if (!cancelled) {
+                    setTrainingCoachDockComponent(() => loaded);
+                }
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [coachOpen, trainingCoachDockComponent]);
 
     const sandboxActiveTrackRef = React.useRef<SandboxTrackId | undefined>(sandboxStatus.activeTrack);
     sandboxActiveTrackRef.current = sandboxStatus.activeTrack;
@@ -554,6 +605,7 @@ export function useNavbarShellServices() {
         sandboxStatus,
         coachOpen,
         setCoachOpen,
+        trainingCoachDockComponent,
         splitAdminOpen,
         setSplitAdminOpen,
         applyNextSandboxStatus,
