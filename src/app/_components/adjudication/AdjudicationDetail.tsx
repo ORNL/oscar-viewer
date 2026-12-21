@@ -369,7 +369,10 @@ export default function AdjudicationDetail(props: AdjudicationDetailProps) {
             dispatch(setSelectedEvent(updatedEvent));
             dispatch(setAdjudicatedEventId(updatedEvent.id));
             dispatch(dismissAlarmBannerEvent(adjData.occupancyObsId || String(updatedEvent.id)));
-            broadcastLocalAdjudication(adjData.occupancyObsId);
+            broadcastLocalAdjudication(adjData.occupancyObsId, {
+                laneName: props.event.laneId,
+                laneUid: laneUid ?? null,
+            });
             setShouldFetchLogs(true);
             vehicleCorrelation.bumpRelatedSearch();
             eventOpenedAtRef.current = Date.now();
