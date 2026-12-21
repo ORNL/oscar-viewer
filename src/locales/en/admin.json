@@ -892,7 +892,7 @@
     "emlNotLoadedBadge": "EML Plugin Not Loaded",
     "manageExtensions": "Manage EML & Extensions",
     "viewManual": "Operator Manual",
-    "mobileHeading": "Mobile Radiation Detectors (RS-350 / Kromek D5 / OSCAR-MIKE Phone)",
+    "mobileHeading": "Mobile Radiation Detectors (RS-350 / OSCAR-MIKE Phone)",
     "addMobileDetector": "Add Mobile Detector",
     "mobileNameRequired": "Mobile detector name is required.",
     "mobileCreatedNotice": "Mobile detector created.",

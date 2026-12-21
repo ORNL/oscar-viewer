@@ -892,7 +892,7 @@
     "emlNotLoadedBadge": "إضافة EML غير محمّلة",
     "manageExtensions": "إدارة EML والإضافات",
     "viewManual": "دليل المشغّل",
-    "mobileHeading": "كاشفات الإشعاع المتنقلة (RS-350 / Kromek D5 / هاتف OSCAR-MIKE)",
+    "mobileHeading": "كاشفات الإشعاع المتنقلة (RS-350 / هاتف OSCAR-MIKE)",
     "addMobileDetector": "إضافة كاشف متنقل",
     "mobileNameRequired": "اسم الكاشف المتنقل مطلوب.",
     "mobileCreatedNotice": "تم إنشاء الكاشف المتنقل.",

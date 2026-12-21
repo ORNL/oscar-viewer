@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.21",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.22",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -77,7 +77,7 @@
           "title": "Console de Administração (`/admin`)",
           "summary": "Espaço unificado de administração (substituindo `/sensorhub/admin`) com abas de Pistas e CSV, OSCAR Service, Detectores Móveis, Diagrama do Local, Todos os Módulos + Manuais localizados e exportador de Referência do Site sem segredos em 4 níveis.",
           "troubleshooting": [
-            "Portal RPM ou detector móvel (`Rapiscan`, `Aspect`, `RS-350`, `Kromek D5`, `OSCAR-MIKE`) offline: Verifique IP estático e portas (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350`, papel `mobile-ingest`) e `/health?tab=diagnostics`.",
+            "Portal RPM ou detector móvel (`Rapiscan`, `Aspect`, `RS-350`, `OSCAR-MIKE`) offline: Verifique IP estático e portas (`Rapiscan :1600`, `Aspect Modbus :502`, `RS-350`, papel `mobile-ingest`) e `/health?tab=diagnostics`.",
             "USB Autoinstall do Ubuntu exibe `No disk found`: Mantenha UEFI Secure Boot ATIVADO e altere o controlador de armazenamento de `Intel VMD` / `RAID On` para `AHCI / NVMe` somente se o SSD estiver oculto. Nunca mude para Legacy/CSM nem limpe as chaves `PK`."
           ]
         }
@@ -234,7 +234,7 @@
         },
         {
           "term": "Sistema de Detector Móvel",
-          "meaning": "Módulo de sistema dedicado a detectores portáteis de radiação em patrulha (`RS-350 Backpack` ANSI N42.42 e `Kromek D5, OSCAR-MIKE Phone`). Exibe trilhas GPS ao vivo de patrulha e marcadores georreferenciados de alarme em `/map`, renderiza espectros de energia gama de 1.024 canais e telemetria de taxa de dose (além do fallback `Ambiente interno / GPS indisponível`) em `/lane-view` e oculta opções exclusivas de portal fixo como câmera, OCR, WebRelay e Ocupação Prolongada."
+          "meaning": "Módulo de sistema dedicado a detectores portáteis de radiação em patrulha (`RS-350 Backpack` ANSI N42.42 e `OSCAR-MIKE Phone`). Exibe trilhas GPS ao vivo de patrulha e marcadores georreferenciados de alarme em `/map`, renderiza espectros de energia gama de 1.024 canais e telemetria de taxa de dose (além do fallback `Ambiente interno / GPS indisponível`) em `/lane-view` e oculta opções exclusivas de portal fixo como câmera, OCR, WebRelay e Ocupação Prolongada."
         },
         {
           "term": "UPS (Fonte de Alimentação Ininterrupta) e Desligamento Gracioso Controlado",
@@ -301,7 +301,7 @@
       "adminLinkLabel": "Abrir Console de Administração e Manual Integrado do Operador (/admin/)",
       "adminLinkDesc": "Requer login de administrador. Selecione OSCAR Service ou qualquer módulo de sensor e abra a aba README para consultar o manual traduzido.",
       "videoGuidesLinkLabel": "Abrir Guias em Vídeo Práticos do OSCAR (`ORNL/oscar-video-guides`)",
-      "videoGuidesLinkDesc": "44 gravações de tela curtas (< 2 min) narradas/legendadas abrangendo USB de Autoinstalação Bare-Metal em Ubuntu Server (implantação recomendada para produção), além de configuração manual em campo no Ubuntu Server e Windows 11 + WSL 2, Hub de Federação Zero-Trust, monitoramento nativo de UPS e desligamento gracioso controlado, Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Triagem de Manutenção em Lote (/health), Avaliação de Operadores e Supervisão de Adjudicação em Lote (/national-view, /users), Analítica Operacional Multianual e Comparativo de Frota entre Sites (/national-view), Editor Visual de 20 Regras de Manutenção Preditiva e Administração do Host sem SSH (/extensions, /health), inicialização e uso do Sandbox de Treinamento Prático, Painéis Personalizados (/dashboards), Detectores Móveis de Radiação (RS-350 e Kromek D5), controle por faixa de Luzes e Som do RPM via WebRelay, backups USB NVMe, extensões plugáveis, mapas .pmtiles offline, inspeção de radiografia de 16 bits WCO Cargo UFF, configuração de faixas, adjudicação, EML, OCR de veículos, Usuários e Passkeys, federação, pacotes de suporte e relatórios multiformato.",
+      "videoGuidesLinkDesc": "44 gravações de tela curtas (< 2 min) narradas/legendadas abrangendo USB de Autoinstalação Bare-Metal em Ubuntu Server (implantação recomendada para produção), além de configuração manual em campo no Ubuntu Server e Windows 11 + WSL 2, Hub de Federação Zero-Trust, monitoramento nativo de UPS e desligamento gracioso controlado, Saúde Preditiva de Subsistemas, Verificação Pós-Manutenção e Triagem de Manutenção em Lote (/health), Avaliação de Operadores e Supervisão de Adjudicação em Lote (/national-view, /users), Analítica Operacional Multianual e Comparativo de Frota entre Sites (/national-view), Editor Visual de 20 Regras de Manutenção Preditiva e Administração do Host sem SSH (/extensions, /health), inicialização e uso do Sandbox de Treinamento Prático, Painéis Personalizados (/dashboards), Detectores Móveis de Radiação (RS-350 e Telefone OSCAR-MIKE), controle por faixa de Luzes e Som do RPM via WebRelay, backups USB NVMe, extensões plugáveis, mapas .pmtiles offline, inspeção de radiografia de 16 bits WCO Cargo UFF, configuração de faixas, adjudicação, EML, OCR de veículos, Usuários e Passkeys, federação, pacotes de suporte e relatórios multiformato.",
       "supportBundleTitle": "Solução de Problemas e Pacote de Suporte (`.zip`)",
       "supportBundleDesc": "Baixa um único arquivo `.zip` de diagnóstico combinando diagnósticos recentes do console/rede do navegador com logs do servidor OSCAR, estados dos módulos e saúde da JVM/armazenamento. Se o servidor estiver inacessível ou não iniciar, execute `./oscar.sh support-bundle` (Linux) ou `oscar.bat support-bundle` (Windows) no host.",
       "supportBundlePrivacyNote": "Privacidade e segurança: coletado apenas para diagnosticar problemas técnicos; senhas, tokens, cookies de sessão, credenciais RTSP e chaves privadas são removidos automaticamente.",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.22": {
+        "title": "OSCAR 4.5.22 (Gelato) — Arquitetura de drivers simplificada, dependências modernizadas, CI de segurança e guias atualizados",
+        "subtitle": "Remove drivers obsoletos, fixa lista explícita de módulos Gradle, conclui migrações JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6, adiciona Java CodeQL, CycloneDX SBOM e Trivy na publicação e atualiza o Vídeo #33.",
+        "items": {
+          "build-graph-deps-and-security-ci": {
+            "title": "Detectores móveis RS-350 + OSCAR-MIKE simplificados, pilha modernizada e segurança automatizada da cadeia de suprimentos",
+            "summary": "Remove os subprojetos não utilizados Proximity, Z-Wave, T-Star e os drivers seriais ao vivo Kromek D3S/D5 para que Detectores Móveis em /admin/ exiba claramente Mochila RS-350 e Telefone OSCAR-MIKE (RIIDs D5 autônomos continuam enviando arquivos .n42 na Inspeção Secundária e arquivos Parquet históricos continuam 100% legíveis). Substitui a descoberta genérica do Gradle por lista explícita, atualiza JAXB 4, OpenCSV 5, TypeScript 7, redux-persist 6, hls.js e Cypress 16.6 com zero PRs do Dependabot abertos, adiciona Java CodeQL, Dependency Review, SBOMs CycloneDX, varreduras Trivy CVE e retenção Latest+N-1, e atualiza o dimensionamento de hardware (16 GiB padrão vs. 32 GiB recomendados para 50 faixas + OCR/UFF) e o Vídeo #33.",
+            "routeLabel": "Abrir Detectores Móveis"
+          }
+        }
+      },
       "4.5.21": {
         "title": "OSCAR 4.5.21 (Gelato) — Endurecimento de confiança do runtime EML, diálogo QR e mídia em 11 idiomas",
         "subtitle": "Âncoras de confiança EML fixadas, pré-verificação XML UTF-8/UTF-16 fail-closed, timeouts EML limitados, correção do botão QR e manuais/vídeos atualizados.",
@@ -770,8 +781,8 @@
         "summary": "Abra Painéis Personalizados (/dashboards) para iniciar modelos prontos (Mural Multifaixa ou Visão Geral de Alarmes e Mapa), organize widgets dentro das travas de <= 4 vídeos ao vivo e <= 6 gráficos ao vivo e exporte ou importe layouts JSON validados."
       },
       "33-mobile-radiation-detectors": {
-        "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Kromek D5)",
-        "summary": "Provisione um Sistema de Detector Móvel (RS-350 Backpack ou Kromek D5 / OSCAR-MIKE portátil) no Console de Administração, acompanhe trilhas GPS ao vivo e alarmes em pontos críticos no Mapa (/map) e inspecione espectros gama de 1.024 canais e status de fallback interno na Visão de Faixa (/lane-view)."
+        "title": "Configurar e Monitorar Detectores Móveis de Radiação (RS-350 e Telefone OSCAR-MIKE)",
+        "summary": "Provisione um Sistema de Detector Móvel (RS-350 Backpack ou Telefone OSCAR-MIKE portátil) no Console de Administração, acompanhe trilhas GPS ao vivo e alarmes em pontos críticos no Mapa (/map) e inspecione espectros gama de 1.024 canais e status de fallback interno na Visão de Faixa (/lane-view)."
       },
       "34-start-training-sandbox-and-academy": {
         "title": "Iniciar o Sandbox de Treinamento e Começar Seu Primeiro Laboratório da Academia Guiada",
