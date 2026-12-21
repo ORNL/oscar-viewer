@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.23 آپریٹر فوری رہنما اور فرہنگ",
+      "dialogTitle": "OSCAR 4.5.24 آپریٹر فوری رہنما اور فرہنگ",
       "dialogSubtitle": "کنسول کے طریقہ کار، کثیر فارمیٹ رپورٹس اور ریڈی ایشن پورٹل کی اصطلاحات کے لیے سادہ زبان میں حوالہ۔",
       "tabs": {
         "pages": "کنسول کے صفحات",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "دوبارہ لوڈ کریں اور نیا کیا ہے دیکھیں"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — مقامی OSCAR Installer & Imager، ایمبیڈڈ oscar-ctl اور دستخط شدہ مینی فیسٹ ٹریکنگ",
+        "subtitle": "Wails v3 پر مبنی کراس پلیٹ فارم مقامی OSCAR Installer & Imager ڈیسک ٹاپ ایپ (11 زبانیں + RTL، کم از کم مراعات موڈ، مقامی انسٹال اور UEFI Secure Boot USB)، ڈیفالٹ آن اسٹیٹک Go oscar-ctl بائنری اور Ed25519 سے دستخط شدہ imager-manifest.json لائیو ٹریکنگ شامل ہے۔",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "مقامی OSCAR Installer & Imager ایپ، ایمبیڈڈ oscar-ctl اور Ed25519 مینی فیسٹ ٹریکنگ",
+            "summary": "10,466 سطور پر مشتمل پرانے USB، براؤزر اور WinForms اسکرپٹس کو Wails v3 میں کم از کم مراعات موڈ کے ساتھ تیار کردہ مقامی کراس پلیٹ فارم OSCAR Installer & Imager ڈیسک ٹاپ ایپ (.exe، .dmg، .deb، .AppImage) سے تبدیل کرتا ہے جو تمام 11 زبانوں (بشمول عربی/اردو RTL) میں کام کرتی ہے۔ مقامی ہوسٹ انسٹال/اپ گریڈ، Dedicated Server اور Standalone Desktop کے لیے UEFI Secure Boot آٹو انسٹال USB امیجنگ اور 2 صفحات کی دوطرفہ ہینڈ اوور PDF کو سپورٹ کرتا ہے۔ create-autoinstall-usb/image، refresh-tls (SPKI تسلسل کے ساتھ)، verify-bundle، verify-signature، tls-ensure، tls-inspect اور locales کے لیے ڈیفالٹ آن اسٹیٹک Go oscar-ctl بائنری ایمبیڈ کرتا ہے، اور Ed25519 سے دستخط شدہ imager-manifest.json کے ذریعے ریلیز اور Ubuntu LTS کو ٹریک کرتا ہے۔",
+            "routeLabel": "ہوسٹ اور انفراسٹرکچر کھولیں"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — ماڈیولر آرکیٹیکچر، ڈیش بورڈ و چارٹ استحکام، پارسر تحفظ اور TLS SPKI تسلسل",
         "subtitle": "اسکوپڈ ڈیش بورڈ پیج 0 ریس اور /lane-view لے آؤٹ شفٹ ختم کرتا ہے، CI میں JS بنڈل بجٹ نافذ کرتا ہے، طے شدہ تجدید میں TLS SPKI پن برقرار رکھتا ہے، بیرونی پارسرز مضبوط بناتا ہے اور اختیاری SIEM syslog-over-TLS شامل کرتا ہے۔",
@@ -784,8 +795,8 @@
         "summary": "کسی GitHub لاگ ان یا ٹوکن کے بغیر آفیشل ORNL/oscar GitHub ریلیزز چیک کرنے، SHA-256 ڈائجسٹ کی تصدیق کرنے، خودکار رول بیک کے ساتھ صاف ہم منصب ڈائریکٹری میں انسٹال کرنے، یا ایئر گیپڈ .zip بنڈل اپ لوڈ کرنے کے لیے صارفین اور رسائی -> سسٹم اپ ڈیٹ (/users?tab=update) کھولیں۔"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "آف لائن Ubuntu 24.04/26.04 LTS آٹو انسٹال USB بنائیں (Server اور Desktop پروفائلز)",
-        "summary": "Windows 11 یا Ubuntu پر GUI، TUI یا CLI کے ذریعے oscar-4.5.10-autoinstall-usb-creator.zip استعمال کر کے ہیڈلیس Ubuntu Server (server، ڈیفالٹ) یا مقامی Firefox کے ساتھ خود مختار Ubuntu Desktop (desktop، oscarop) انسٹالر بنائیں، جس میں Ubuntu 24.04/26.04 LTS ISO، oscar-4.5.10-ubuntu-x86_64-offline-full.zip، PBKDF2 ایڈمن پاس ورڈ، lanes.csv آٹو انِٹ اور پرنٹ کے قابل ہینڈ اوور PDF شامل ہیں۔"
+        "title": "OSCAR مقامی طور پر نصب کریں یا بیئر میٹل آٹو انسٹال USB بنائیں (11 زبانوں کی مقامی OSCAR Installer & Imager ایپ)",
+        "summary": "تمام 11 زبانوں (RTL سمیت) میں کم از کم مراعات موڈ کے ساتھ مقامی کراس پلیٹ فارم OSCAR Installer & Imager ڈیسک ٹاپ ایپ (.exe، .dmg، .deb، .AppImage) —یا ایمبیڈڈ oscar-ctl image (oscar.sh create-autoinstall-usb)— چلا کر اس کمپیوٹر پر OSCAR نصب کریں یا Ed25519 سے دستخط شدہ imager-manifest.json کی تصدیق، lanes.csv آٹو انِٹ اور 2 صفحات کی دوطرفہ ہینڈ اوور PDF کے ساتھ UEFI Secure Boot Ubuntu 26.04/24.04 LTS Dedicated Server یا Standalone Desktop USB تیار کریں۔"
       },
       "32-custom-widget-dashboards": {
         "title": "کسٹم وجیٹ ڈیش بورڈز بنائیں، ترتیب دیں اور شیئر کریں",

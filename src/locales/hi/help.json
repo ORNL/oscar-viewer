@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.23 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
+      "dialogTitle": "OSCAR 4.5.24 ऑपरेटर त्वरित मार्गदर्शिका और शब्दावली",
       "dialogSubtitle": "कंसोल कार्यप्रवाह, बहु-प्रारूप रिपोर्ट और विकिरण पोर्टल शब्दावली के लिए सरल-भाषा संदर्भ।",
       "tabs": {
         "pages": "कंसोल पृष्ठ",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "पुनः लोड करें और नया क्या है देखें"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — नेटिव OSCAR Installer & Imager, एम्बेडेड oscar-ctl और हस्ताक्षरित मेनिफ़ेस्ट ट्रैकिंग",
+        "subtitle": "Wails v3 पर निर्मित क्रॉस-प्लेटफ़ॉर्म नेटिव OSCAR Installer & Imager डेस्कटॉप ऐप (11 भाषाएँ + RTL, न्यूनतम-विशेषाधिकार मोड, लोकल इंस्टॉल और UEFI Secure Boot USB), डिफ़ॉल्ट-ऑन स्टैटिक Go oscar-ctl बाइनरी और Ed25519-हस्ताक्षरित imager-manifest.json लाइव ट्रैकिंग लाता है।",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "नेटिव OSCAR Installer & Imager ऐप, एम्बेडेड oscar-ctl और Ed25519 मेनिफ़ेस्ट ट्रैकिंग",
+            "summary": "10,466 पंक्तियों की पुरानी USB, ब्राउज़र और WinForms इंस्टॉलर स्क्रिप्ट को Wails v3 के साथ निर्मित न्यूनतम-विशेषाधिकार नेटिव OSCAR Installer & Imager डेस्कटॉप ऐप (.exe, .dmg, .deb, .AppImage) से प्रतिस्थापित करता है, जो सभी 11 भाषाओं (अरबी/उर्दू RTL सहित) में चलता है। लोकल होस्ट इंस्टॉल/अपग्रेड, Dedicated Server व Standalone Desktop UEFI Secure Boot ऑटोइंस्टॉल USB इमेजिंग और लोकल 2-पेज डुप्लेक्स हैंडओवर PDF का समर्थन करता है। स्टैटिक Go oscar-ctl बाइनरी को create-autoinstall-usb/image, refresh-tls (SPKI निरंतरता सहित), verify-bundle, verify-signature, tls-ensure, tls-inspect और locales के लिए डिफ़ॉल्ट-ऑन नेटिव डिस्पैच के साथ एम्बेड करता है, और Ed25519-हस्ताक्षरित imager-manifest.json से रिलीज़ व Ubuntu LTS ट्रैक करता है।",
+            "routeLabel": "होस्ट और अवसंरचना खोलें"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — मॉड्यूलर आर्किटेक्चर, डैशबोर्ड व चार्ट सुधार, पार्सर सुरक्षा और TLS SPKI निरंतरता",
         "subtitle": "स्कोप्ड डैशबोर्ड पेज-0 रेस व /lane-view लेआउट शिफ्ट हटाता है, JS बंडल बजट CI जोड़ता है, नियमित नवीनीकरण में TLS SPKI पिन सुरक्षित रखता है, बाहरी पार्सर मजबूत करता है और वैकल्पिक SIEM syslog-over-TLS जोड़ता है।",
@@ -784,8 +795,8 @@
         "summary": "बिना किसी GitHub लॉगिन या टोकन के आधिकारिक ORNL/oscar GitHub रिलीज़ जाँचने, SHA-256 डाइजेस्ट सत्यापित करने, स्वचालित रोलबैक के साथ स्वच्छ सहोदर निर्देशिका में स्थापित करने या एयर-गैप्ड .zip पैकेज अपलोड करने के लिए उपयोगकर्ता और पहुँच -> सिस्टम अपडेट (/users?tab=update) खोलें।"
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "एयर-गैप्ड Ubuntu 24.04/26.04 LTS ऑटोइंस्टॉल USB बनाएं (Server व Desktop प्रोफ़ाइल)",
-        "summary": "Windows 11 या Ubuntu पर GUI, TUI या CLI के ज़रिए oscar-4.5.10-autoinstall-usb-creator.zip का उपयोग कर हेडलेस Ubuntu Server (server, डिफ़ॉल्ट) या लोकल Firefox सहित स्टैंडअलोन Ubuntu Desktop (desktop, oscarop) इंस्टॉलर बनाएं, जिसमें Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, PBKDF2 एडमिन पासवर्ड, lanes.csv ऑटो-इनिट और प्रिंट करने योग्य हैंडओवर PDF शामिल हैं।"
+        "title": "OSCAR को लोकली डिप्लॉय करें या बेयर-मेटल ऑटोइंस्टॉल USB बनाएँ (नेटिव 11-भाषा OSCAR Installer & Imager)",
+        "summary": "सभी 11 भाषाओं (RTL सहित) में न्यूनतम-विशेषाधिकार मोड में नेटिव क्रॉस-प्लेटफ़ॉर्म OSCAR Installer & Imager डेस्कटॉप ऐप (.exe, .dmg, .deb, .AppImage) —या एम्बेडेड oscar-ctl image (oscar.sh create-autoinstall-usb)— चलाकर इस कंप्यूटर पर OSCAR इंस्टॉल करें या Ed25519-हस्ताक्षरित imager-manifest.json सत्यापन, lanes.csv ऑटो-इनिट और प्रिंट करने योग्य 2-पेज डुप्लेक्स हैंडओवर PDF के साथ UEFI Secure Boot Ubuntu 26.04/24.04 LTS Dedicated Server या Standalone Desktop USB बनाएँ।"
       },
       "32-custom-widget-dashboards": {
         "title": "कस्टम विजेट डैशबोर्ड बनाएँ, अनुकूलित करें और साझा करें",

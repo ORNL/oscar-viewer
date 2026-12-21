@@ -614,7 +614,7 @@
       "steps": [
         "Open USB Backups {{icon:usb-backups}} (/usb-backups) and compare Continual Background Sync (0.0 s portal downtime every 15 min) vs. Occasional Visit Sync on NTFS USB 3.x NVMe SSDs.",
         "Follow the 2 golden rules: store oscar-backup-key.txt off-site (separate from the USB drive) and always click Safely Eject and wait for SAFE_TO_UNPLUG before unplugging.",
-        "Review Cold-Iron Hardware Replacement in Users & Access {{icon:users}} plus the Autoinstall USB Creator (Video #31) and 1-command restore (`oscar.sh usb-backup restore`)."
+        "Review Cold-Iron Hardware Replacement in Users & Access {{icon:users}} using the native OSCAR Installer & Imager (`oscar-ctl image`, Video `#31`, which also prints a local 2-page duplex Handover PDF) and 1-command restore (`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`)."
       ],
       "keyTerms": [
         {

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.23",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.5.24",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — OSCAR Installer & Imager natif, oscar-ctl intégré et manifeste signé",
+        "subtitle": "Déploie l'application de bureau native multiplateforme OSCAR Installer & Imager (Wails v3, 11 langues + RTL, mode moindre privilège, installation locale et clé USB UEFI Secure Boot), intègre le binaire Go statique oscar-ctl par défaut et suit les versions via imager-manifest.json signé par Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Application native OSCAR Installer & Imager, binaire oscar-ctl intégré et suivi par manifeste Ed25519",
+            "summary": "Remplace 10 466 lignes d'anciens scripts USB, navigateur et WinForms par l'application native multiplateforme OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) développée avec Wails v3 en mode moindre privilège dans les 11 langues (avec RTL arabe/ourdou). Prend en charge l'installation/mise à niveau locale de l'hôte, les clés USB d'autoinstallation UEFI Secure Boot (Dedicated Server et Standalone Desktop) et la fiche technique PDF recto-verso de 2 pages. Intègre le binaire Go statique oscar-ctl activé par défaut pour create-autoinstall-usb/image, refresh-tls (avec continuité d'empreinte SPKI), verify-bundle, verify-signature, tls-ensure, tls-inspect et locales, avec suivi en direct des versions OSCAR et Ubuntu LTS via imager-manifest.json signé par Ed25519.",
+            "routeLabel": "Ouvrir hôte et infrastructure"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — Architecture modulaire, stabilité des tableaux et graphiques, durcissement des parseurs et continuité SPKI",
         "subtitle": "Supprime les courses d'arrivée sur les murs filtrés et les décalages de mise en page sur /lane-view, impose un budget JS par route, préserve les empreintes TLS SPKI lors des renouvellements planifiés, durcit les parseurs externes et ajoute le transfert SIEM syslog-sur-TLS optionnel.",
@@ -784,8 +795,8 @@
         "summary": "Ouvrez Utilisateurs et accès -> Mise à jour système (/users?tab=update) pour interroger les versions officielles ORNL/oscar sans compte ni jeton GitHub, vérifier le condensé SHA-256, mettre à niveau avec repli automatique ou téléverser une archive .zip hors ligne."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Créer une Clé USB d'Autoinstallation Ubuntu 24.04/26.04 LTS Hors Ligne (Profils Server et Desktop)",
-        "summary": "Utilisez oscar-4.5.10-autoinstall-usb-creator.zip sur Windows 11 ou Ubuntu (GUI, TUI ou CLI) pour créer une clé Ubuntu Server sans écran (server, par défaut) ou Ubuntu Desktop autonome avec Firefox local (desktop, oscarop), associant l'ISO Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, le mot de passe admin PBKDF2, lanes.csv avec initialisation automatique et une fiche PDF technique imprimable."
+        "title": "Déployer OSCAR localement ou créer une clé USB d'autoinstallation (OSCAR Installer & Imager natif en 11 langues)",
+        "summary": "Exécutez l'application native multiplateforme OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) en mode moindre privilège dans les 11 langues (avec RTL) — ou oscar-ctl image intégré (oscar.sh create-autoinstall-usb) — pour installer OSCAR localement ou créer une clé USB UEFI Secure Boot Ubuntu 26.04/24.04 LTS (Dedicated Server ou Standalone Desktop) avec vérification Ed25519 d'imager-manifest.json, lanes.csv auto-initialisé et fiche technique PDF recto-verso de 2 pages."
       },
       "32-custom-widget-dashboards": {
         "title": "Créer, personnaliser et partager des tableaux de bord à widgets sur mesure",

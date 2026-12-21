@@ -1,3 +1,9 @@
+## 4.5.24 (2026-12-21)
+
+### Native OSCAR Installer & Imager, Embedded `oscar-ctl` & Ed25519 Manifest Tracking
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.5.24'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, Video Guide `#31` metadata (`58.5s`, `2020.6 KiB`) & 11-language summaries, Training Coach cold-iron recovery guidance, and Cypress specs to **OSCAR 4.5.24 (Gelato)**.
+- Highlights the native cross-platform **OSCAR Installer & Imager** desktop app (Wails v3, Least-Privilege Mode, 11 languages + RTL, Local Host Install/Upgrade + UEFI Secure Boot Autoinstall USB Imager + 2-page duplex Handover PDF, retiring 10,466 LOC of legacy USB/browser/WinForms installer scripts), the embedded static Go **`oscar-ctl`** binary with default-on native dispatch (`create-autoinstall-usb`/`image`, `refresh-tls` with SPKI continuity, `verify-bundle`, `verify-signature`, `tls-ensure`, `tls-inspect`, `locales`), and Ed25519-signed `imager-manifest.json` live release and Ubuntu LTS tracking.
+
 ## 4.5.23 (2026-12-21)
 
 ### Modular Viewer Architecture, Scoped Page-0 Live Arrival & `/lane-view` CLS Polish, and Bundle-Size CI Budget
