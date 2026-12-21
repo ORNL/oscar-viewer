@@ -892,7 +892,7 @@
     "emlNotLoadedBadge": "未加载 EML 插件",
     "manageExtensions": "管理 EML 与扩展",
     "viewManual": "操作手册",
-    "mobileHeading": "移动辐射探测器（RS-350 / Kromek D5 / OSCAR-MIKE 手机）",
+    "mobileHeading": "移动辐射探测器（RS-350 / OSCAR-MIKE 手机）",
     "addMobileDetector": "添加移动探测器",
     "mobileNameRequired": "移动探测器名称为必填项。",
     "mobileCreatedNotice": "移动探测器已创建。",

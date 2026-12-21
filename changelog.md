@@ -1,3 +1,10 @@
+## 4.5.22 (2026-12-21)
+
+### Streamlined Mobile Detectors, Dependency Modernization & TypeScript 7 Migration
+- Retired live Kromek D5 mobile detector UI branches, stream matchers (`isD5RadiometricStatusDataStream`, `isD5SpectrumDataStream`, `radStatusRT`), and `d5RealtimeSpectrum` labels so `/admin/` Mobile Detectors cleanly presents **RS-350 Backpack** and **OSCAR-MIKE Phone** (while preserving historical diagnostics labels `diagEquipMobileKromekD5`, WebID DRF `Kromek-GR1-CZT`, OSCAR-MIKE Bluetooth D3S support, and Secondary Inspection `.n42` uploads for standalone handheld RIIDs).
+- Upgraded `TypeScript` `5.9.3 -> 7.1.2` (removing deprecated `tsconfig.json` `baseUrl` and `.github/dependabot.yml` ignore rule), `redux-persist` `5.10.0 -> 6.0.0` (verified with RTK `2.16.0` via new `ReduxPersistHydration.cy.ts`), `cypress` `16.6.0`, `hls.js` `1.7.5`, `stylis` `4.4.0`, and `@fontsource/roboto` `5.3.1` with zero open Dependabot PRs.
+- Updated `package.json`, `WhatsNewCatalog` (`CURRENT_WHATS_NEW_RELEASE_ID = '4.5.22'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, Video #33 & Training Coach mobile detector strings, and Cypress specs to OSCAR `4.5.22`.
+
 ## 4.5.21 (2026-12-20)
 
 - Fixed `MobilePhonePairingDialog` row flex overflow (`flex: '1 1 180px'` + `flexShrink: 0`) so `"Generate QR & Token"` never clips inside `AdminDialog` across all 11 languages.
