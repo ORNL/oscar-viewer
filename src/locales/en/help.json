@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.22 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.23 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — Modular Core Architecture, Wallboard & Chart Polish, Parser Hardening & SPKI Continuity",
+        "subtitle": "Eliminates scoped wallboard arrival races and /lane-view layout shifts, enforces initial-route JS bundle budgets, preserves mobile TLS SPKI pins across planned renewals, hardens external parsers, and adds optional SIEM syslog-over-TLS forwarding.",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "Rock-Solid Scoped Wallboards, Zero-Jump Lane Charts, Hardened Parsers & Seamless TLS Renewals",
+            "summary": "Decomposes nine large storage, service, authentication, and Viewer modules into focused components with characterization tests and zero behavior change. Fixes scoped Dashboard Page-0 live alarm arrival races under heavy multi-station adjudication load, eliminates /lane-view Long-Term Health vertical jumps, and enforces an automated initial-route JS bundle budget in CI. Preserves leaf TLS SPKI pins across planned oscar.sh / oscar.bat refresh-tls renewals (with --rotate-key / -RotateKey for compromise rotation), fixes 2-tier Local Root CA SPKI mobile QR pairing, hardens Cargo UFF, .spe/.chn, CSV lane, and fleet JSON parsers against adversarial payloads, and adds opt-in RFC 5424/5425 SIEM syslog-over-TLS forwarding (disabled by default).",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.5.22": {
         "title": "OSCAR 4.5.22 (Gelato) — Streamlined Driver Architecture, Modernized Dependencies, Security CI & Sizing Guidance",
         "subtitle": "Retires unused sensor drivers, locks an explicit Gradle module allowlist, completes JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6 migrations, adds Java CodeQL, CycloneDX SBOM & Trivy release gates, and refreshes mobile-detector docs & Video #33.",

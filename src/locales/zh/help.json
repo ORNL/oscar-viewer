@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.22 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.5.23 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.5.23": {
+        "title": "OSCAR 4.5.23 (Gelato) — 模块化核心架构、看板与图表优化、解析器加固与 TLS SPKI 连续性",
+        "subtitle": "修复分组看板首页实时告警竞态与 /lane-view 布局抖动，新增前端初始包体积 CI 门禁，在计划证书续期中保持移动 TLS SPKI 指纹连续性，加固外部解析器并支持可选 SIEM syslog-over-TLS 转发。",
+        "items": {
+          "modular-polish-and-hardening": {
+            "title": "稳健的分组实时看板、零跳动图表、抗攻击解析器与平滑 TLS 证书续期",
+            "summary": "在保持零行为变更的前提下，将存储、后端服务、会话认证与 Viewer 中的九个大型单文件模块拆分为职责清晰的子模块并补齐特征测试。修复多工位并发裁决下分组看板第 0 页实时告警短暂丢失竞态，消除 /lane-view 长期健康折叠区的垂直跳动，并在 CI 中强制执行首屏 JS 包体积预算。在计划执行 refresh-tls 时默认复用叶证书密钥以保持移动端 SPKI 固定有效（支持 --rotate-key / -RotateKey 强制轮换），修复二级本地根 CA 的移动 QR SPKI 配对，全面加固 Cargo UFF、.spe/.chn、CSV 通道导入及车队 JSON 解析器，并新增默认关闭的可选 RFC 5424/5425 SIEM syslog-over-TLS 审计转发。",
+            "routeLabel": "打开系统健康状态"
+          }
+        }
+      },
       "4.5.22": {
         "title": "OSCAR 4.5.22 (Gelato) — 精简驱动架构、全面依赖升级、安全 CI 与硬件容量指南更新",
         "subtitle": "退役闲置传感器驱动、启用显式 Gradle 模块白名单、完成 JAXB 4 / OpenCSV 5 / TypeScript 7 / redux-persist 6 迁移、新增 Java CodeQL / CycloneDX SBOM / Trivy 发布门禁并更新视频 #33。",
