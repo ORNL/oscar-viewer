@@ -36,6 +36,7 @@ export default function Navbar({
 }) {
     const shell = useNavbarShellServices();
     const {t, coachUi, sandboxStatus} = shell;
+    const CoachDockComponent = shell.trainingCoachDockComponent ?? TrainingCoachDock;
 
     return (
         <Box sx={{display: 'flex', minInlineSize: 0, maxInlineSize: '100%'}}>
@@ -268,7 +269,7 @@ export default function Navbar({
             </HeaderSlotProvider>
 
             {shell.coachOpen && (
-                <TrainingCoachDock
+                <CoachDockComponent
                     status={sandboxStatus}
                     activePathname={shell.pathname ?? '/'}
                     onStatusUpdated={shell.applyNextSandboxStatus}
