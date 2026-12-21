@@ -69,7 +69,7 @@
     "fflate": "^0.8.4",
     "hls.js": "^1.7.5",
     "leaflet": "^1.9.4",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "osh-js": "https://codeload.github.com/ORNL/osh-js/tar.gz/3a1521b66d55ffebc1898c456cda9c411f9fc72b",
     "pmtiles": "^4.5.0",
     "protomaps-leaflet": "^5.1.0",
