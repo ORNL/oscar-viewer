@@ -17,6 +17,11 @@
     "confirmResetTitle": "Restaurar Padrão Integrado de Fábrica?",
     "confirmResetBody": "O OSCAR reverterá imediatamente este recurso para seu padrão integrado de fábrica com zero tempo de inatividade do portal.",
     "confirmResetAction": "Restaurar Padrão",
+    "emlVerificationEd25519": "Verificado (Ed25519)",
+    "emlVerificationAllowlist": "Verificado (Lista permitida)",
+    "emlVerificationSignedJar": "Verificado (JAR assinado)",
+    "emlVerificationSignedJarUnpinned": "JAR assinado (Não fixado)",
+    "emlVerificationAdminTrust": "Não fixado (Confiança do administrador)",
     "tabs": {
       "ocr": "Modelos e Motores OCR",
       "maps": "Mapas Offline (.pmtiles)",

@@ -17,6 +17,11 @@
     "confirmResetTitle": "Восстановить встроенное значение по умолчанию?",
     "confirmResetBody": "OSCAR немедленно вернёт эту функцию к встроенному значению из дистрибутива без простоя портала.",
     "confirmResetAction": "Восстановить по умолчанию",
+    "emlVerificationEd25519": "Проверено (Ed25519)",
+    "emlVerificationAllowlist": "Проверено (Разрешённый список)",
+    "emlVerificationSignedJar": "Проверено (Подписанный JAR)",
+    "emlVerificationSignedJarUnpinned": "Подписанный JAR (Не закреплён)",
+    "emlVerificationAdminTrust": "Не закреплён (Доверие администратора)",
     "tabs": {
       "ocr": "Модели и движки OCR",
       "maps": "Автономные карты (.pmtiles)",

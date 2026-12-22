@@ -17,6 +17,11 @@
     "confirmResetTitle": "恢复随附内置默认配置？",
     "confirmResetBody": "OSCAR 将在通道监测零停机的情况下立即将该功能恢复为随附的内置默认配置。",
     "confirmResetAction": "恢复默认",
+    "emlVerificationEd25519": "已验证（Ed25519）",
+    "emlVerificationAllowlist": "已验证（允许列表）",
+    "emlVerificationSignedJar": "已验证（已签名 JAR）",
+    "emlVerificationSignedJarUnpinned": "已签名 JAR（未固定）",
+    "emlVerificationAdminTrust": "未固定（管理员信任）",
     "tabs": {
       "ocr": "OCR 模型与引擎",
       "maps": "离线地图 (.pmtiles)",
