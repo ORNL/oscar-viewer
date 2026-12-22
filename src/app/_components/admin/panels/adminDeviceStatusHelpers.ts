@@ -62,7 +62,22 @@ export function truncateText(text: string, maxLen = 140): string {
 
 export function isLaneTransitional(lane?: Partial<AdminLaneSummary> | null): boolean {
     if (!lane) return false;
-    return isTransitionalState(lane.state) || isTransitionalState(lane.rpm?.state);
+    return (
+        isTransitionalState(lane.state) ||
+        isTransitionalState(lane.rpm?.state) ||
+        (lane.cameras ?? []).some((c) => isTransitionalState(c.state))
+    );
+}
+
+export function isCameraStopped(
+    cam: AdminLaneCameraSummary,
+    parentStarted: boolean
+): boolean {
+    const stateUpper = (cam.state ?? '').trim().toUpperCase();
+    if (stateUpper === 'STOPPED' || stateUpper === 'STOPPING' || stateUpper === 'LOADED') {
+        return true;
+    }
+    return !parentStarted && stateUpper !== 'INITIALIZING' && stateUpper !== 'STARTING';
 }
 
 export function isMobileDetectorTransitional(
@@ -99,6 +114,12 @@ export function resolveDeviceConnectionChip(
         return {
             label: copy.deviceStatusConnecting || 'Connecting...',
             color: 'info',
+        };
+    }
+    if (!parentStarted && (stateUpper === 'STOPPED' || stateUpper === 'STOPPING')) {
+        return {
+            label: copy.deviceStatusOffline || 'Offline',
+            color: 'default',
         };
     }
     if (device.recovering === true) {
@@ -140,6 +161,25 @@ export function resolveCameraConnectionChip(
 ): DeviceChipBadge | null {
     const err = normalizeErrorText(cam.lastError);
     const stateUpper = (cam.state ?? '').trim().toUpperCase();
+    if (stateUpper === 'INITIALIZING' || stateUpper === 'STARTING') {
+        return {
+            label: copy.deviceStatusConnecting || 'Connecting...',
+            color: 'info',
+        };
+    }
+    if (isCameraStopped(cam, parentStarted)) {
+        if (
+            cam.connected === false ||
+            stateUpper === 'STOPPED' ||
+            stateUpper === 'STOPPING'
+        ) {
+            return {
+                label: copy.deviceStatusOffline || 'Offline',
+                color: 'default',
+            };
+        }
+        return null;
+    }
     if (err) {
         return {
             label: copy.deviceStatusError || 'Error',
@@ -147,17 +187,9 @@ export function resolveCameraConnectionChip(
         };
     }
     if (cam.connected === false) {
-        if (stateUpper === 'INITIALIZING' || stateUpper === 'STARTING') {
-            return {
-                label: copy.deviceStatusConnecting || 'Connecting...',
-                color: 'info',
-            };
-        }
-        const isStopped =
-            stateUpper === 'STOPPED' || stateUpper === 'LOADED' || !parentStarted;
         return {
             label: copy.deviceStatusOffline || 'Offline',
-            color: isStopped ? 'default' : 'warning',
+            color: 'warning',
         };
     }
     return null;
@@ -167,15 +199,40 @@ export function resolveLaneEffectiveState(
     lane: AdminLaneSummary,
     copy: Record<string, string>
 ): EffectiveStateDisplay {
+    const laneStateUpper = (lane.state ?? '').trim().toUpperCase();
+    const laneTransitional = isTransitionalState(lane.state);
+    const laneStopped =
+        !lane.started && (laneStateUpper === 'STOPPED' || laneStateUpper === 'STOPPING');
+    if (laneStopped) {
+        return {
+            label: lane.state,
+            color: laneTransitional ? 'info' : 'default',
+            errorCaption: null,
+            statusCaption: null,
+        };
+    }
+
     const laneError = normalizeErrorText(lane.lastError);
     const rpmError = normalizeErrorText(lane.rpm?.lastError);
     const rpmStatus = normalizeErrorText(lane.rpm?.statusMessage);
     const cameras = lane.cameras ?? [];
-    const camErrors = cameras.map((c) => normalizeErrorText(c.lastError)).filter(Boolean);
-    const offlineCam = cameras.find((c) => c.connected === false);
+    const camErrors = lane.started
+        ? cameras
+              .filter(
+                  (c) => !isCameraStopped(c, lane.started) && !isTransitionalState(c.state)
+              )
+              .map((c) => normalizeErrorText(c.lastError))
+              .filter(Boolean)
+        : [];
+    const offlineCam = cameras.find(
+        (c) =>
+            c.connected === false &&
+            !isCameraStopped(c, lane.started) &&
+            !isTransitionalState(c.state)
+    );
     const offlineCamStatus = normalizeErrorText(offlineCam?.statusMessage);
-    const laneTransitional = isTransitionalState(lane.state);
     const rpmTransitional = isTransitionalState(lane.rpm?.state);
+    const transCam = cameras.find((c) => isTransitionalState(c.state));
 
     if (laneError || rpmError) {
         return {
@@ -209,6 +266,14 @@ export function resolveLaneEffectiveState(
             statusCaption: rpmStatus || null,
         };
     }
+    if (transCam) {
+        return {
+            label: copy.deviceStatusConnecting || 'Connecting...',
+            color: 'info',
+            errorCaption: null,
+            statusCaption: normalizeErrorText(transCam.statusMessage) || null,
+        };
+    }
     if (
         lane.started &&
         (lane.rpm?.recovering || lane.rpm?.connected === false || Boolean(offlineCam))
@@ -232,6 +297,19 @@ export function resolveMobileEffectiveState(
     det: AdminMobileDetectorSummary,
     copy: Record<string, string>
 ): EffectiveStateDisplay {
+    const detStateUpper = (det.state ?? '').trim().toUpperCase();
+    const detTransitional = isTransitionalState(det.state);
+    const detStopped =
+        !det.started && (detStateUpper === 'STOPPED' || detStateUpper === 'STOPPING');
+    if (detStopped) {
+        return {
+            label: det.state,
+            color: detTransitional ? 'info' : 'default',
+            errorCaption: null,
+            statusCaption: null,
+        };
+    }
+
     const detError = normalizeErrorText(det.lastError);
     if (det.detector?.type === 'OSCAR_MIKE_PHONE') {
         if (detError) {
@@ -252,7 +330,6 @@ export function resolveMobileEffectiveState(
 
     const subError = normalizeErrorText(det.detector?.lastError);
     const subStatus = normalizeErrorText(det.detector?.statusMessage);
-    const detTransitional = isTransitionalState(det.state);
     const subTransitional = isTransitionalState(det.detector?.state);
 
     if (detError || subError) {
@@ -314,6 +391,9 @@ export function buildLaneActionNotice(
     copy: Record<string, string>,
     isStopAction = false
 ): AdminNoticeState {
+    if (isStopAction) {
+        return { severity: 'success', message: defaultSuccessMessage };
+    }
     const primary = latestLane ?? responseLane;
     const err = extractLaneError(primary) || extractLaneError(responseLane);
     if (err) {
@@ -324,9 +404,6 @@ export function buildLaneActionNotice(
             severity: 'warning',
             message: template.replace('{error}', truncateText(err, 200)),
         };
-    }
-    if (isStopAction) {
-        return { severity: 'success', message: defaultSuccessMessage };
     }
     if (isLaneTransitional(primary)) {
         return {
@@ -365,6 +442,9 @@ export function buildMobileActionNotice(
     copy: Record<string, string>,
     isStopAction = false
 ): AdminNoticeState {
+    if (isStopAction) {
+        return { severity: 'success', message: defaultSuccessMessage };
+    }
     const primary = latestDet ?? responseDet;
     const err = extractMobileError(primary) || extractMobileError(responseDet);
     if (err) {
@@ -376,7 +456,7 @@ export function buildMobileActionNotice(
             message: template.replace('{error}', truncateText(err, 200)),
         };
     }
-    if (isStopAction || primary?.detector?.type === 'OSCAR_MIKE_PHONE') {
+    if (primary?.detector?.type === 'OSCAR_MIKE_PHONE') {
         return { severity: 'success', message: defaultSuccessMessage };
     }
     if (isMobileDetectorTransitional(primary)) {

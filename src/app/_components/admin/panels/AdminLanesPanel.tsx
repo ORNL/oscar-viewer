@@ -35,7 +35,9 @@ import LaneWebRelayDialog from '@/app/_components/webrelay/LaneWebRelayDialog';
 import {
     AdminNoticeState,
     buildLaneActionNotice,
+    isCameraStopped,
     isLaneTransitional,
+    isTransitionalState,
     normalizeErrorText,
     resolveCameraConnectionChip,
     resolveDeviceConnectionChip,
@@ -523,6 +525,7 @@ export default function AdminLanesPanel({
                                     (cam, idx) =>
                                         idx < 2 ||
                                         cam.connected === false ||
+                                        isTransitionalState(cam.state) ||
                                         Boolean(normalizeErrorText(cam.lastError))
                                 );
                                 return (
@@ -624,7 +627,11 @@ export default function AdminLanesPanel({
                                                 lane.started,
                                                 copy
                                             );
-                                            const camError = normalizeErrorText(cam.lastError);
+                                            const camError =
+                                                isCameraStopped(cam, lane.started) ||
+                                                isTransitionalState(cam.state)
+                                                    ? ''
+                                                    : normalizeErrorText(cam.lastError);
                                             const camStatusMsg = normalizeErrorText(cam.statusMessage);
                                             return (
                                                 <Box key={cam.index} sx={{ mt: 0.25 }}>

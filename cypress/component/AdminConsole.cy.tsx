@@ -1078,4 +1078,172 @@ describe('Unified OSCAR /admin Console', () => {
             .and('not.contain.text', '(0)')
             .and('have.class', 'MuiChip-colorError');
     });
+
+    it('polls transitional camera state, shows success notice on Stop, and renders stopped lane without Degraded/Error', () => {
+        let pollCount = 0;
+        let stopped = false;
+
+        const baseLane = {
+            id: 'lane-cam-trans',
+            name: 'Lane Cam Trans',
+            uniqueID: 'urn:osh:system:lane:cam-trans',
+            moduleClass: 'com.botts.impl.system.lane.LaneSystem',
+            configClass: 'com.botts.impl.system.lane.config.LaneConfig',
+            category: 'lanes',
+            initialized: true,
+            autoStart: true,
+            lastError: null,
+            hasReadme: false,
+            isProtectedSecurityModule: false,
+            isProtectedCoreModule: false,
+            canStop: true,
+            canDelete: true,
+            localizedTypeName: 'Lane System',
+            localizedDescription: '',
+            operationalViewKeys: [],
+            extendedOccupancyThresholdMinutes: 1,
+            autoDelete: true,
+            location: null,
+            ocrConfig: { enabled: false },
+            webRelay: {
+                enabled: false,
+                mode: 'AUTO',
+                primaryHost: '',
+                primaryPort: 80,
+                ancillaryEnabled: false,
+                ancillaryHost: '',
+                ancillaryPort: 80,
+                hasPassword: false,
+                alarmPulseSeconds: 5,
+                suppressExtendedOccupancyGamma: true,
+                soundOnNeutronAlarm: false,
+            },
+            config: {},
+        };
+
+        const stoppedLane = {
+            ...baseLane,
+            state: 'STOPPED',
+            started: false,
+            rpm: {
+                type: 'RAPISCAN',
+                configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                remoteHost: '198.51.100.42',
+                remotePort: 1601,
+                state: 'STOPPED',
+                started: false,
+                connected: false,
+                lastError: null,
+            },
+            cameras: [
+                {
+                    index: 0,
+                    type: 'CUSTOM',
+                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                    remoteHost: '192.0.2.205',
+                    streamPath: '/cam_01',
+                    lowBitrateStreamPath: '',
+                    bufferSize: 5,
+                    username: 'camadmin',
+                    hasPassword: false,
+                    state: 'STOPPED',
+                    connected: false,
+                    lastError: 'Stale RTSP error',
+                },
+            ],
+        };
+
+        cy.intercept('GET', '/sensorhub/oscar/admin/lanes*', (req) => {
+            pollCount += 1;
+            const settled = pollCount >= 2;
+            const lanePayload = stopped
+                ? stoppedLane
+                : {
+                      ...baseLane,
+                      state: 'STARTED',
+                      started: true,
+                      rpm: {
+                          type: 'RAPISCAN',
+                          configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
+                          remoteHost: '198.51.100.42',
+                          remotePort: 1601,
+                          state: 'STARTED',
+                          started: true,
+                          connected: true,
+                          lastError: null,
+                      },
+                      cameras: [
+                          settled
+                              ? {
+                                    index: 0,
+                                    type: 'CUSTOM',
+                                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                    remoteHost: '192.0.2.205',
+                                    streamPath: '/cam_01',
+                                    lowBitrateStreamPath: '',
+                                    bufferSize: 5,
+                                    username: 'camadmin',
+                                    hasPassword: false,
+                                    state: 'STARTED',
+                                    connected: false,
+                                    lastError: 'RTSP 401 Unauthorized',
+                                }
+                              : {
+                                    index: 0,
+                                    type: 'CUSTOM',
+                                    configClass: 'com.botts.impl.system.lane.config.CustomCameraConfig',
+                                    remoteHost: '192.0.2.205',
+                                    streamPath: '/cam_01',
+                                    lowBitrateStreamPath: '',
+                                    bufferSize: 5,
+                                    username: 'camadmin',
+                                    hasPassword: false,
+                                    state: 'INITIALIZING',
+                                    connected: false,
+                                    lastError: 'Previous RTSP error',
+                                },
+                      ],
+                  };
+            req.reply({
+                statusCode: 200,
+                body: { lang: 'en', dir: 'ltr', count: 1, operationalViews: [], lanes: [lanePayload] },
+            });
+        }).as('pollCamLanes');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/modules/lane-cam-trans/stop*', (req) => {
+            stopped = true;
+            req.reply({ statusCode: 200, body: stoppedLane });
+        }).as('stopFailingLane');
+
+        mountWorkspace({ initialTab: 'lanes' });
+        cy.wait('@pollCamLanes');
+
+        // Transitional camera overrides stale error with Connecting... info chip
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Connecting...')
+            .and('have.class', 'MuiChip-colorInfo');
+
+        // Auto-poll fires because isLaneTransitional includes lane.cameras and settles into Error
+        cy.wait('@pollCamLanes');
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Error')
+            .and('have.class', 'MuiChip-colorError');
+
+        // Stopping the failing lane emits a success notice and renders STOPPED + default Offline chip
+        cy.get('[data-testid="admin-lane-stop-lane-cam-trans"]').click();
+        cy.wait('@stopFailingLane');
+        cy.wait('@pollCamLanes');
+
+        cy.get('[data-testid="admin-lanes-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorSuccess');
+        cy.get('[data-testid="admin-lane-state-lane-cam-trans"]')
+            .should('contain.text', 'STOPPED')
+            .and('not.have.class', 'MuiChip-colorWarning')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-cam-error-lane-cam-trans-0"]').should('not.exist');
+    });
 });
