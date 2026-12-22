@@ -17,6 +17,11 @@
     "confirmResetTitle": "Rétablir la solution intégrée par défaut ?",
     "confirmResetBody": "OSCAR rétablira immédiatement la configuration par défaut intégrée sans aucune interruption du portail.",
     "confirmResetAction": "Rétablir le défaut",
+    "emlVerificationEd25519": "Vérifié (Ed25519)",
+    "emlVerificationAllowlist": "Vérifié (Liste autorisée)",
+    "emlVerificationSignedJar": "Vérifié (JAR signé)",
+    "emlVerificationSignedJarUnpinned": "JAR signé (Non épinglé)",
+    "emlVerificationAdminTrust": "Non épinglé (Confiance administrateur)",
     "tabs": {
       "ocr": "Modèles et moteurs OCR",
       "maps": "Cartes hors ligne (.pmtiles)",

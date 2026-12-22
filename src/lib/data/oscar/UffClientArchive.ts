@@ -304,9 +304,56 @@ function decodeXmlEntities(raw: string): string {
     });
 }
 
-function extractXmlnsFromAttributes(attrSource: string): string {
-    const match = /\bxmlns(?::[A-Za-z_][\w.-]*)?\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(attrSource);
-    return match ? decodeXmlEntities(match[1] ?? match[2] ?? '') : '';
+export function extractXmlnsFromAttributes(attrSource: string, rawTagName = ''): string {
+    if (!attrSource) return '';
+    const colonIdx = rawTagName.indexOf(':');
+    const tagPrefix = colonIdx > 0 ? rawTagName.slice(0, colonIdx) : '';
+
+    let defaultXmlns: string | null = null;
+    const prefixedXmlns = new Map<string, string>();
+    let firstNonXsiFallback: string | null = null;
+    let firstAnyFallback: string | null = null;
+
+    const attrRe = /([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let match: RegExpExecArray | null;
+    while ((match = attrRe.exec(attrSource)) !== null) {
+        const attrName = match[1]!;
+        const value = decodeXmlEntities(match[2] ?? match[3] ?? '');
+        if (attrName === 'xmlns') {
+            if (defaultXmlns === null) {
+                defaultXmlns = value;
+            }
+        } else if (attrName.startsWith('xmlns:')) {
+            const prefix = attrName.slice(6);
+            if (prefix && !prefixedXmlns.has(prefix)) {
+                prefixedXmlns.set(prefix, value);
+            }
+            if (firstAnyFallback === null) {
+                firstAnyFallback = value;
+            }
+            if (
+                firstNonXsiFallback === null &&
+                prefix.toLowerCase() !== 'xsi' &&
+                value !== 'http://www.w3.org/2001/XMLSchema-instance'
+            ) {
+                firstNonXsiFallback = value;
+            }
+        }
+    }
+
+    if (tagPrefix) {
+        const bound = prefixedXmlns.get(tagPrefix);
+        if (bound !== undefined) {
+            return bound;
+        }
+        if (defaultXmlns !== null) {
+            return defaultXmlns;
+        }
+    } else if (defaultXmlns !== null) {
+        return defaultXmlns;
+    }
+
+    return firstNonXsiFallback ?? firstAnyFallback ?? '';
 }
 
 function stripXmlNamespacePrefix(tagName: string): string {
@@ -418,7 +465,7 @@ function parseUffXmlSafely(xml: string, fileName: string): XmlNode {
 
         const node: XmlNode = {
             localName: stripXmlNamespacePrefix(rawTagName),
-            namespaceURI: extractXmlnsFromAttributes(attrPart),
+            namespaceURI: extractXmlnsFromAttributes(attrPart, rawTagName),
             children: [],
             textContent: '',
         };

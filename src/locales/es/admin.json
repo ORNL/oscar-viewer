@@ -17,6 +17,11 @@
     "confirmResetTitle": "¿Restaurar el valor predeterminado integrado?",
     "confirmResetBody": "OSCAR restaurará de inmediato esta función a su configuración predeterminada integrada sin tiempo de inactividad.",
     "confirmResetAction": "Restaurar predeterminado",
+    "emlVerificationEd25519": "Verificado (Ed25519)",
+    "emlVerificationAllowlist": "Verificado (Lista permitida)",
+    "emlVerificationSignedJar": "Verificado (JAR firmado)",
+    "emlVerificationSignedJarUnpinned": "JAR firmado (Sin fijar)",
+    "emlVerificationAdminTrust": "Sin fijar (Confianza de administrador)",
     "tabs": {
       "ocr": "Modelos y motores OCR",
       "maps": "Mapas sin conexión (.pmtiles)",

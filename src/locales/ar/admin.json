@@ -17,6 +17,11 @@
     "confirmResetTitle": "استعادة الإعداد الافتراضي المدمج؟",
     "confirmResetBody": "سيعيد OSCAR هذه الوظيفة فوراً إلى إعدادها الافتراضي المدمج المرفق دون أي توقف لبوابة الرصد.",
     "confirmResetAction": "استعادة الافتراضي",
+    "emlVerificationEd25519": "موثّق (Ed25519)",
+    "emlVerificationAllowlist": "موثّق (القائمة المسموح بها)",
+    "emlVerificationSignedJar": "موثّق (ملف JAR موقّع)",
+    "emlVerificationSignedJarUnpinned": "ملف JAR موقّع (غير مثبّت)",
+    "emlVerificationAdminTrust": "غير مثبّت (ثقة المسؤول)",
     "tabs": {
       "ocr": "نماذج ومحركات OCR",
       "maps": "الخرائط غير المتصلة (.pmtiles)",
