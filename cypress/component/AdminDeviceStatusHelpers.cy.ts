@@ -274,6 +274,63 @@ describe('adminDeviceStatusHelpers (ORNL/oscar#319 P2-1)', () => {
             color: 'default',
         });
 
+        // Real SensorHub state after stopping a lane whose RPM failed doInit():
+        // parent lane is STOPPED while child RPM remains LOADED with lastError.
+        const loadedFailedRpm = {
+            ...stoppedLane.rpm,
+            state: 'LOADED',
+            lastError: 'Connection refused: 192.0.2.101:1601',
+        };
+        expect(resolveDeviceConnectionChip(loadedFailedRpm, false, COPY, 'STOPPED')).to.deep.equal({
+            label: 'Offline',
+            color: 'default',
+        });
+        // Same LOADED RPM with error on a STARTED lane MUST still show red Connection failed
+        expect(resolveDeviceConnectionChip(loadedFailedRpm, true, COPY, 'STARTED')).to.deep.equal({
+            label: 'Connection failed',
+            color: 'error',
+        });
+
+        // A LOADED camera WITH an explicit module currentError on a running lane MUST NOT be hidden
+        const loadedInitErrCam = makeCamera({
+            state: 'LOADED',
+            connected: false,
+            lastError: 'Invalid RTSP stream URL',
+        });
+        expect(resolveCameraConnectionChip(loadedInitErrCam, true, COPY)).to.deep.equal({
+            label: 'Error',
+            color: 'error',
+        });
+        const runningLaneWithLoadedCamErr = makeLane({
+            cameras: [loadedInitErrCam],
+        });
+        expect(resolveLaneEffectiveState(runningLaneWithLoadedCamErr, COPY)).to.deep.equal({
+            label: 'Degraded',
+            color: 'warning',
+            errorCaption: 'Invalid RTSP stream URL',
+            statusCaption: null,
+        });
+
+        // A lane with a transitional INITIALIZING camera carrying a stale error shows initializing notice
+        const laneWithTransCamStaleErr = makeLane({
+            cameras: [
+                makeCamera({
+                    state: 'INITIALIZING',
+                    connected: false,
+                    lastError: 'Previous RTSP timeout',
+                }),
+            ],
+        });
+        const initNotice = buildLaneActionNotice(
+            laneWithTransCamStaleErr,
+            laneWithTransCamStaleErr,
+            'Lane saved.',
+            COPY,
+            false
+        );
+        expect(initNotice.severity).to.equal('warning');
+        expect(initNotice.message).to.contain('still initializing');
+
         const stoppedMobile = makeMobile({
             state: 'STOPPED',
             started: false,
@@ -282,10 +339,10 @@ describe('adminDeviceStatusHelpers (ORNL/oscar#319 P2-1)', () => {
                 configClass: 'com.botts.impl.system.lane.config.RS350RPMConfig',
                 remoteHost: '192.0.2.88',
                 remotePort: 8000,
-                state: 'STOPPED',
+                state: 'LOADED',
                 started: false,
                 connected: false,
-                lastError: 'Stale RS-350 error',
+                lastError: 'No route to host',
             },
         });
         expect(resolveMobileEffectiveState(stoppedMobile, COPY)).to.deep.equal({
@@ -293,6 +350,12 @@ describe('adminDeviceStatusHelpers (ORNL/oscar#319 P2-1)', () => {
             color: 'default',
             errorCaption: null,
             statusCaption: null,
+        });
+        expect(
+            resolveDeviceConnectionChip(stoppedMobile.detector, false, COPY, 'STOPPED')
+        ).to.deep.equal({
+            label: 'Offline',
+            color: 'default',
         });
     });
 });

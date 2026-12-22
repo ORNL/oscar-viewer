@@ -69,13 +69,26 @@ export function isLaneTransitional(lane?: Partial<AdminLaneSummary> | null): boo
     );
 }
 
+export function isParentModuleStopped(
+    started?: boolean,
+    state?: string | null
+): boolean {
+    const stateUpper = (state ?? '').trim().toUpperCase();
+    return !started && (stateUpper === 'STOPPED' || stateUpper === 'STOPPING');
+}
+
 export function isCameraStopped(
     cam: AdminLaneCameraSummary,
     parentStarted: boolean
 ): boolean {
     const stateUpper = (cam.state ?? '').trim().toUpperCase();
-    if (stateUpper === 'STOPPED' || stateUpper === 'STOPPING' || stateUpper === 'LOADED') {
+    if (stateUpper === 'STOPPED' || stateUpper === 'STOPPING') {
         return true;
+    }
+    if (stateUpper === 'LOADED') {
+        // Preserve explicit module init failures (currentError) on a running lane;
+        // unstarted LOADED cameras without errors or on a stopped lane are treated as stopped.
+        return !parentStarted || !normalizeErrorText(cam.lastError);
     }
     return !parentStarted && stateUpper !== 'INITIALIZING' && stateUpper !== 'STARTING';
 }
@@ -90,7 +103,8 @@ export function isMobileDetectorTransitional(
 export function resolveDeviceConnectionChip(
     device: DeviceTelemetryFields | undefined,
     parentStarted: boolean,
-    copy: Record<string, string>
+    copy: Record<string, string>,
+    parentState?: string | null
 ): DeviceChipBadge | null {
     if (!device) return null;
     const err = normalizeErrorText(device.lastError);
@@ -116,7 +130,10 @@ export function resolveDeviceConnectionChip(
             color: 'info',
         };
     }
-    if (!parentStarted && (stateUpper === 'STOPPED' || stateUpper === 'STOPPING')) {
+    if (
+        isParentModuleStopped(parentStarted, parentState) ||
+        (!parentStarted && (stateUpper === 'STOPPED' || stateUpper === 'STOPPING'))
+    ) {
         return {
             label: copy.deviceStatusOffline || 'Offline',
             color: 'default',
@@ -199,11 +216,8 @@ export function resolveLaneEffectiveState(
     lane: AdminLaneSummary,
     copy: Record<string, string>
 ): EffectiveStateDisplay {
-    const laneStateUpper = (lane.state ?? '').trim().toUpperCase();
     const laneTransitional = isTransitionalState(lane.state);
-    const laneStopped =
-        !lane.started && (laneStateUpper === 'STOPPED' || laneStateUpper === 'STOPPING');
-    if (laneStopped) {
+    if (isParentModuleStopped(lane.started, lane.state)) {
         return {
             label: lane.state,
             color: laneTransitional ? 'info' : 'default',
@@ -297,11 +311,8 @@ export function resolveMobileEffectiveState(
     det: AdminMobileDetectorSummary,
     copy: Record<string, string>
 ): EffectiveStateDisplay {
-    const detStateUpper = (det.state ?? '').trim().toUpperCase();
     const detTransitional = isTransitionalState(det.state);
-    const detStopped =
-        !det.started && (detStateUpper === 'STOPPED' || detStateUpper === 'STOPPING');
-    if (detStopped) {
+    if (isParentModuleStopped(det.started, det.state)) {
         return {
             label: det.state,
             color: detTransitional ? 'info' : 'default',
@@ -374,11 +385,18 @@ export function resolveMobileEffectiveState(
 
 function extractLaneError(lane?: Partial<AdminLaneSummary> | null): string {
     if (!lane) return '';
-    const rpmErr = normalizeErrorText(lane.rpm?.lastError);
-    if (rpmErr) return rpmErr;
+    if (!isTransitionalState(lane.rpm?.state)) {
+        const rpmErr = normalizeErrorText(lane.rpm?.lastError);
+        if (rpmErr) return rpmErr;
+    }
     const laneErr = normalizeErrorText(lane.lastError);
     if (laneErr) return laneErr;
     const camErr = (lane.cameras ?? [])
+        .filter(
+            (c) =>
+                !isTransitionalState(c.state) &&
+                !isCameraStopped(c, Boolean(lane.started))
+        )
         .map((c) => normalizeErrorText(c.lastError))
         .find(Boolean);
     return camErr ?? '';

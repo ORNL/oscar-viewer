@@ -37,6 +37,7 @@ import {
     buildLaneActionNotice,
     isCameraStopped,
     isLaneTransitional,
+    isParentModuleStopped,
     isTransitionalState,
     normalizeErrorText,
     resolveCameraConnectionChip,
@@ -513,13 +514,23 @@ export default function AdminLanesPanel({
                         </thead>
                         <tbody>
                             {filteredLanes.map((lane) => {
+                                const laneStopped = isParentModuleStopped(
+                                    lane.started,
+                                    lane.state
+                                );
                                 const rpmChip = resolveDeviceConnectionChip(
                                     lane.rpm,
                                     lane.started,
-                                    copy
+                                    copy,
+                                    lane.state
                                 );
-                                const rpmError = normalizeErrorText(lane.rpm?.lastError);
-                                const rpmStatusMessage = normalizeErrorText(lane.rpm?.statusMessage);
+                                const rpmError =
+                                    laneStopped || isTransitionalState(lane.rpm?.state)
+                                        ? ''
+                                        : normalizeErrorText(lane.rpm?.lastError);
+                                const rpmStatusMessage = laneStopped
+                                    ? ''
+                                    : normalizeErrorText(lane.rpm?.statusMessage);
                                 const effectiveState = resolveLaneEffectiveState(lane, copy);
                                 const displayedCameras = (lane.cameras ?? []).filter(
                                     (cam, idx) =>
@@ -627,12 +638,14 @@ export default function AdminLanesPanel({
                                                 lane.started,
                                                 copy
                                             );
+                                            const camStopped = isCameraStopped(cam, lane.started);
                                             const camError =
-                                                isCameraStopped(cam, lane.started) ||
-                                                isTransitionalState(cam.state)
+                                                camStopped || isTransitionalState(cam.state)
                                                     ? ''
                                                     : normalizeErrorText(cam.lastError);
-                                            const camStatusMsg = normalizeErrorText(cam.statusMessage);
+                                            const camStatusMsg = camStopped
+                                                ? ''
+                                                : normalizeErrorText(cam.statusMessage);
                                             return (
                                                 <Box key={cam.index} sx={{ mt: 0.25 }}>
                                                     <Stack

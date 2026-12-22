@@ -971,6 +971,20 @@ describe('Unified OSCAR /admin Console', () => {
         };
 
         let created = false;
+        let stoppedMob = false;
+        const stoppedRs350 = {
+            ...failedRs350,
+            state: 'STOPPED',
+            started: false,
+            detector: {
+                ...failedRs350.detector,
+                state: 'LOADED',
+                started: false,
+                connected: false,
+                lastError: 'No route to host: 198.51.100.88:8000',
+                statusMessage: 'Attempting to connect to RS-350',
+            },
+        };
         cy.intercept('GET', '/sensorhub/oscar/admin/mobile-detectors*', (req) => {
             req.reply({
                 statusCode: 200,
@@ -978,7 +992,7 @@ describe('Unified OSCAR /admin Console', () => {
                     lang: 'en',
                     dir: 'ltr',
                     count: created ? 1 : 0,
-                    mobileDetectors: created ? [failedRs350] : [],
+                    mobileDetectors: created ? [stoppedMob ? stoppedRs350 : failedRs350] : [],
                 },
             });
         }).as('getMobileErr');
@@ -987,6 +1001,11 @@ describe('Unified OSCAR /admin Console', () => {
             created = true;
             req.reply({ statusCode: 201, body: failedRs350 });
         }).as('createMobileErr');
+
+        cy.intercept('POST', '/sensorhub/oscar/admin/modules/mob-rs350/stop*', (req) => {
+            stoppedMob = true;
+            req.reply({ statusCode: 200, body: stoppedRs350 });
+        }).as('stopMobileErr');
 
         mountWorkspace({ initialTab: 'mobile' });
         cy.wait('@getMobileErr');
@@ -1012,6 +1031,23 @@ describe('Unified OSCAR /admin Console', () => {
         cy.get('[data-testid="admin-mobile-state-mob-rs350"]')
             .should('contain.text', 'Connection Failed')
             .and('have.class', 'MuiChip-colorError');
+
+        // Stopping the failing RS-350 emits a success notice and suppresses stale LOADED error/status
+        cy.get('[data-testid="admin-mobile-stop-mob-rs350"]').click();
+        cy.wait('@stopMobileErr');
+        cy.wait('@getMobileErr');
+        cy.get('[data-testid="admin-mobile-notice"]')
+            .should('be.visible')
+            .and('have.class', 'MuiAlert-colorSuccess');
+        cy.get('[data-testid="admin-mobile-state-mob-rs350"]')
+            .should('contain.text', 'STOPPED')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-mobile-conn-status-mob-rs350"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-mobile-endpoint-error-mob-rs350"]').should('not.exist');
+        cy.get('[data-testid="admin-mobile-row-mob-rs350"]')
+            .should('not.contain.text', 'Attempting to connect to RS-350');
     });
 
     it('renders audit log warning (201) with warning color and async startup_failed (httpStatus 0) without (0)', () => {
@@ -1130,10 +1166,11 @@ describe('Unified OSCAR /admin Console', () => {
                 configClass: 'com.botts.impl.system.lane.config.RapiscanRPMConfig',
                 remoteHost: '198.51.100.42',
                 remotePort: 1601,
-                state: 'STOPPED',
+                state: 'LOADED',
                 started: false,
                 connected: false,
-                lastError: null,
+                lastError: 'Connection refused: 198.51.100.42:1601',
+                statusMessage: 'Attempting to connect to RPM (1/1)',
             },
             cameras: [
                 {
@@ -1149,6 +1186,7 @@ describe('Unified OSCAR /admin Console', () => {
                     state: 'STOPPED',
                     connected: false,
                     lastError: 'Stale RTSP error',
+                    statusMessage: 'Reconnect attempt 3/unlimited in 8000 ms',
                 },
             ],
         };
@@ -1241,6 +1279,13 @@ describe('Unified OSCAR /admin Console', () => {
             .should('contain.text', 'STOPPED')
             .and('not.have.class', 'MuiChip-colorWarning')
             .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-status-lane-cam-trans"]')
+            .should('contain.text', 'Offline')
+            .and('not.have.class', 'MuiChip-colorError');
+        cy.get('[data-testid="admin-lane-rpm-error-lane-cam-trans"]').should('not.exist');
+        cy.get('[data-testid="admin-lane-row-lane-cam-trans"]')
+            .should('not.contain.text', 'Attempting to connect to RPM')
+            .and('not.contain.text', 'Reconnect attempt 3/unlimited');
         cy.get('[data-testid="admin-lane-cam-status-lane-cam-trans-0"]')
             .should('contain.text', 'Offline')
             .and('not.have.class', 'MuiChip-colorError');

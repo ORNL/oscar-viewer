@@ -33,6 +33,8 @@ import {
     AdminNoticeState,
     buildMobileActionNotice,
     isMobileDetectorTransitional,
+    isParentModuleStopped,
+    isTransitionalState,
     normalizeErrorText,
     resolveDeviceConnectionChip,
     resolveMobileEffectiveState,
@@ -364,15 +366,25 @@ export default function AdminMobileDetectorsPanel({
                         <tbody>
                             {detectors.map((det) => {
                                 const isPhone = det.detector.type === 'OSCAR_MIKE_PHONE';
+                                const detStopped = isParentModuleStopped(det.started, det.state);
                                 const detConnChip = isPhone
                                     ? null
-                                    : resolveDeviceConnectionChip(det.detector, det.started, copy);
-                                const detSubError = isPhone
-                                    ? ''
-                                    : normalizeErrorText(det.detector?.lastError);
-                                const detSubStatus = isPhone
-                                    ? ''
-                                    : normalizeErrorText(det.detector?.statusMessage);
+                                    : resolveDeviceConnectionChip(
+                                          det.detector,
+                                          det.started,
+                                          copy,
+                                          det.state
+                                      );
+                                const detSubError =
+                                    isPhone ||
+                                    detStopped ||
+                                    isTransitionalState(det.detector?.state)
+                                        ? ''
+                                        : normalizeErrorText(det.detector?.lastError);
+                                const detSubStatus =
+                                    isPhone || detStopped
+                                        ? ''
+                                        : normalizeErrorText(det.detector?.statusMessage);
                                 const effectiveState = resolveMobileEffectiveState(det, copy);
                                 return (
                                 <tr key={det.id} data-testid={`admin-mobile-row-${det.id}`}>
