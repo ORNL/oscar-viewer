@@ -279,7 +279,7 @@ export function resolveMobileEffectiveState(
             statusCaption: subStatus || null,
         };
     }
-    if (det.started && det.detector?.connected === false) {
+    if (det.started && (det.detector?.recovering || det.detector?.connected === false)) {
         return {
             label: copy.stateDegraded || 'Degraded',
             color: 'warning',

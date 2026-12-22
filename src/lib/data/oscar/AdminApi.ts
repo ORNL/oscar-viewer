@@ -50,6 +50,7 @@ export interface AdminModuleSummary {
     initialized: boolean;
     autoStart: boolean;
     lastError: string | null;
+    statusMessage?: string | null;
     hasReadme: boolean;
     isProtectedSecurityModule: boolean;
     isProtectedCoreModule: boolean;
@@ -275,11 +276,13 @@ export interface AdminMobileDetectorSummary extends AdminModuleSummary {
         activeTokenCount?: number;
         /** OSCAR-MIKE phones only: true when uploads are authorized via token or allowedUsers. */
         paired?: boolean;
+        moduleId?: string;
         state?: string;
         started?: boolean;
         connected?: boolean;
         lastError?: string | null;
         statusMessage?: string | null;
+        recovering?: boolean;
     };
     config: AdminSanitizedConfig;
 }
