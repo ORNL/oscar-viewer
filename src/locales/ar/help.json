@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "الدليل السريع ومعجم المصطلحات لمشغّل OSCAR 4.5.23",
+      "dialogTitle": "الدليل السريع ومعجم المصطلحات لمشغّل OSCAR 4.5.24",
       "dialogSubtitle": "مرجع بلغة واضحة لسير عمل وحدة التحكم، والتقارير متعددة الصيغ، ومصطلحات بوابات الرصد الإشعاعي.",
       "tabs": {
         "pages": "صفحات وحدة التحكم",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "إعادة التحميل وعرض ما الجديد"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — تطبيق OSCAR Installer & Imager الأصلي وأداة oscar-ctl المدمجة وبيان Ed25519 الموقّع",
+        "subtitle": "يقدّم تطبيق سطح المكتب الأصلي متعدد المنصات OSCAR Installer & Imager (بإطار Wails v3، 11 لغة مع دعم RTL، وضع أقل الامتيازات، تثبيت محلي وقرص USB بتمهيد UEFI Secure Boot)، ويدمج الملف الثنائي الثابت oscar-ctl بلغة Go افتراضياً مع تتبع الإصدارات عبر imager-manifest.json الموقّع بـ Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "تطبيق OSCAR Installer & Imager الأصلي والملف الثنائي oscar-ctl المدمج وبيان Ed25519",
+            "summary": "يستبدل 10,466 سطراً من نصوص التثبيت القديمة للمتصفح والـ shell وWinForms بتطبيق سطح مكتب أصلي متعدد المنصات OSCAR Installer & Imager (.exe و.dmg و.deb و.AppImage) مبني على Wails v3 ويعمل بوضع أقل الامتيازات بجميع اللغات الإحدى عشرة (بما فيها RTL للعربية والأردية). يدعم التثبيت والترقية المحلية على الجهاز، وإنشاء أقراص USB للتثبيت التلقائي مع UEFI Secure Boot (Dedicated Server وStandalone Desktop)، وتوليد ملف PDF محلي مزدوج الوجه من صفحتين لتسليم الفني. يدمج الملف الثنائي الثابت oscar-ctl بلغة Go مع تشغيل أصلي افتراضي لأوامر create-autoinstall-usb/image وrefresh-tls (مع استمرارية بصمة SPKI) وverify-bundle وverify-signature وtls-ensure وtls-inspect وlocales، مدعوماً بملف imager-manifest.json الموقّع بـ Ed25519 لتتبع إصدارات OSCAR وUbuntu LTS.",
+            "routeLabel": "فتح المضيف والبنية التحتية"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — بنية معيارية، استقرار اللوحات والرسوم البيانية، تحصين المحللات واستمرارية TLS SPKI",
         "subtitle": "يزيل سباقات وصول الإنذارات في اللوحات المخصّصة وقفزات التخطيط في /lane-view، ويفرض ميزانية حزم JS في CI، ويحافظ على بصمات TLS SPKI عند التجديد المخطط، ويحصّن المحللات الخارجية ويضيف توجيه SIEM syslog-over-TLS اختيارياً.",
@@ -784,8 +795,8 @@
         "summary": "افتح المستخدمون والصلاحيات -> تحديث النظام (/users?tab=update) للتحقق من إصدارات GitHub الرسمية لمستودع ORNL/oscar دون الحاجة لتسجيل دخول أو رمز GitHub، وتحقّق من بصمة SHA-256، وثبّت التحديث في دليل مجاور نظيف مع التراجع التلقائي، أو ارفع حزمة .zip للاستخدام المعزول شبكياً."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "إنشاء قرص USB للتثبيت التلقائي لـ Ubuntu 24.04/26.04 LTS بدون شبكة (ملفا Server وDesktop)",
-        "summary": "استخدم الحزمة المستقلة oscar-4.5.10-autoinstall-usb-creator.zip على Windows 11 أو Ubuntu (عبر GUI أو TUI أو CLI) لبناء قرص تثبيت Ubuntu Server بدون واجهة (server افتراضياً) أو Ubuntu Desktop مستقل مع Firefox محلي (desktop وoscarop)، يجمع صورة Ubuntu 24.04/26.04 LTS ISO وملف oscar-4.5.10-ubuntu-x86_64-offline-full.zip وكلمة مرور PBKDF2 وملف lanes.csv وورقة التسليم PDF."
+        "title": "تثبيت OSCAR محلياً أو إنشاء قرص USB للتثبيت التلقائي (تطبيق OSCAR Installer & Imager الأصلي بـ 11 لغة)",
+        "summary": "شغّل تطبيق سطح المكتب الأصلي متعدد المنصات OSCAR Installer & Imager (.exe و.dmg و.deb و.AppImage) بوضع أقل الامتيازات بجميع اللغات الـ 11 (بما فيها RTL) —أو الأداة المدمجة oscar-ctl image (oscar.sh create-autoinstall-usb)— لتثبيت OSCAR محلياً أو إنشاء قرص USB بتمهيد UEFI Secure Boot لنظام Ubuntu 26.04/24.04 LTS (Dedicated Server أو Standalone Desktop) مع تحقق Ed25519 لملف imager-manifest.json وتهيئة lanes.csv تلقائياً وملف PDF مزدوج الوجه من صفحتين لتسليم الفني."
       },
       "32-custom-widget-dashboards": {
         "title": "إنشاء لوحات المعلومات المخصصة بالأدوات المصغّرة وتخصيصها ومشاركتها",

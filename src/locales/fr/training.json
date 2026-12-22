@@ -614,7 +614,7 @@
       "steps": [
         "Ouvrez Sauvegardes USB {{icon:usb-backups}} (`/usb-backups`) : comparez **Synchronisation continue** (toutes les 15 min avec `0,0 s` d’interruption et rattrapage automatique) et **Synchronisation occasionnelle** lors des visites.",
         "Respectez les 2 règles d’or : (1) conservez `oscar-backup-key.txt` **séparément du disque USB**, et (2) cliquez TOUJOURS sur `Éjecter en toute sécurité` jusqu’à `SAFE_TO_UNPLUG` avant de débrancher.",
-        "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec `oscar-<version>-autoinstall-usb-creator.zip` (Vidéo `#31` + fiche technique PDF locale) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`."
+        "Pour un remplacement matériel complet, consultez la liste dans Utilisateurs et accès {{icon:users}}, préparez la clé hors ligne avec l'application native **OSCAR Installer & Imager** (`oscar-ctl image`, Vidéo `#31` + fiche technique PDF recto-verso de 2 pages) puis lancez `sudo bash oscar.sh usb-backup restore --source <chemin-usb> --key-file oscar-backup-key.txt`."
       ],
       "keyTerms": [
         {

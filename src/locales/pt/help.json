@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.23",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.5.24",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — OSCAR Installer & Imager nativo, oscar-ctl integrado e manifesto assinado",
+        "subtitle": "Entrega o aplicativo desktop nativo multiplataforma OSCAR Installer & Imager (Wails v3, 11 idiomas + RTL, Modo de Privilégio Mínimo, instalação local e USB UEFI Secure Boot), incorpora o binário Go estático oscar-ctl ativado por padrão e acompanha versões via imager-manifest.json assinado com Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Aplicativo nativo OSCAR Installer & Imager, binário oscar-ctl integrado e manifesto Ed25519",
+            "summary": "Substitui 10.466 linhas de scripts legados de USB, navegador e WinForms pelo aplicativo desktop nativo multiplataforma OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) feito com Wails v3 em Modo de Privilégio Mínimo nos 11 idiomas (incluindo RTL para árabe e urdu). Suporta instalação/atualização local no host, criação de USB de autoinstalação UEFI Secure Boot (Dedicated Server e Standalone Desktop) e PDF local frente e verso de 2 páginas de entrega técnica. Incorpora o binário Go estático oscar-ctl com despacho nativo padrão para create-autoinstall-usb/image, refresh-tls (com continuidade de pin SPKI), verify-bundle, verify-signature, tls-ensure, tls-inspect e locales, apoiado por imager-manifest.json assinado com Ed25519 para rastreamento ao vivo de versões e Ubuntu LTS.",
+            "routeLabel": "Abrir host e infraestrutura"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — Arquitetura modular, estabilidade de painéis e gráficos, endurecimento de parsers e continuidade SPKI",
         "subtitle": "Elimina corridas de chegada em painéis filtrados e saltos de layout em /lane-view, aplica orçamento de pacotes JS na CI, preserva pinos TLS SPKI em renovações planejadas, endurece parsers externos e adiciona envio SIEM syslog-over-TLS opcional.",
@@ -784,8 +795,8 @@
         "summary": "Abra Usuários e Acesso -> Atualização do Sistema (/users?tab=update) para verificar lançamentos oficiais de ORNL/oscar no GitHub anonimamente sem login ou token do GitHub, validar o resumo SHA-256, instalar em um diretório irmão limpo com reversão automática ou enviar um pacote .zip isolado."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Criar USB de Autoinstalação Ubuntu 24.04/26.04 LTS Offline (Perfis Server e Desktop)",
-        "summary": "Use o oscar-4.5.10-autoinstall-usb-creator.zip no Windows 11 ou Ubuntu (GUI, TUI ou CLI) para montar um instalador Ubuntu Server sem interface (server, padrão) ou Ubuntu Desktop autônomo com Firefox local (desktop, oscarop), combinando a ISO Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, senha admin PBKDF2, lanes.csv com auto-inicialização e PDF local de entrega técnica."
+        "title": "Implantar o OSCAR localmente ou criar um USB de autoinstalação (OSCAR Installer & Imager nativo em 11 idiomas)",
+        "summary": "Execute o aplicativo desktop nativo multiplataforma OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) em Modo de Privilégio Mínimo nos 11 idiomas (incluindo RTL) — ou oscar-ctl image integrado (oscar.sh create-autoinstall-usb) — para instalar o OSCAR localmente ou gravar um USB UEFI Secure Boot Ubuntu 26.04/24.04 LTS (Dedicated Server ou Standalone Desktop) com verificação Ed25519 do imager-manifest.json, lanes.csv automático e PDF frente e verso de 2 páginas de entrega técnica."
       },
       "32-custom-widget-dashboards": {
         "title": "Criar, Personalizar e Compartilhar Painéis Personalizados com Widgets",

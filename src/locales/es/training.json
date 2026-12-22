@@ -614,7 +614,7 @@
       "steps": [
         "Abra Copias USB {{icon:usb-backups}} (`/usb-backups`) y compare **Sincronización continua** (cada 15 min con `0.0 s` de corte y puesta al día automática al reconectar) frente a **Sincronización ocasional** en visitas técnicas.",
         "Siga las 2 reglas de oro: (1) descargue y guarde `oscar-backup-key.txt` **fuera de la unidad USB**, y (2) pulse SIEMPRE `Expulsar unidad USB de forma segura` y espere `SAFE_TO_UNPLUG` antes de desconectar el cable.",
-        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con `oscar-<version>-autoinstall-usb-creator.zip` (Vídeo `#31`, con hoja PDF de entrega técnica) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
+        "Para reemplazo total de servidor, revise la lista en Usuarios y acceso {{icon:users}}, cree el USB sin conexión con la aplicación nativa **OSCAR Installer & Imager** (`oscar-ctl image`, Vídeo `#31`, con PDF dúplex de entrega técnica de 2 páginas) y ejecute `sudo bash oscar.sh usb-backup restore --source <ruta-usb> --key-file oscar-backup-key.txt`."
       ],
       "keyTerms": [
         {

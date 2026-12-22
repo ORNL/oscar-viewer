@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Краткое руководство оператора и глоссарий OSCAR 4.5.23",
+      "dialogTitle": "Краткое руководство оператора и глоссарий OSCAR 4.5.24",
       "dialogSubtitle": "Справочник простым языком по рабочим процессам консоли, многоформатным отчётам и терминологии радиационных порталов.",
       "tabs": {
         "pages": "Страницы консоли",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Перезагрузить и открыть «Что нового»"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — Нативный OSCAR Installer & Imager, встроенный oscar-ctl и подписанный манифест",
+        "subtitle": "Представляет нативное кроссплатформенное настольное приложение OSCAR Installer & Imager (Wails v3, 11 языков + RTL, режим минимальных привилегий, локальная установка и USB с UEFI Secure Boot), встраивает статический Go-бинарь oscar-ctl по умолчанию и отслеживает релизы через imager-manifest.json с подписью Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Нативный OSCAR Installer & Imager, встроенный oscar-ctl и манифест Ed25519",
+            "summary": "Заменяет 10 466 строк устаревших браузерных, shell- и WinForms-скриптов нативным кроссплатформенным приложением OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) на Wails v3 в режиме минимальных привилегий на всех 11 языках (включая RTL для арабского и урду). Поддерживает локальную установку/обновление хоста, запись автоустановочных USB с UEFI Secure Boot (Dedicated Server и Standalone Desktop) и двусторонний 2-страничный PDF-лист передачи технику. Включает статический Go-бинарь oscar-ctl с нативной маршрутизацией по умолчанию для create-autoinstall-usb/image, refresh-tls (с сохранением SPKI-пина), verify-bundle, verify-signature, tls-ensure, tls-inspect и locales, а также отслеживание версий OSCAR и Ubuntu LTS через imager-manifest.json с подписью Ed25519.",
+            "routeLabel": "Открыть хост и инфраструктуру"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — Модульная архитектура, стабильность панелей и графиков, защита парсеров и непрерывность SPKI",
         "subtitle": "Устраняет гонки живых тревог на фильтрованных дашбордах и сдвиги макета в /lane-view, вводит бюджет JS-бандлов в CI, сохраняет TLS SPKI-пины при плановом обновлении, усиливает внешние парсеры и добавляет опциональную отправку SIEM syslog-over-TLS.",
@@ -784,8 +795,8 @@
         "summary": "Откройте «Пользователи и доступ» -> «Обновление системы» (/users?tab=update), чтобы анонимно проверить официальные релизы ORNL/oscar на GitHub без учётной записи и токена GitHub, проверить хеш SHA-256, установить в чистый соседний каталог с автоматическим откатом либо загрузить автономный пакет .zip."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Создание автономной флешки автоустановки Ubuntu 24.04/26.04 LTS (профили Server и Desktop)",
-        "summary": "Используйте автономный oscar-4.5.10-autoinstall-usb-creator.zip в Windows 11 или Ubuntu (GUI, TUI или CLI) для создания установщика Ubuntu Server без экрана (server по умолчанию) или автономного Ubuntu Desktop с локальным Firefox (desktop, oscarop), объединяя ISO Ubuntu 24.04/26.04 LTS, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, пароль администратора PBKDF2, lanes.csv с автоинициализацией и PDF-памятку техника."
+        "title": "Локальная установка OSCAR или создание автоустановочного USB (Нативный OSCAR Installer & Imager на 11 языках)",
+        "summary": "Запустите нативное кроссплатформенное приложение OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) в режиме минимальных привилегий на всех 11 языках (включая RTL) — или встроенную команду oscar-ctl image (oscar.sh create-autoinstall-usb) — для локальной установки OSCAR или записи USB с UEFI Secure Boot Ubuntu 26.04/24.04 LTS (Dedicated Server или Standalone Desktop), проверкой Ed25519 файла imager-manifest.json, автоинициализацией lanes.csv и двусторонним 2-страничным PDF-листом передачи."
       },
       "32-custom-widget-dashboards": {
         "title": "Создание, настройка и обмен пользовательскими панелями виджетов",

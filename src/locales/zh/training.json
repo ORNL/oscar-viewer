@@ -614,7 +614,7 @@
       "steps": [
         "打开 USB 备份 {{icon:usb-backups}}（`/usb-backups`），对比两种同步模式：**持续后台同步**（每 15 分钟以 `0.0 s` 通道零停机同步加密的 PostgreSQL + Parquet + `config.json` + 媒体 + 扩展，并支持重连自动追赶）与**按需巡检同步**（现场巡检时插入 NTFS USB 3.x NVMe SSD 并点击 `立即同步`）。",
         "务必遵守 2 条黄金安全准则：(1) 点击 `下载 oscar-backup-key.txt` 并将该托管密钥保存在**异地 / 与 USB 硬盘物理分离的位置**（缺少此密钥将无法解密恢复备份）；(2) 拔线前务必先点击 `安全弹出 USB 硬盘` 并等待显示 `SAFE_TO_UNPLUG`（或者在现场笔记本上运行 `COPY-TO-ANOTHER-DRIVE.bat` / `./copy-to-another-drive.sh` 将增量数据镜像复制到第二块硬盘）。",
-        "掌握**冷机整机硬件更换（Cold-Iron Hardware Replacement）**：打开用户与访问权限 {{icon:users}} -> 备份与硬件更换检查清单，使用 `oscar-<version>-autoinstall-usb-creator.zip` 制作物理隔离的 Ubuntu 24.04/26.04 LTS 自动安装 U 盘（视频 `#31`，该工具还会生成一份本地打印版**技术员交接单页 PDF**，绝不存入 U 盘），随后执行单条恢复命令：`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`。"
+        "掌握**冷机整机硬件更换（Cold-Iron Hardware Replacement）**：打开用户与访问权限 {{icon:users}} -> 备份与硬件更换检查清单，使用原生 **OSCAR Installer & Imager**（`oscar-ctl image`，视频 `#31`，同时生成本地双面 2 页**技术员交接单 PDF**，绝不存入 U 盘）制作物理隔离的 Ubuntu 26.04/24.04 LTS 自动安装 U 盘，随后执行单条恢复命令：`sudo bash oscar.sh usb-backup restore --source <usb-path> --key-file oscar-backup-key.txt`。"
       ],
       "keyTerms": [
         {

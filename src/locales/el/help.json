@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.5.23",
+      "dialogTitle": "Γρήγορος οδηγός χειριστή & γλωσσάριο OSCAR 4.5.24",
       "dialogSubtitle": "Αναφορά σε απλή γλώσσα για τις ροές εργασίας κονσόλας, τις αναφορές πολλαπλών μορφών και την ορολογία πυλών ακτινοβολίας.",
       "tabs": {
         "pages": "Σελίδες κονσόλας",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Επαναφόρτωση & προβολή νέων"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — Εγγενές OSCAR Installer & Imager, ενσωματωμένο oscar-ctl & υπογεγραμμένο μανιφέστο",
+        "subtitle": "Διαθέτει τη διαπλατφορμική εγγενή εφαρμογή επιφάνειας εργασίας OSCAR Installer & Imager (Wails v3, 11 γλώσσες + RTL, λειτουργία ελάχιστων δικαιωμάτων, τοπική εγκατάσταση & USB UEFI Secure Boot), ενσωματώνει το στατικό εκτελέσιμο Go oscar-ctl από προεπιλογή και παρακολουθεί εκδόσεις μέσω imager-manifest.json υπογεγραμμένου με Ed25519.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Εγγενής εφαρμογή OSCAR Installer & Imager, ενσωματωμένο oscar-ctl & μανιφέστο Ed25519",
+            "summary": "Αντικαθιστά 10.466 γραμμές παλαιών σεναρίων προγράμματος περιήγησης, κελύφους και WinForms με την εγγενή διαπλατφορμική εφαρμογή OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) σε Wails v3 με λειτουργία ελάχιστων δικαιωμάτων στις 11 γλώσσες (με RTL για Αραβικά/Ουρντού). Υποστηρίζει τοπική εγκατάσταση/αναβάθμιση, δημιουργία USB αυτόματης εγκατάστασης UEFI Secure Boot (Dedicated Server & Standalone Desktop) και τοπικό διπλής όψης PDF παράδοσης 2 σελίδων. Ενσωματώνει το στατικό δυαδικό Go oscar-ctl με προεπιλεγμένη εγγενή εκτέλεση για create-autoinstall-usb/image, refresh-tls (με συνέχεια pin SPKI), verify-bundle, verify-signature, tls-ensure, tls-inspect και locales, με ζωντανή παρακολούθηση εκδόσεων και Ubuntu LTS μέσω imager-manifest.json υπογεγραμμένου με Ed25519.",
+            "routeLabel": "Άνοιγμα κεντρικού υπολογιστή & υποδομής"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — Αρθρωτή αρχιτεκτονική, σταθερότητα πίνακα & γραφημάτων, θωράκιση αναλυτών & συνέχεια SPKI",
         "subtitle": "Εξαλείφει συνθήκες ανταγωνισμού ζωντανών συναγερμών και μετατοπίσεις διάταξης στο /lane-view, επιβάλλει όρια μεγέθους JS, διατηρεί τα TLS SPKI pins σε προγραμματισμένες ανανεώσεις, θωρακίζει εξωτερικούς αναλυτές και προσθέτει προαιρετική προώθηση SIEM syslog-over-TLS.",
@@ -784,8 +795,8 @@
         "summary": "Ανοίξτε Χρήστες & Πρόσβαση -> Ενημέρωση συστήματος (/users?tab=update) για ανώνυμο έλεγχο εκδόσεων ORNL/oscar χωρίς σύνδεση GitHub, επαλήθευση SHA-256, εγκατάσταση με αυτόματη επαναφορά ή μεταφόρτωση πακέτου .zip εκτός σύνδεσης."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Δημιουργία USB Αυτόματης Εγκατάστασης Ubuntu 24.04/26.04 LTS (Προφίλ Server & Desktop)",
-        "summary": "Χρησιμοποιήστε το oscar-4.5.10-autoinstall-usb-creator.zip σε Windows 11 ή Ubuntu (GUI, TUI ή CLI) για δημιουργία USB Ubuntu Server (server, προεπιλογή) ή αυτόνομου Ubuntu Desktop με τοπικό Firefox (desktop, oscarop), συνδυάζοντας Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, κωδικό διαχειριστή PBKDF2, lanes.csv με αυτόματη εκκίνηση και τοπικό PDF παράδοσης."
+        "title": "Τοπική εγκατάσταση OSCAR ή δημιουργία USB αυτόματης εγκατάστασης (Εγγενές OSCAR Installer & Imager 11 γλωσσών)",
+        "summary": "Εκτελέστε την εγγενή διαπλατφορμική εφαρμογή OSCAR Installer & Imager (.exe, .dmg, .deb, .AppImage) σε λειτουργία ελάχιστων δικαιωμάτων στις 11 γλώσσες (με RTL) —ή το ενσωματωμένο oscar-ctl image (oscar.sh create-autoinstall-usb)— για τοπική εγκατάσταση ή δημιουργία USB UEFI Secure Boot Ubuntu 26.04/24.04 LTS (Dedicated Server ή Standalone Desktop) με επαλήθευση Ed25519 του imager-manifest.json, αυτόματη αρχικοποίηση lanes.csv και εκτυπώσιμο διπλής όψης PDF παράδοσης 2 σελίδων."
       },
       "32-custom-widget-dashboards": {
         "title": "Δημιουργία, προσαρμογή & κοινή χρήση προσαρμοσμένων πινάκων widgets",

@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.5.23 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.5.24 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.5.24": {
+        "title": "OSCAR 4.5.24 (Gelato) — Native OSCAR Installer & Imager, Embedded oscar-ctl & Signed Manifest Tracking",
+        "subtitle": "Ships the native cross-platform Wails v3 OSCAR Installer & Imager desktop app (11 languages + RTL, Least-Privilege Mode, Local Install & UEFI Secure Boot USB), embeds the static Go oscar-ctl binary with default-on native dispatch, and tracks releases via Ed25519-signed imager-manifest.json.",
+        "items": {
+          "native-installer-imager-and-oscar-ctl": {
+            "title": "Native OSCAR Installer & Imager App, Embedded oscar-ctl Binary & Ed25519 Manifest Tracking",
+            "summary": "Replaces 10,466 lines of legacy browser, shell, and WinForms USB scripts with the native cross-platform OSCAR Installer & Imager desktop app (.exe, .dmg, .deb, .AppImage) built with Wails v3 in Least-Privilege Mode across all 11 languages (including Arabic/Urdu RTL). Supports 1-click Local Host Install/Upgrade, Dedicated Server and Standalone Desktop UEFI Secure Boot Autoinstall USB imaging, and a local 2-page duplex Technician Handover PDF. Embeds the static Go oscar-ctl binary with default-on native dispatch for create-autoinstall-usb/image, refresh-tls (with SPKI pin continuity), verify-bundle, verify-signature, tls-ensure, tls-inspect, and locales, backed by Ed25519-signed imager-manifest.json live release and Ubuntu LTS tracking.",
+            "routeLabel": "Open Host & Infrastructure"
+          }
+        }
+      },
       "4.5.23": {
         "title": "OSCAR 4.5.23 (Gelato) — Modular Core Architecture, Wallboard & Chart Polish, Parser Hardening & SPKI Continuity",
         "subtitle": "Eliminates scoped wallboard arrival races and /lane-view layout shifts, enforces initial-route JS bundle budgets, preserves mobile TLS SPKI pins across planned renewals, hardens external parsers, and adds optional SIEM syslog-over-TLS forwarding.",
@@ -784,8 +795,8 @@
         "summary": "Open Users & Access -> System Update (/users?tab=update) to check official ORNL/oscar GitHub Releases anonymously without any GitHub login or token, verify the SHA-256 digest, install into a clean sibling directory with automatic rollback, or upload an air-gapped .zip bundle."
       },
       "31-bare-metal-autoinstall-usb-creator": {
-        "title": "Build an Air-Gapped Ubuntu 24.04/26.04 LTS Autoinstall USB Drive (Server & Desktop Profiles)",
-        "summary": "Use the standalone oscar-4.5.10-autoinstall-usb-creator.zip on Windows 11 or Ubuntu—via Desktop GUI, interactive terminal TUI, or CLI—to build either a headless Ubuntu Server (server, default) or standalone Ubuntu Desktop + local Firefox (desktop, oscarop) installer pairing Ubuntu 24.04/26.04 LTS ISO, oscar-4.5.10-ubuntu-x86_64-offline-full.zip, a PBKDF2-hashed OSCAR admin password, lanes.csv auto-init, and a printable local Technician Handover One-Sheet PDF."
+        "title": "Deploy OSCAR Locally or Build a Bare-Metal Autoinstall USB (Native 11-Language OSCAR Installer & Imager)",
+        "summary": "Run the native cross-platform OSCAR Installer & Imager desktop app (.exe, .dmg, .deb, .AppImage) in Least-Privilege Mode across all 11 languages (including RTL)—or embedded oscar-ctl image (oscar.sh create-autoinstall-usb)—to install OSCAR directly on this host or image a UEFI Secure Boot Ubuntu 26.04/24.04 LTS Dedicated Server or Standalone Desktop USB with Ed25519-signed imager-manifest.json verification, lanes.csv auto-init, and a printable 2-page duplex Handover PDF."
       },
       "32-custom-widget-dashboards": {
         "title": "Build, Customize & Share Custom Widget Dashboards",
