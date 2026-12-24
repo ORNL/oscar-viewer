@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.1",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.2",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.2": {
+        "title": "OSCAR 4.6.2 (Empanada) — Confiabilidade de alarmes na troca de visão, manuais PDF em Typst e manutenção do Hub",
+        "subtitle": "Elimina a breve janela de visibilidade de alarmes ao alternar visões operacionais e moderniza a geração de manuais PDF.",
+        "items": {
+          "view-switch-alarm-catchup-and-typst-pdfs": {
+            "title": "Visibilidade garantida de alarmes ao trocar de visão e manuais rápidos em Typst",
+            "summary": "Combina um commit urgente agrupado de 25 ms no PostGIS para ocupações com alarme com uma sondagem silenciosa única da página 0 após trocar de visão (zero consultas extras de contagem, zero polling contínuo), migra os manuais PDF imprimíveis em 4 idiomas para Pandoc + Typst verificados por SHA-256 e alinha o Hub de Federação ao ciclo trimestral do Authentik.",
+            "routeLabel": "Abrir Painel"
+          }
+        }
+      },
       "4.6.1": {
         "title": "OSCAR 4.6.1 (Empanada) — USB de inicialização segura padrão, reforço em 3 SOs e correção do lanes.csv",
         "subtitle": "Reforça o aplicativo nativo OSCAR Installer & Imager e o fluxo USB bare-metal após testes reais em hardware Linux, Windows 11 e macOS.",

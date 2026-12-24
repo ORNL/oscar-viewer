@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.1 操作员快速指南与术语表",
+      "dialogTitle": "OSCAR 4.6.2 操作员快速指南与术语表",
       "dialogSubtitle": "以通俗易懂的方式说明控制台工作流、多格式报告以及通道式辐射监测术语。",
       "tabs": {
         "pages": "控制台页面",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "重新加载并查看新增功能"
     },
     "releases": {
+      "4.6.2": {
+        "title": "OSCAR 4.6.2 (Empanada) — 切换视图报警可靠性、Typst PDF 手册与联邦中心维护",
+        "subtitle": "消除切换运行视图时短暂的报警可见性竞态，并升级可打印操作手册 PDF 构建流程。",
+        "items": {
+          "view-switch-alarm-catchup-and-typst-pdfs": {
+            "title": "跨视图切换报警必现保障与高速 Typst 操作手册",
+            "summary": "将报警通行的 25 ms 合并紧急 PostGIS 提交与视图切换后的一次性静默第 0 页补采相结合（零额外计数请求、零常驻轮询），将 4 种语言可打印 PDF 手册迁移至经 SHA-256 校验的 Pandoc + Typst 工具链，并使联邦中心适配 Authentik 季度发布周期。",
+            "routeLabel": "打开仪表板"
+          }
+        }
+      },
       "4.6.1": {
         "title": "OSCAR 4.6.1 (Empanada) — 安全默认启动 USB、三平台安装器加固与 lanes.csv 自动导入修复",
         "subtitle": "基于 Linux、Windows 11 和 macOS 真机实测，全面加固原生 OSCAR Installer & Imager 与裸机自动安装 USB 流程。",
