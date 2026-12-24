@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.2 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.3 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.3": {
+        "title": "OSCAR 4.6.3 (Empanada) — Supply-Chain Hardening, Isolated Release Signing & Parser Security",
+        "subtitle": "Hardens release signing, CI/CD pipelines, container image pinning, and backend input parsers with zero open CodeQL alerts.",
+        "items": {
+          "cyber-hardening-and-supply-chain": {
+            "title": "Isolated Release Signing, Action SHA Pinning & Parser Hardening",
+            "summary": "Separates release artifact builds from Ed25519 signing and GitHub publishing, pins GitHub Actions to commit SHAs with monthly cooldown-gated updates, pins tunnel and Federation Hub container digests, fixes polynomial ReDoS, ZipSlip, and XML parser edge cases across backend modules, and ships with zero open CodeQL alerts across all OSCAR repositories.",
+            "routeLabel": "Open Status of Health"
+          }
+        }
+      },
       "4.6.2": {
         "title": "OSCAR 4.6.2 (Empanada) — Scoped View-Switch Alarm Reliability, Typst PDF Manuals & Hub Maintenance",
         "subtitle": "Eliminates the brief alarm visibility race during scoped view switches and refreshes operator manual PDF generation.",
