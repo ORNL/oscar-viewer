@@ -1,3 +1,10 @@
+## 4.6.3 (2026-12-24)
+
+### Cyber Hardening, Supply-Chain Isolation & Zero Open CodeQL Alerts
+- Hardened CI/CD supply-chain builds across `ORNL/oscar-viewer` and all companion OSCAR repositories with 40-character commit-SHA GitHub Actions pinning, `npm ci --ignore-scripts`, and monthly grouped Dependabot with a 7-day release cooldown (`ORNL/oscar-viewer#210`).
+- Coordinated with backend parser ReDoS/XXE/ZipSlip hardening, isolated `sign-and-publish` release signing, multi-arch OCI digest pinning for tunnel and Federation Hub images, and `0` open CodeQL alerts across all active `ORNL/*` repositories.
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.6.3'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress component specs to **OSCAR 4.6.3 (Empanada)**.
+
 ## 4.6.2 (2026-12-24)
 
 ### Scoped View-Switch Alarm Race Fix (`ORNL/oscar#338`), Typst PDF Manuals (`ORNL/oscar#339`) & Release Sync
