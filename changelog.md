@@ -1,3 +1,10 @@
+## 4.6.2 (2026-12-24)
+
+### Scoped View-Switch Alarm Race Fix (`ORNL/oscar#338`), Typst PDF Manuals (`ORNL/oscar#339`) & Release Sync
+- Fixed `ORNL/oscar#338` in `EventTable.tsx` with a bounded, abortable, one-shot zero-count post-hydration Page-0 hot-PG delta probe (`1_500 ms` after initial hydration or scoped view switch settles) paired with `ORNL/osh-addons#58`'s coalesced 25 ms urgent alarm batch-commit wakeup, closing the ~1 s MQTT-publish vs. PostGIS batch-commit window on quiet views without issuing `/observations/count` calls or disrupting Next-page prefetches.
+- Added 3 Cypress component tests in `AdjudicationLiveSync.cy.tsx` covering missed-alarm recovery, Page-1+ priority-sort double-count protection, and immediate cancellation on page change.
+- Synchronized OSCAR Viewer metadata (`package.json`, `WhatsNewCatalog` with `CURRENT_WHATS_NEW_RELEASE_ID = '4.6.2'`), all 11 localized Operator Quick Guide `dialogTitle` strings, What's New release notes, and Cypress component specs to **OSCAR 4.6.2 (Empanada)**.
+
 ## 4.6.1 (2026-12-23)
 
 ### Native Installer & Imager 3-OS Hardware Hardening, 2-Step Safe-Default GRUB & `lanes.csv` First-Boot Fix
