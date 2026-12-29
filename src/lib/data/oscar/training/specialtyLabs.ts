@@ -134,8 +134,7 @@ export const SPECIALTY_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         spotlightSelector: '[data-testid="training-toggle-split-admin"], [data-testid="training-refresher-admin-link"]',
         spotlightLabel: "Highlight Split-Pane Admin Button",
         isAutoVerified: (_v, ix) =>
-            ix.visitedRoutes.includes("/extensions") ||
-            ix.inspectedEmlOrOcr,
+            ix.visitedRoutes.includes("/extensions"),
     }),
     defineTrainingLab({
         id: "sup-federation",
