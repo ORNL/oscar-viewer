@@ -63,9 +63,7 @@ export const ADMINISTRATOR_TRAINING_LABS: readonly TrainingLabDefinition[] = [
         isAutoVerified: (v, ix) =>
             v.configuredLaneCount >= 1 &&
             v.onlineLaneCount >= 1 &&
-            (ix.importedCsv ||
-                (ix.baselineConfiguredLaneCount !== null &&
-                    v.configuredLaneCount > ix.baselineConfiguredLaneCount)),
+            ix.importedCsv,
     }),
     defineTrainingLab({
         id: "adm-3",

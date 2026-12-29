@@ -89,6 +89,8 @@ export interface CoachActiveLabWorkspaceProps {
     completedInTrackCount?: number;
     trackTotalCount?: number;
     onDownloadCertificate?: () => void;
+    nextTrackLabel?: string | null;
+    onSelectNextTrack?: () => void;
 }
 
 export function CoachActiveLabWorkspace({
@@ -128,6 +130,8 @@ export function CoachActiveLabWorkspace({
     completedInTrackCount = 0,
     trackTotalCount = 0,
     onDownloadCertificate,
+    nextTrackLabel = null,
+    onSelectNextTrack,
 }: CoachActiveLabWorkspaceProps) {
     const videoDetailsRef = React.useRef<HTMLDetailsElement | null>(null);
     const coachVideoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -224,20 +228,35 @@ export function CoachActiveLabWorkspace({
                             <Typography variant="caption" sx={{ display: "block", color: "text.secondary", mt: 0.25, mb: 0.75, lineHeight: 1.35 }}>
                                 {ui.trackCompleteBody(completedInTrackCount, trackTotalCount)}
                             </Typography>
-                            {onDownloadCertificate && (
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="success"
-                                    disabled={busyAction}
-                                    startIcon={<DownloadRoundedIcon fontSize="small" />}
-                                    onClick={onDownloadCertificate}
-                                    data-testid="training-track-complete-download-btn"
-                                    sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.75rem", py: 0.3 }}
-                                >
-                                    {ui.certificateButtonLabel}
-                                </Button>
-                            )}
+                            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
+                                {onDownloadCertificate && (
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="success"
+                                        disabled={busyAction}
+                                        startIcon={<DownloadRoundedIcon fontSize="small" />}
+                                        onClick={onDownloadCertificate}
+                                        data-testid="training-track-complete-download-btn"
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.75rem", py: 0.3 }}
+                                    >
+                                        {ui.certificateButtonLabel}
+                                    </Button>
+                                )}
+                                {nextTrackLabel && onSelectNextTrack && (
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="success"
+                                        disabled={busyAction}
+                                        onClick={onSelectNextTrack}
+                                        data-testid="training-track-complete-next-btn"
+                                        sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.75rem", py: 0.3 }}
+                                    >
+                                        {nextTrackLabel} →
+                                    </Button>
+                                )}
+                            </Stack>
                         </Box>
                     </Stack>
                 </Box>
@@ -501,21 +520,48 @@ export function CoachActiveLabWorkspace({
                         )}
 
                     {activeLab.copySnippets && activeLab.copySnippets.length > 0 && (
-                        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1 }}>
-                            {activeLab.copySnippets.map((snip) => (
-                                <Button
-                                    key={snip.label}
-                                    size="small"
-                                    variant="outlined"
-                                    color="inherit"
-                                    startIcon={<ContentCopyRoundedIcon fontSize="small" />}
-                                    onClick={() => onCopy(snip.value)}
-                                    sx={{ textTransform: "none", fontSize: "0.74rem" }}
-                                >
-                                    <span>{snip.label}:&nbsp;</span>
-                                    <code className="oscar-coach-code">{snip.value}</code>
-                                </Button>
-                            ))}
+                        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1, minInlineSize: 0 }}>
+                            {activeLab.copySnippets.map((snip) => {
+                                const isLongSnippet = snip.value.length > 36;
+                                return (
+                                    <Button
+                                        key={snip.label}
+                                        size="small"
+                                        variant="outlined"
+                                        color="inherit"
+                                        title={`${snip.label}: ${snip.value}`}
+                                        startIcon={<ContentCopyRoundedIcon fontSize="small" sx={{ flexShrink: 0 }} />}
+                                        onClick={() => onCopy(snip.value)}
+                                        sx={{
+                                            textTransform: "none",
+                                            fontSize: "0.74rem",
+                                            maxInlineSize: "100%",
+                                            minInlineSize: 0,
+                                            overflow: "hidden",
+                                            justifyContent: "flex-start",
+                                        }}
+                                    >
+                                        <span style={{ flexShrink: 0 }}>{snip.label}:&nbsp;</span>
+                                        <code
+                                            className="oscar-coach-code"
+                                            style={
+                                                isLongSnippet
+                                                    ? {
+                                                          overflow: "hidden",
+                                                          textOverflow: "ellipsis",
+                                                          whiteSpace: "nowrap",
+                                                          maxInlineSize: "145px",
+                                                          display: "inline-block",
+                                                          verticalAlign: "bottom",
+                                                      }
+                                                    : undefined
+                                            }
+                                        >
+                                            {snip.value}
+                                        </code>
+                                    </Button>
+                                );
+                            })}
                         </Stack>
                     )}
 

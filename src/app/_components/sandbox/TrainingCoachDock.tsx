@@ -374,6 +374,23 @@ export default function TrainingCoachDock({
                     completedInTrackCount={curriculum.completedInTrackCount}
                     trackTotalCount={curriculum.trackLabs.length}
                     onDownloadCertificate={() => downloadCertHandlerRef.current?.()}
+                    {...(() => {
+                        const trackIdx = curriculum.effectiveTracks.findIndex(
+                            (tr) => tr.id === curriculum.selectedTrack,
+                        );
+                        const nextTrack =
+                            trackIdx >= 0 && trackIdx + 1 < curriculum.effectiveTracks.length
+                                ? curriculum.effectiveTracks[trackIdx + 1]
+                                : null;
+                        return nextTrack
+                            ? {
+                                  nextTrackLabel:
+                                      nextTrack.shortLabel[locale] ?? nextTrack.shortLabel.en,
+                                  onSelectNextTrack: () =>
+                                      void lifecycle.handleSelectTrack(nextTrack.id),
+                              }
+                            : {};
+                    })()}
                 />
 
                 {!curriculum.refresherMode && (

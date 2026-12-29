@@ -11,7 +11,11 @@ import {
     downloadTrainingCertificatePdf,
     SANDBOX_WATERMARK_TEXT,
 } from "@/lib/data/oscar/TrainingSandboxApi";
-import { ResolvedTrainingLab, TrainingLabDefinition } from "@/lib/data/oscar/TrainingCurriculum";
+import {
+    ResolvedTrainingLab,
+    TRAINING_TRACKS,
+    TrainingLabDefinition,
+} from "@/lib/data/oscar/TrainingCurriculum";
 import {
     CompletedLabsMap,
     parseImportedTrainingProgressJson,
@@ -124,6 +128,16 @@ export function CoachCompletionPdfCard({
         const displayTrainee = (traineeName || academyOwner || "OSCAR Trainee").trim();
         const doneLabs = effectiveLabs.filter(isLabDone);
         const verifiedCount = doneLabs.filter(isLabVerified).length;
+        const manualCount = Math.max(0, doneLabs.length - verifiedCount);
+        const formatTrackDisplay = (trackId: string): string => {
+            const def = TRAINING_TRACKS.find((t) => t.id === trackId);
+            return (def?.shortLabel[locale] ?? def?.shortLabel.en ?? trackId).trim();
+        };
+        const formattedUtc = new Date().toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC");
+        const countSummary =
+            manualCount > 0
+                ? `${doneLabs.length} / ${effectiveLabs.length} (${verifiedCount} ${ui.verifiedBadgeLabel}, ${manualCount} ${ui.completedBadgeLabel})`
+                : `${doneLabs.length} / ${effectiveLabs.length}`;
         const rowsHtml = (doneLabs.length > 0 ? doneLabs : effectiveLabs.slice(0, 1))
             .map((lab) => {
                 const st = isLabVerified(lab)
@@ -131,11 +145,11 @@ export function CoachCompletionPdfCard({
                     : isLabDone(lab)
                       ? ui.completedBadgeLabel
                       : ui.pendingBadgeLabel;
-                return `<tr><td>${escapeHtml(lab.trackId)}</td><td>${escapeHtml(lab.badge)}</td><td>${escapeHtml(stripMarkdownAndIconTokens(lab.title))}</td><td>${escapeHtml(st)}</td></tr>`;
+                return `<tr><td>${escapeHtml(formatTrackDisplay(lab.trackId))}</td><td>${escapeHtml(lab.badge)}</td><td>${escapeHtml(stripMarkdownAndIconTokens(lab.title))}</td><td>${escapeHtml(st)}</td></tr>`;
             })
             .join("");
         const printBtnLabel = escapeHtml(ui.certificatePrintNowBtn || "Print Certificate");
-        const html = `<!doctype html><html lang="${escapeHtml(locale)}" dir="${dir}"><head><meta charset="utf-8"/><title>OSCAR Training Completion Record</title><style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;margin:28px;color:#0f172a;line-height:1.45}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:18px}h1{font-size:1.35rem;margin:0 0 6px}.meta{font-size:.86rem;color:#334155}.wm{font-size:.78rem;color:#b45309;font-weight:700;margin-top:4px}.print-btn{padding:8px 14px;border-radius:8px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-weight:700;font-size:.86rem;cursor:pointer;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:7px 10px;text-align:start}th{background:#f1f5f9;font-weight:700}@media print{.print-btn,button{display:none!important}}</style></head><body><header><div><h1>OSCAR Hands-On Training Completion Record</h1><div class="meta">${escapeHtml(displayTrainee)} · ${verifiedCount} / ${effectiveLabs.length} · ${escapeHtml(new Date().toISOString())}</div><div class="wm">${escapeHtml(SANDBOX_WATERMARK_TEXT)}</div></div><button type="button" class="print-btn" onclick="window.print()">${printBtnLabel}</button></header><table><thead><tr><th>Track</th><th>Lab</th><th>Module</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=function(){window.print();};</script></body></html>`;
+        const html = `<!doctype html><html lang="${escapeHtml(locale)}" dir="${dir}"><head><meta charset="utf-8"/><title>OSCAR Training Completion Record</title><style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;margin:28px;color:#0f172a;line-height:1.45}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:18px}h1{font-size:1.35rem;margin:0 0 6px}.meta{font-size:.86rem;color:#334155}.wm{font-size:.78rem;color:#b45309;font-weight:700;margin-top:4px}.print-btn{padding:8px 14px;border-radius:8px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-weight:700;font-size:.86rem;cursor:pointer;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:7px 10px;text-align:start}th{background:#f1f5f9;font-weight:700}@media print{.print-btn,button{display:none!important}}</style></head><body><header><div><h1>OSCAR Hands-On Training Completion Record</h1><div class="meta">${escapeHtml(displayTrainee)} · ${escapeHtml(countSummary)} · ${escapeHtml(formattedUtc)}</div><div class="wm">${escapeHtml(SANDBOX_WATERMARK_TEXT)}</div></div><button type="button" class="print-btn" onclick="window.print()">${printBtnLabel}</button></header><table><thead><tr><th>Track</th><th>Lab</th><th>Module</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=function(){window.print();};</script></body></html>`;
 
         // Open a same-origin Blob URL in a new tab so `noopener` never blanks the document
         // (window.open("", ..., "noopener,noreferrer") returns null and leaves about:blank!).

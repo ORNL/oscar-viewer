@@ -511,19 +511,51 @@ describe("OSCAR v4.6.5 Quest-Grade Academy, Spotlight, Docked Dialogs & Operatio
         cy.get('[data-testid="bold-test"] strong').should("have.text", "continual in-place upgrades");
         cy.get('[data-testid="bold-test"]').should("not.contain.text", "**");
 
-        // 2. Lab 2.4 sample OSCAR-SR:1: receipt parses cleanly via MaintenanceHandoff parser
+        // 2. Lab 2.4 sample OSCAR-SR:1: receipt parses cleanly via MaintenanceHandoff parser and matches DemoLane01 DIAG-GAMMA-ALIGNMENT
         const supHealthLab = TRAINING_LABS.find((l) => l.id === "sup-health");
         expect(supHealthLab?.copySnippets?.length).to.be.greaterThan(0);
         const receiptSnippet = supHealthLab!.copySnippets![0]!.value;
-        expect(receiptSnippet).to.match(/^OSCAR-SR:1:1\/1\//);
+        expect(receiptSnippet).to.match(/^OSCAR-SR:1:1\/1\/A49502E3:/);
         const parsedReceipt = parseReceiptTextInput(receiptSnippet);
         expect(parsedReceipt.ok).to.equal(true);
         if (parsedReceipt.ok) {
             expect(parsedReceipt.localEntries.length).to.equal(1);
-            expect(parsedReceipt.localEntries[0]!.dtcCode).to.equal("DIAG-GAMMA-DRIFT");
+            expect(parsedReceipt.localEntries[0]!.dtcCode).to.equal("DIAG-GAMMA-ALIGNMENT");
         }
 
-        // 3. Track Complete celebratory banner appears when all 5 Operator labs are completed
+        // 2b. Lab 3.2 (adm-2) must NOT auto-verify from Lab 3.1 manual lane creation without importedCsv
+        const adm2Lab = TRAINING_LABS.find((l) => l.id === "adm-2")!;
+        const baseSnap = {
+            ...makeBaseSandboxStatus().verification!,
+            configuredLaneCount: 1,
+            onlineLaneCount: 1,
+            lanesWithOcrCount: 1,
+        };
+        const baseIx = {
+            visitedRoutes: ["/"],
+            injectedScenarios: [] as string[],
+            openedSplitAdmin: true,
+            openedCargoXray: false,
+            testedWebRelayCoil: false,
+            importedCsv: false,
+            performedHealthTriage: false,
+            openedSopPlaybook: false,
+            inspectedEmlOrOcr: false,
+            baselineOperatorAdjudicatedCount: 0,
+            baselineAdjudicatedWithEvidenceCount: 0,
+            baselineAdjudicatedWithVehicleIdCount: 0,
+            baselineGeneratedReportCount: 0,
+            baselineConfiguredLaneCount: 0,
+        };
+        expect(adm2Lab.isAutoVerified(baseSnap, baseIx)).to.equal(false);
+        expect(adm2Lab.isAutoVerified(baseSnap, { ...baseIx, importedCsv: true })).to.equal(true);
+
+        // 2c. Lab S.5 (adm-eml-ocr) must NOT auto-verify merely from Lab S.3 openedSplitAdmin
+        const s5Lab = TRAINING_LABS.find((l) => l.id === "adm-eml-ocr")!;
+        expect(s5Lab.isAutoVerified(baseSnap, baseIx)).to.equal(false);
+        expect(s5Lab.isAutoVerified(baseSnap, { ...baseIx, visitedRoutes: ["/extensions"] })).to.equal(true);
+
+        // 3. Track Complete celebratory banner appears with both Download PDF and Next Track CTAs when all 5 Operator labs are completed
         const status = makeBaseSandboxStatus();
         cy.window().then((win) => {
             win.sessionStorage.setItem("oscar.training.welcomeDismissed.v1", "1");
@@ -554,5 +586,6 @@ describe("OSCAR v4.6.5 Quest-Grade Academy, Spotlight, Docked Dialogs & Operatio
         );
         cy.get('[data-testid="training-track-complete-banner"]').should("be.visible");
         cy.get('[data-testid="training-track-complete-download-btn"]').should("be.visible");
+        cy.get('[data-testid="training-track-complete-next-btn"]').should("be.visible");
     });
 });
