@@ -522,7 +522,7 @@ export function CoachActiveLabWorkspace({
                     {activeLab.copySnippets && activeLab.copySnippets.length > 0 && (
                         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mb: 1, minInlineSize: 0 }}>
                             {activeLab.copySnippets.map((snip) => {
-                                const isLongSnippet = snip.value.length > 36;
+                                const isLongSnippet = snip.value.length > 48;
                                 return (
                                     <Button
                                         key={snip.label}
@@ -537,28 +537,21 @@ export function CoachActiveLabWorkspace({
                                             fontSize: "0.74rem",
                                             maxInlineSize: "100%",
                                             minInlineSize: 0,
-                                            overflow: "hidden",
+                                            textAlign: "start",
+                                            whiteSpace: isLongSnippet ? "normal" : "nowrap",
+                                            lineHeight: isLongSnippet ? 1.28 : undefined,
+                                            py: isLongSnippet ? 0.45 : undefined,
                                             justifyContent: "flex-start",
                                         }}
                                     >
-                                        <span style={{ flexShrink: 0 }}>{snip.label}:&nbsp;</span>
-                                        <code
-                                            className="oscar-coach-code"
-                                            style={
-                                                isLongSnippet
-                                                    ? {
-                                                          overflow: "hidden",
-                                                          textOverflow: "ellipsis",
-                                                          whiteSpace: "nowrap",
-                                                          maxInlineSize: "145px",
-                                                          display: "inline-block",
-                                                          verticalAlign: "bottom",
-                                                      }
-                                                    : undefined
-                                            }
-                                        >
-                                            {snip.value}
-                                        </code>
+                                        {isLongSnippet ? (
+                                            <span>{snip.label}</span>
+                                        ) : (
+                                            <>
+                                                <span style={{ flexShrink: 0 }}>{snip.label}:&nbsp;</span>
+                                                <code className="oscar-coach-code">{snip.value}</code>
+                                            </>
+                                        )}
                                     </Button>
                                 );
                             })}
