@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS متصل",
   "healthPostureUpsOnBattery": "UPS على البطارية",
   "healthPostureUpsUnconfigured": "UPS غير مهيّأ",
-  "healthPostureDiskPct": "القرص {pct}%",
+  "healthPostureDiskPct": "قرص الأرشيف {pct}%",
   "healthPostureNtpMs": "NTP {ms} مللي ثانية",
   "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "يتطلب انتباهاً",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "سجل المرور والأعطال للمسار المحدد",
   "widgetDescSubsystemMaintenance": "تذاكر الصيانة النشطة وتنبيهات الأنظمة الفرعية",
   "widgetDescSystemStatus": "شبكة حالة حية متعددة المسارات لجميع المسارات النشطة",
-  "widgetDescVideo": "بث فيديو مباشر لكاميرا المسار المحدد"
+  "widgetDescVideo": "بث فيديو مباشر لكاميرا المسار المحدد",
+  "healthPostureFleetHost": "{count} مضيف",
+  "exportSupportBundle": "تصدير حزمة الدعم",
+  "supportBundleExportSuccess": "تم تصدير حزمة الدعم ({file}).",
+  "supportBundleExportFallback": "تم تصدير حزمة الدعم بتشخيصات العارض فقط ({file}).",
+  "supportBundleExportError": "تعذر تصدير حزمة الدعم.",
+  "appearanceTheme": "المظهر",
+  "themeModeSystem": "النظام",
+  "themeModeLight": "فاتح",
+  "themeModeDark": "داكن",
+  "themeModeSystemCurrent": "يتبع النظام ({mode})"
 }

@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS অনলাইন",
   "healthPostureUpsOnBattery": "UPS ব্যাটারিতে চলছে",
   "healthPostureUpsUnconfigured": "UPS কনফিগার করা নেই",
-  "healthPostureDiskPct": "ডিস্ক {pct}%",
+  "healthPostureDiskPct": "আর্কাইভ ডিস্ক {pct}%",
   "healthPostureNtpMs": "NTP {ms} মি.সে.",
   "healthPostureInodesPct": "ইনোড {pct}%",
   "healthFilterNeedsAttention": "মনোযোগ প্রয়োজন",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "নির্বাচিত লেনের অকুপেন্সি ও ত্রুটির ইতিহাস লগ",
   "widgetDescSubsystemMaintenance": "সক্রিয় রক্ষণাবেক্ষণ টিকিট ও সাবসিস্টেম সতর্কতা",
   "widgetDescSystemStatus": "সব সক্রিয় পোর্টাল লেনের বহু-লেন অবস্থা গ্রিড",
-  "widgetDescVideo": "নির্বাচিত পোর্টাল লেনের লাইভ ক্যামেরা ভিডিও ফিড"
+  "widgetDescVideo": "নির্বাচিত পোর্টাল লেনের লাইভ ক্যামেরা ভিডিও ফিড",
+  "healthPostureFleetHost": "{count}টি হোস্ট",
+  "exportSupportBundle": "সাপোর্ট বান্ডেল রপ্তানি করুন",
+  "supportBundleExportSuccess": "সাপোর্ট বান্ডেল রপ্তানি হয়েছে ({file})।",
+  "supportBundleExportFallback": "শুধুমাত্র ভিউয়ার ডায়াগনস্টিক্সসহ সাপোর্ট বান্ডেল রপ্তানি হয়েছে ({file})।",
+  "supportBundleExportError": "সাপোর্ট বান্ডেল রপ্তানি করা যায়নি।",
+  "appearanceTheme": "থিম ও দৃশ্যরূপ",
+  "themeModeSystem": "সিস্টেম",
+  "themeModeLight": "হালকা",
+  "themeModeDark": "অন্ধকার",
+  "themeModeSystemCurrent": "সিস্টেম অনুসরণ করছে ({mode})"
 }

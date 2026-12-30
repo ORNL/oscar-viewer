@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS от сети",
   "healthPostureUpsOnBattery": "UPS от батареи",
   "healthPostureUpsUnconfigured": "UPS не настроен",
-  "healthPostureDiskPct": "Диск {pct}%",
+  "healthPostureDiskPct": "Диск архива {pct}%",
   "healthPostureNtpMs": "NTP {ms} мс",
   "healthPostureInodesPct": "Inode {pct}%",
   "healthFilterNeedsAttention": "Требуют внимания",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Журнал проездов и неисправностей выбранной полосы",
   "widgetDescSubsystemMaintenance": "Активные заявки на обслуживание и оповещения подсистем",
   "widgetDescSystemStatus": "Сетка текущего состояния всех активных портальных полос",
-  "widgetDescVideo": "Прямая видеотрансляция камеры выбранной полосы"
+  "widgetDescVideo": "Прямая видеотрансляция камеры выбранной полосы",
+  "healthPostureFleetHost": "Хостов: {count}",
+  "exportSupportBundle": "Экспорт пакета поддержки",
+  "supportBundleExportSuccess": "Пакет поддержки экспортирован ({file}).",
+  "supportBundleExportFallback": "Пакет поддержки экспортирован только с диагностикой браузера ({file}).",
+  "supportBundleExportError": "Не удалось экспортировать пакет поддержки.",
+  "appearanceTheme": "Оформление",
+  "themeModeSystem": "Система",
+  "themeModeLight": "Светлая",
+  "themeModeDark": "Тёмная",
+  "themeModeSystemCurrent": "Как в системе ({mode})"
 }

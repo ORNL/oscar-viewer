@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS Online",
   "healthPostureUpsOnBattery": "UPS On Battery",
   "healthPostureUpsUnconfigured": "UPS Not Configured",
-  "healthPostureDiskPct": "Disk {pct}%",
+  "healthPostureDiskPct": "Archive Disk {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Needs attention",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Occupancy and fault history log for a selected lane",
   "widgetDescSubsystemMaintenance": "Active maintenance tickets and subsystem alerts",
   "widgetDescSystemStatus": "Multi-lane status grid across all active portal lanes",
-  "widgetDescVideo": "Live camera video feed for a selected portal lane"
+  "widgetDescVideo": "Live camera video feed for a selected portal lane",
+  "healthPostureFleetHost": "{count} host",
+  "exportSupportBundle": "Export Support Bundle",
+  "supportBundleExportSuccess": "Support bundle exported ({file}).",
+  "supportBundleExportFallback": "Support bundle exported with viewer diagnostics only ({file}).",
+  "supportBundleExportError": "Unable to export support bundle.",
+  "appearanceTheme": "Appearance",
+  "themeModeSystem": "System",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "themeModeSystemCurrent": "Following system ({mode})"
 }

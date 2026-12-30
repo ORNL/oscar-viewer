@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS en línea",
   "healthPostureUpsOnBattery": "UPS en batería",
   "healthPostureUpsUnconfigured": "UPS sin configurar",
-  "healthPostureDiskPct": "Disco {pct}%",
+  "healthPostureDiskPct": "Disco de archivo {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inodos {pct}%",
   "healthFilterNeedsAttention": "Requieren atención",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Historial de ocupaciones y fallas del carril seleccionado",
   "widgetDescSubsystemMaintenance": "Alertas de subsistemas y tickets de mantenimiento activos",
   "widgetDescSystemStatus": "Cuadrícula de estado en vivo de todos los carriles activos",
-  "widgetDescVideo": "Transmisión de video en vivo para un carril seleccionado"
+  "widgetDescVideo": "Transmisión de video en vivo para un carril seleccionado",
+  "healthPostureFleetHost": "{count} host",
+  "exportSupportBundle": "Exportar paquete de soporte",
+  "supportBundleExportSuccess": "Paquete de soporte exportado ({file}).",
+  "supportBundleExportFallback": "Paquete de soporte exportado solo con diagnósticos del visor ({file}).",
+  "supportBundleExportError": "No se pudo exportar el paquete de soporte.",
+  "appearanceTheme": "Apariencia",
+  "themeModeSystem": "Sistema",
+  "themeModeLight": "Claro",
+  "themeModeDark": "Oscuro",
+  "themeModeSystemCurrent": "Según el sistema ({mode})"
 }

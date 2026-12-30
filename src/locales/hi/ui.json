@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS ऑनलाइन",
   "healthPostureUpsOnBattery": "UPS बैटरी पर",
   "healthPostureUpsUnconfigured": "UPS कॉन्फ़िगर नहीं",
-  "healthPostureDiskPct": "डिस्क {pct}%",
+  "healthPostureDiskPct": "आर्काइव डिस्क {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "इनोड {pct}%",
   "healthFilterNeedsAttention": "ध्यान आवश्यक",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "चयनित लेन का ऑक्यूपेंसी और दोष इतिहास लॉग",
   "widgetDescSubsystemMaintenance": "सक्रिय रखरखाव टिकट और उपप्रणाली अलर्ट",
   "widgetDescSystemStatus": "सभी सक्रिय पोर्टल लेनों का बहु-लेन स्थिति ग्रिड",
-  "widgetDescVideo": "चयनित पोर्टल लेन के लिए लाइव कैमरा वीडियो फ़ीड"
+  "widgetDescVideo": "चयनित पोर्टल लेन के लिए लाइव कैमरा वीडियो फ़ीड",
+  "healthPostureFleetHost": "{count} होस्ट",
+  "exportSupportBundle": "सपोर्ट बंडल निर्यात करें",
+  "supportBundleExportSuccess": "सपोर्ट बंडल निर्यात किया गया ({file})।",
+  "supportBundleExportFallback": "केवल व्यूअर डायग्नोस्टिक्स के साथ सपोर्ट बंडल निर्यात किया गया ({file})।",
+  "supportBundleExportError": "सपोर्ट बंडल निर्यात करने में असमर्थ।",
+  "appearanceTheme": "थीम और रूप",
+  "themeModeSystem": "सिस्टम",
+  "themeModeLight": "लाइट",
+  "themeModeDark": "डार्क",
+  "themeModeSystemCurrent": "सिस्टम के अनुसार ({mode})"
 }

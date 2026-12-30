@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS σε σύνδεση",
   "healthPostureUpsOnBattery": "UPS σε μπαταρία",
   "healthPostureUpsUnconfigured": "UPS μη ρυθμισμένο",
-  "healthPostureDiskPct": "Δίσκος {pct}%",
+  "healthPostureDiskPct": "Δίσκος αρχείου {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Απαιτούν προσοχή",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Ιστορικό διελεύσεων και σφαλμάτων για επιλεγμένη λωρίδα",
   "widgetDescSubsystemMaintenance": "Ενεργά αιτήματα συντήρησης και ειδοποιήσεις υποσυστημάτων",
   "widgetDescSystemStatus": "Πλέγμα ζωντανής κατάστασης για όλες τις ενεργές λωρίδες",
-  "widgetDescVideo": "Ζωντανή ροή κάμερας για επιλεγμένη λωρίδα"
+  "widgetDescVideo": "Ζωντανή ροή κάμερας για επιλεγμένη λωρίδα",
+  "healthPostureFleetHost": "{count} διακομιστής",
+  "exportSupportBundle": "Εξαγωγή πακέτου υποστήριξης",
+  "supportBundleExportSuccess": "Το πακέτο υποστήριξης εξήχθη ({file}).",
+  "supportBundleExportFallback": "Το πακέτο υποστήριξης εξήχθη μόνο με διαγνωστικά προγράμματος περιήγησης ({file}).",
+  "supportBundleExportError": "Αδυναμία εξαγωγής πακέτου υποστήριξης.",
+  "appearanceTheme": "Εμφάνιση",
+  "themeModeSystem": "Σύστημα",
+  "themeModeLight": "Φωτεινό",
+  "themeModeDark": "Σκοτεινό",
+  "themeModeSystemCurrent": "Ακολουθεί το σύστημα ({mode})"
 }

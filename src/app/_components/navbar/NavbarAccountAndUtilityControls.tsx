@@ -69,32 +69,44 @@ export function NavbarAccountAndUtilityControls({
         : continuousAlarmAudio
             ? t('alarmAudioStatusLatching', {volume: Math.round(volumeValue)})
             : t('alarmAudioStatusActive', {volume: Math.round(volumeValue)});
+    const accountDisplayName = displayName || authenticatedUsername || '';
+    const signedInAsLabel = authenticatedUsername
+        ? t('signedInAs', {username: accountDisplayName})
+        : '';
     return (
         <Stack
             direction="row"
             spacing={sandboxMode ? {xs: 0.25, sm: 0.5} : {xs: 0.25, sm: 1}}
             sx={{alignItems: 'center', flexShrink: 0}}>
             {authenticatedUsername && (
-                <Button
-                    component={Link}
-                    prefetch={false}
-                    href={scopedHref('/users')}
-                    color="inherit"
-                    size="small"
-                    startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
-                    data-testid="navbar-user-account-btn"
-                    sx={{
-                        display: {xs: 'none', sm: 'inline-flex'},
-                        textTransform: 'none',
-                        maxInlineSize: sandboxMode
-                            ? {sm: 120, md: 148, lg: 168, xl: 240}
-                            : {sm: 160, md: 220, lg: 260},
-                    }}
-                >
-                    <Typography variant="body2" noWrap sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                        {t('signedInAs', {username: displayName || authenticatedUsername})}
-                    </Typography>
-                </Button>
+                <Tooltip title={signedInAsLabel} arrow placement="top">
+                    <Button
+                        component={Link}
+                        prefetch={false}
+                        href={scopedHref('/users')}
+                        color="inherit"
+                        size="small"
+                        aria-label={signedInAsLabel}
+                        startIcon={<ManageAccountsRoundedIcon fontSize="small" aria-hidden="true" />}
+                        data-testid="navbar-user-account-btn"
+                        sx={{
+                            display: {xs: 'none', sm: 'inline-flex'},
+                            textTransform: 'none',
+                            maxInlineSize: sandboxMode
+                                ? {sm: 112, md: 140, lg: 168, xl: 200}
+                                : {sm: 140, md: 176, lg: 210},
+                        }}
+                    >
+                        <Typography
+                            component="span"
+                            variant="body2"
+                            noWrap
+                            sx={{overflow: 'hidden', textOverflow: 'ellipsis'}}
+                        >
+                            <bdi>{accountDisplayName}</bdi>
+                        </Typography>
+                    </Button>
+                </Tooltip>
             )}
             {isReadOnly && (
                 <Chip

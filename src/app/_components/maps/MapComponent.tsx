@@ -1469,61 +1469,47 @@ export default function MapComponent({
     }
 
     return (
-        <Box sx={{position: 'relative', width: '100%', height}}>
-            <Box
-                id={mapcontainer}
-                sx={{width: '100%', height: '100%'}}
-            />
+        <Box sx={{position: 'relative', display: 'flex', flexDirection: 'column', width: '100%', height}}>
             {offlineBasemapActive && !offlineBannerDismissed && (
-                <Box
+                <Alert
+                    severity="info"
+                    onClose={() => setOfflineBannerDismissed(true)}
+                    data-testid="map-offline-basemap-banner"
                     sx={{
-                        position: 'absolute',
-                        top: 10,
-                        left: 56,
-                        right: 56,
-                        zIndex: 1000,
-                        display: 'flex',
-                        justifyContent: 'center',
-                        pointerEvents: 'none',
+                        flexShrink: 0,
+                        borderRadius: 0,
+                        py: 0.25,
+                        px: 1.25,
+                        alignItems: 'center',
+                        '& .MuiAlert-message': {py: 0.25},
                     }}
                 >
-                    <Alert
-                        severity="info"
-                        onClose={() => setOfflineBannerDismissed(true)}
-                        data-testid="map-offline-basemap-banner"
-                        sx={{
-                            pointerEvents: 'auto',
-                            maxWidth: 640,
-                            py: 0.25,
-                            px: 1.25,
-                            boxShadow: 2,
-                            alignItems: 'center',
-                            '& .MuiAlert-message': {py: 0.25},
-                        }}
-                    >
-                        <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', alignItems: 'center'}}>
-                            <Typography variant="caption" sx={{fontWeight: 500}}>
-                                {t('mapOfflineBasemapNotice')}
-                            </Typography>
-                            <Link
-                                href={scopedHref('/extensions')}
-                                style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
-                                data-testid="map-offline-extensions-link"
-                            >
-                                {t('mapOfflineConfigurePmTiles')}
-                            </Link>
-                            <Typography variant="caption" aria-hidden="true">·</Typography>
-                            <Link
-                                href={scopedHref('/admin')}
-                                style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
-                                data-testid="map-offline-admin-link"
-                            >
-                                {t('mapOfflineUploadSiteDiagram')}
-                            </Link>
-                        </Stack>
-                    </Alert>
-                </Box>
+                    <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', alignItems: 'center'}}>
+                        <Typography variant="caption" sx={{fontWeight: 500}}>
+                            {t('mapOfflineBasemapNotice')}
+                        </Typography>
+                        <Link
+                            href={scopedHref('/extensions')}
+                            style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
+                            data-testid="map-offline-extensions-link"
+                        >
+                            {t('mapOfflineConfigurePmTiles')}
+                        </Link>
+                        <Typography variant="caption" aria-hidden="true">·</Typography>
+                        <Link
+                            href={scopedHref('/admin')}
+                            style={{fontSize: '0.75rem', fontWeight: 600, color: 'inherit', textDecoration: 'underline'}}
+                            data-testid="map-offline-admin-link"
+                        >
+                            {t('mapOfflineUploadSiteDiagram')}
+                        </Link>
+                    </Stack>
+                </Alert>
             )}
+            <Box
+                id={mapcontainer}
+                sx={{flex: 1, minHeight: 0, width: '100%'}}
+            />
         </Box>
     );
 }

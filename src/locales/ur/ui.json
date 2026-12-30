@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS آن لائن",
   "healthPostureUpsOnBattery": "UPS بیٹری پر",
   "healthPostureUpsUnconfigured": "UPS غیر ترتیب شدہ",
-  "healthPostureDiskPct": "ڈسک {pct}%",
+  "healthPostureDiskPct": "آرکائیو ڈسک {pct}%",
   "healthPostureNtpMs": "NTP {ms} ملی سیکنڈ",
   "healthPostureInodesPct": "آئی نوڈ {pct}%",
   "healthFilterNeedsAttention": "توجہ درکار ہے",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "منتخب لین کی آکیوپینسی اور خرابیوں کا ریکارڈ",
   "widgetDescSubsystemMaintenance": "فعال دیکھ بھال کے ٹکٹس اور سب سسٹم الرٹس",
   "widgetDescSystemStatus": "تمام فعال پورٹل لینز کا کثیر لین اسٹیٹس گرڈ",
-  "widgetDescVideo": "منتخب پورٹل لین کے لیے لائیو کیمرہ ویڈیو فیڈ"
+  "widgetDescVideo": "منتخب پورٹل لین کے لیے لائیو کیمرہ ویڈیو فیڈ",
+  "healthPostureFleetHost": "{count} ہوسٹ",
+  "exportSupportBundle": "سپورٹ بنڈل برآمد کریں",
+  "supportBundleExportSuccess": "سپورٹ بنڈل برآمد ہو گیا ({file})۔",
+  "supportBundleExportFallback": "صرف ویور تشخیصات کے ساتھ سپورٹ بنڈل برآمد ہوا ({file})۔",
+  "supportBundleExportError": "سپورٹ بنڈل برآمد نہیں ہو سکا۔",
+  "appearanceTheme": "ظاہری شکل",
+  "themeModeSystem": "سسٹم",
+  "themeModeLight": "روشن",
+  "themeModeDark": "تاریک",
+  "themeModeSystemCurrent": "سسٹم کے مطابق ({mode})"
 }

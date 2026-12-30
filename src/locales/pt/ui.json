@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS Online",
   "healthPostureUpsOnBattery": "UPS na Bateria",
   "healthPostureUpsUnconfigured": "UPS Não Configurada",
-  "healthPostureDiskPct": "Disco {pct}%",
+  "healthPostureDiskPct": "Disco de arquivo {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "Requer atenção",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Histórico de ocupações e falhas da faixa selecionada",
   "widgetDescSubsystemMaintenance": "Alertas de subsistemas e chamados de manutenção ativos",
   "widgetDescSystemStatus": "Grade de status ao vivo de todas as faixas ativas",
-  "widgetDescVideo": "Vídeo ao vivo da câmera para a faixa selecionada"
+  "widgetDescVideo": "Vídeo ao vivo da câmera para a faixa selecionada",
+  "healthPostureFleetHost": "{count} host",
+  "exportSupportBundle": "Exportar pacote de suporte",
+  "supportBundleExportSuccess": "Pacote de suporte exportado ({file}).",
+  "supportBundleExportFallback": "Pacote de suporte exportado apenas com diagnósticos do visualizador ({file}).",
+  "supportBundleExportError": "Não foi possível exportar o pacote de suporte.",
+  "appearanceTheme": "Aparência",
+  "themeModeSystem": "Sistema",
+  "themeModeLight": "Claro",
+  "themeModeDark": "Escuro",
+  "themeModeSystemCurrent": "Seguindo o sistema ({mode})"
 }

@@ -88,10 +88,67 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
           },
         },
       },
+      MuiButtonBase: {
+        styleOverrides: {
+          root: {
+            "&:focus-visible": {
+              outline: isDark ? "2px solid #90caf9" : "2px solid #1565c0",
+              outlineOffset: "2px",
+            },
+            "@media (forced-colors: active)": {
+              "&:focus-visible": {
+                outline: "2px solid Highlight",
+                outlineOffset: "2px",
+              },
+            },
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: {
+          root: {
+            "&:focus-visible": {
+              outline: isDark ? "2px solid #90caf9" : "2px solid #1565c0",
+              outlineOffset: "2px",
+            },
+          },
+        },
+      },
+      MuiListItemButton: {
+        styleOverrides: {
+          root: {
+            "&:focus-visible": {
+              outline: isDark ? "2px solid #90caf9" : "2px solid #1565c0",
+              outlineOffset: "-2px",
+            },
+          },
+        },
+      },
+      MuiAppBar: {
+        styleOverrides: {
+          root: {
+            "& .MuiButtonBase-root:focus-visible, & .MuiIconButton-root:focus-visible, & .MuiButton-root:focus-visible, & a:focus-visible": {
+              outline: "2px solid #ffffff",
+              outlineOffset: "2px",
+              boxShadow: "0 0 0 4px rgba(15, 23, 42, 0.45)",
+            },
+            "@media (forced-colors: active)": {
+              "& .MuiButtonBase-root:focus-visible, & a:focus-visible": {
+                outline: "2px solid Highlight",
+                boxShadow: "none",
+              },
+            },
+          },
+        },
+      },
       MuiButton: {
         styleOverrides: {
           root: {
             borderRadius: "10px",
+            "&:focus-visible": {
+              outline: isDark ? "2px solid #90caf9" : "2px solid #1565c0",
+              outlineOffset: "2px",
+            },
           },
         },
       },

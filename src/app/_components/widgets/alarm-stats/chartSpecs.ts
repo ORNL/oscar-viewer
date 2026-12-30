@@ -9,6 +9,7 @@ import {alpha} from "@mui/material/styles";
 import {AlarmStatsWidgetConfig, LaneCompareMetric} from "@/lib/layout/PageConfigTypes";
 import {AlarmStatsSnapshot, ADJ_DEFAULT_BINS} from "@/lib/data/oscar/stats/alarmStatsTypes";
 import {formatDuration} from "@/lib/data/oscar/stats/formatDuration";
+import {getOscarChartPalette} from "@/app/utils/chartTheme";
 import {buildLaneColorMap, MAX_LANE_SERIES, OTHER_COLOR} from "./categoricalPalette";
 
 export type Translate = (key: string) => string;
@@ -100,10 +101,16 @@ function binLabel(bins: number[], index: number): string {
 }
 
 function chromeFor(theme: Theme) {
+    const chartPalette = getOscarChartPalette(theme.palette.mode);
     return {
-        tick: theme.palette.text.secondary,
-        grid: theme.palette.divider,
-        legend: theme.palette.text.primary,
+        tick: chartPalette.mutedText,
+        grid: chartPalette.grid,
+        legend: chartPalette.text,
+        border: chartPalette.border,
+        tooltipBg: chartPalette.tooltipBg,
+        tooltipTitle: chartPalette.tooltipTitle,
+        tooltipBody: chartPalette.tooltipBody,
+        tooltipBorder: chartPalette.tooltipBorder,
         occupancy: theme.palette.info.main,
         alarm: theme.palette.error.main,
         rate: theme.palette.warning.main,
@@ -117,10 +124,18 @@ function baseOptions(theme: Theme) {
         animation: false as const,
         responsive: true,
         maintainAspectRatio: false,
+        color: c.legend,
         interaction: {mode: 'index' as const, intersect: false},
         plugins: {
             legend: {display: true, position: 'bottom' as const, labels: {color: c.legend, boxWidth: 12}},
-            tooltip: {enabled: true},
+            tooltip: {
+                enabled: true,
+                backgroundColor: c.tooltipBg,
+                titleColor: c.tooltipTitle,
+                bodyColor: c.tooltipBody,
+                borderColor: c.tooltipBorder,
+                borderWidth: 1,
+            },
         },
     };
 }
@@ -132,7 +147,8 @@ function axis(theme: Theme, extra: any = {}) {
         ...rest,
         ticks: {color: c.tick, ...(ticks ?? {})},
         grid: {color: c.grid, ...(grid ?? {})},
-        ...(title ? {title: {display: true, color: c.tick, ...title}} : {}),
+        border: {color: c.border},
+        ...(title ? {title: {display: true, color: c.legend, ...title}} : {}),
     };
 }
 

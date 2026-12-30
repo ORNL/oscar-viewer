@@ -5,7 +5,7 @@
 'use client';
 
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import {Alert, Box, Grid, Stack, ToggleButton, ToggleButtonGroup} from "@mui/material";
+import {Alert, Box, Grid, Stack, ToggleButton, ToggleButtonGroup, useTheme} from "@mui/material";
 import ChartJsView from "osh-js/source/core/ui/view/chart/ChartJsView.js";
 import ConSysApi from "osh-js/source/core/datasource/consysapi/ConSysApi.datasource";
 import annotationPlugin from 'chartjs-plugin-annotation';
@@ -33,6 +33,7 @@ import {
 } from "@/app/utils/ChartUtils";
 import {useLanguage} from '@/app/contexts/LanguageContext';
 import {getIntlLocale} from '@/app/utils/LocaleUtils';
+import {applyChartThemeToOptions, syncChartInstanceTheme} from "@/app/utils/chartTheme";
 
 
 type CurveLayers = {
@@ -131,6 +132,10 @@ export function syncChartDatasetLabels(
 
 export default function ChartTimeHighlight(props: ChartInterceptProps) {
     const {language, t} = useLanguage();
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
+    const paletteModeRef = useRef(paletteMode);
+    paletteModeRef.current = paletteMode;
 
     const gammaChartViewRef = useRef<HTMLDivElement | null>(null);
     const nSigmaChartViewRef = useRef<HTMLDivElement | null>(null);
@@ -247,7 +252,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 destroyAfterMutation: false,
                 refreshRate: 0,
                 datasetOptions: DETECTOR_DATASET_OPTIONS,
-                options: {
+                options: applyChartThemeToOptions({
                     interaction: {
                         mode: "index" as const,
                         intersect: false,
@@ -268,9 +273,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         x: detectorTimeScale(),
                         y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                     },
-                },
+                }, paletteModeRef.current),
             });
             patchChartViewMultiCurveSync(view, true);
+            syncChartInstanceTheme(view, paletteModeRef.current);
             return [view];
         };
 
@@ -294,7 +300,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                     destroyAfterMutation: false,
                     refreshRate: 0,
                     datasetOptions: DETECTOR_DATASET_OPTIONS,
-                    options: {
+                    options: applyChartThemeToOptions({
                         plugins: {
                             title: {
                                 display: true,
@@ -308,9 +314,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                             x: detectorTimeScale(),
                             y: {title: {display: true, text: yAxisLabel}, position: "left" as const},
                         },
-                    },
+                    }, paletteModeRef.current),
                 });
                 patchChartViewMultiCurveSync(view, true);
+                syncChartInstanceTheme(view, paletteModeRef.current);
                 return [view];
             });
         };
@@ -604,7 +611,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
             type: 'line',
             destroyAfterMutation: false,
             refreshRate: 0,
-            options: {
+            options: applyChartThemeToOptions({
                 scales: {
                     x: buildEventTimeScaleOptions(
                         props.eventData?.startTime,
@@ -619,9 +626,10 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         beginAtZero: false
                     }
                 }
-            }
+            }, paletteModeRef.current)
         });
         patchChartViewMultiCurveSync(nsigmaChart, true);
+        syncChartInstanceTheme(nsigmaChart, paletteModeRef.current);
         if (nsigmaChart.ctx) {
             const axisText = String(nsigmaChart.chart?.options?.scales?.y?.title?.text ?? 'Nσ');
             nsigmaChart.ctx.setAttribute("role", "img");
@@ -656,7 +664,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 type: 'line',
                 destroyAfterMutation: false,
                 refreshRate: 0,
-                options: {
+                options: applyChartThemeToOptions({
                     scales: {
                         x: buildEventTimeScaleOptions(
                             props.eventData?.startTime,
@@ -666,12 +674,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                         ),
                         y: {title: {display: true, text: t('gammaCpsAxis'), padding: 15}, beginAtZero: false}
                     }
-                }
+                }, paletteModeRef.current)
             });
 
             patchChartViewMultiCurveSync(gammaChart, true, (count) => {
                 setGammaSampleCount((prev) => (count > prev ? count : prev));
             });
+            syncChartInstanceTheme(gammaChart, paletteModeRef.current);
             if (gammaChart.ctx) {
                 const axisText = String(gammaChart.chart?.options?.scales?.y?.title?.text ?? t('gammaCpsAxis'));
                 gammaChart.ctx.setAttribute("role", "img");
@@ -696,7 +705,7 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                 type: 'line',
                 destroyAfterMutation: false,
                 refreshRate: 0,
-                options: {
+                options: applyChartThemeToOptions({
                     scales: {
                         x: buildEventTimeScaleOptions(
                             props.eventData?.startTime,
@@ -712,12 +721,13 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
                             ticks: {stepSize: 1}
                         }
                     }
-                }
+                }, paletteModeRef.current)
             });
 
             patchChartViewMultiCurveSync(neutronChart, true, (count) => {
                 setNeutronSampleCount((prev) => (count > prev ? count : prev));
             });
+            syncChartInstanceTheme(neutronChart, paletteModeRef.current);
             if (neutronChart.ctx) {
                 const axisText = String(neutronChart.chart?.options?.scales?.y?.title?.text ?? t('neutronCpsAxis'));
                 neutronChart.ctx.setAttribute("role", "img");
@@ -745,6 +755,11 @@ export default function ChartTimeHighlight(props: ChartInterceptProps) {
         }, 0);
         return () => window.clearTimeout(timerId);
     }, [chartViews, isPreviewMode, previewChannel, toggleView]);
+
+    useEffect(() => {
+        totalChartViewsRef.current.forEach((view) => syncChartInstanceTheme(view, paletteMode));
+        detectorChartViewsRef.current.forEach((view) => syncChartInstanceTheme(view, paletteMode));
+    }, [paletteMode]);
 
     const handleToggle = (event: React.MouseEvent<HTMLElement>, newView: string | null) => {
         if (newView) setToggleView(newView);

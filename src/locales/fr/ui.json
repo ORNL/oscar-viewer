@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "Onduleur en ligne",
   "healthPostureUpsOnBattery": "Onduleur sur batterie",
   "healthPostureUpsUnconfigured": "Onduleur non configuré",
-  "healthPostureDiskPct": "Disque {pct}%",
+  "healthPostureDiskPct": "Disque d'archive {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inodes {pct}%",
   "healthFilterNeedsAttention": "À surveiller",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "Historique des passages et défauts de la voie sélectionnée",
   "widgetDescSubsystemMaintenance": "Alertes sous-systèmes et tickets de maintenance actifs",
   "widgetDescSystemStatus": "Grille d'état en direct de toutes les voies actives",
-  "widgetDescVideo": "Flux vidéo en direct pour la voie sélectionnée"
+  "widgetDescVideo": "Flux vidéo en direct pour la voie sélectionnée",
+  "healthPostureFleetHost": "{count} hôte",
+  "exportSupportBundle": "Exporter le pack de support",
+  "supportBundleExportSuccess": "Pack de support exporté ({file}).",
+  "supportBundleExportFallback": "Pack de support exporté avec les diagnostics du navigateur uniquement ({file}).",
+  "supportBundleExportError": "Impossible d'exporter le pack de support.",
+  "appearanceTheme": "Apparence",
+  "themeModeSystem": "Système",
+  "themeModeLight": "Clair",
+  "themeModeDark": "Sombre",
+  "themeModeSystemCurrent": "Suit le système ({mode})"
 }

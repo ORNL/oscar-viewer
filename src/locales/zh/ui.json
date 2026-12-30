@@ -1042,7 +1042,7 @@
   "healthPostureUpsOnline": "UPS 在线",
   "healthPostureUpsOnBattery": "UPS 电池供电",
   "healthPostureUpsUnconfigured": "UPS 未配置",
-  "healthPostureDiskPct": "磁盘 {pct}%",
+  "healthPostureDiskPct": "归档磁盘 {pct}%",
   "healthPostureNtpMs": "NTP {ms} ms",
   "healthPostureInodesPct": "Inode {pct}%",
   "healthFilterNeedsAttention": "需要关注",
@@ -1643,5 +1643,15 @@
   "widgetDescStatusTable": "选定通道的通行与故障历史记录",
   "widgetDescSubsystemMaintenance": "活动维护工单与子系统告警",
   "widgetDescSystemStatus": "所有活动通道的多通道实时状态网格",
-  "widgetDescVideo": "选定通道的实时摄像机视频画面"
+  "widgetDescVideo": "选定通道的实时摄像机视频画面",
+  "healthPostureFleetHost": "{count} 台主机",
+  "exportSupportBundle": "导出支持诊断包",
+  "supportBundleExportSuccess": "支持诊断包已导出（{file}）。",
+  "supportBundleExportFallback": "已仅导出前端诊断支持包（{file}）。",
+  "supportBundleExportError": "无法导出支持诊断包。",
+  "appearanceTheme": "外观主题",
+  "themeModeSystem": "跟随系统",
+  "themeModeLight": "浅色",
+  "themeModeDark": "深色",
+  "themeModeSystemCurrent": "当前跟随系统（{mode}）"
 }
