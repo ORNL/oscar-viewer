@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.6",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.7",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Instalación de campo, CLI de mantenimiento, consola tty1 y paridad del Imager",
+        "subtitle": "Perfecciona la consola tty1 de 80×24, los comandos de mantenimiento sin root ni TTY, los diálogos en 11 idiomas/RTL de OSCAR Imager y las guías de instalación de campo.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "Consola 80×24, mejoras de CLI Día 2, OSCAR Imager en 11 idiomas y paridad documental",
+            "summary": "Ajusta la consola local tty1 a pantallas estándar de 80×24 sin recortes, permite ejecutar oscar.sh --help y verify-bundle.sh --help sin permisos root ni bloqueos fuera de TTY, corrige los códigos de salida de ayuda y la validación estricta GNU SHA256SUMS en oscar-ctl, mejora los avisos sin root de os-patch, pule el diseño en 11 idiomas/RTL y el modal BIOS de OSCAR Imager, y sincroniza los nombres reales de paquetes, la referencia CLI y las comprobaciones automáticas de versión.",
+            "routeLabel": "Abrir Salud del Host y Energía"
+          }
+        }
+      },
       "4.6.6": {
         "title": "OSCAR 4.6.6 (Empanada) — Excelencia en UX Operativa, Informes, Modo Oscuro, Accesibilidad y RTL",
         "subtitle": "Corrige los 5 defectos operativos P0 de primera línea y administración, añade cambio de tema Claro/Oscuro/Sistema en gráficos e inicio de sesión, perfecciona informes PDF y mapas desconectados, y mejora el uso en portátiles, teclado y RTL en 11 idiomas.",

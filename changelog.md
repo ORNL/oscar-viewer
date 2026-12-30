@@ -1,3 +1,9 @@
+## 4.6.7 (2026-12-30)
+
+### Field Install, Day-2 Maintenance CLI, `tty1` Console, OSCAR Imager & Documentation Parity
+- Synchronizes OSCAR Viewer package metadata (`4.6.7`), `WhatsNewCatalog`, and all 11 localized `help.json` Operator Quick Guide & What's New packs (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`) with **OSCAR 4.6.7 (Empanada)**:
+  - Highlights `80×24` `tty1` Headless Appliance Console fit, root-free/non-TTY `oscar.sh --help` and `verify-bundle.sh --help`, `oscar-ctl` `flag.ErrHelp` & strict GNU `SHA256SUMS` validation, clean non-root `os-patch` errors, 11-language/RTL OSCAR Imager & BIOS modal polish, and synchronized field-setup guides and automated release-version guards.
+
 ## 4.6.6 (2026-12-30)
 
 ### Operational UX, Report Quality, Dark Mode, Accessibility & i18n/RTL Excellence

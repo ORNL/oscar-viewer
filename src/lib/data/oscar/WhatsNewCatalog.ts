@@ -10,7 +10,7 @@ import {
     getLoadedUiPack,
 } from '@/lib/i18n/localeLoader';
 
-export const CURRENT_WHATS_NEW_RELEASE_ID = '4.6.6';
+export const CURRENT_WHATS_NEW_RELEASE_ID = '4.6.7';
 export const OSCAR_LAST_SEEN_RELEASE_KEY = 'oscar.ui.lastSeenReleaseVersion.v1';
 export const OSCAR_OPEN_WHATS_NEW_EVENT = 'oscar:open-help-whats-new';
 
@@ -141,6 +141,20 @@ function makePackItem(
 }
 
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+    {
+        version: '4.6.7',
+        codename: 'Empanada',
+        titles: localizedFromReleaseField('4.6.7', 'title'),
+        subtitles: localizedFromReleaseField('4.6.7', 'subtitle'),
+        items: [
+            makePackItem('4.6.7', 'field-install-maintenance-and-doc-parity', 'all', {
+                helpTab: 3,
+                route: '/health?tab=infrastructure',
+                hasRouteLabel: true,
+                videoGuideSlug: '31-bare-metal-autoinstall-usb-creator',
+            }),
+        ],
+    },
     {
         version: '4.6.6',
         codename: 'Empanada',
