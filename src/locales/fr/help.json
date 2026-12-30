@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.6",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.7",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Installation terrain, CLI de maintenance, console tty1 et parité Imager",
+        "subtitle": "Optimise la console tty1 80×24, l'exécution CLI sans root ni TTY, les dialogues 11 langues/RTL d'OSCAR Imager et la documentation de déploiement terrain.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "Console 80×24, durcissement CLI Jour 2, Imager 11 langues et cohérence documentaire",
+            "summary": "Adapte la console matérielle tty1 au format standard 80×24 sans troncature, rend oscar.sh --help et verify-bundle.sh --help utilisables sans root ni blocage hors TTY, corrige les codes de sortie d'aide et la vérification stricte GNU SHA256SUMS dans oscar-ctl, clarifie les erreurs non-root d'os-patch, affine la mise en page 11 langues/RTL et la fenêtre BIOS d'OSCAR Imager, et synchronise les noms de fichiers distribués, la table CLI et les contrôles automatisés de version.",
+            "routeLabel": "Ouvrir Santé de l'Hôte et Alimentation"
+          }
+        }
+      },
       "4.6.6": {
         "title": "OSCAR 4.6.6 (Empanada) — Excellence UX Opérationnelle, Rapports PDF, Mode Sombre, A11y & RTL",
         "subtitle": "Corrige les 5 anomalies P0 opérationnelles et d'administration, ajoute le sélecteur de thème Système/Clair/Sombre sur les graphiques et /login, perfectionne les rapports PDF et cartes hors ligne, et améliore l'ergonomie sur portable, au clavier et en RTL.",

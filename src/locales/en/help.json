@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.6 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.7 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.7": {
+        "title": "OSCAR 4.6.7 (Empanada) — Field Install, Day-2 Maintenance CLI, tty1 Console & Imager Parity",
+        "subtitle": "Polishes 80×24 bare-metal tty1 consoles, root-free and non-TTY maintenance CLI workflows, 11-language/RTL OSCAR Imager dialogs, and field installation documentation.",
+        "items": {
+          "field-install-maintenance-and-doc-parity": {
+            "title": "80×24 Appliance Console, Day-2 CLI Hardening, 11-Language Imager & Doc Parity",
+            "summary": "Fits the bare-metal tty1 Headless Appliance Console cleanly inside standard 80×24 displays, makes oscar.sh --help and verify-bundle.sh --help work root-free without hanging in non-TTY shells, fixes oscar-ctl help exit codes and strict GNU SHA256SUMS checks, clarifies non-root os-patch guidance, refines 11-language/RTL OSCAR Imager layouts and the BIOS modal, and synchronizes shipped Imager filenames, CLI references, and automated release-version checks.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
       "4.6.6": {
         "title": "OSCAR 4.6.6 (Empanada) — Operational UX, Report Quality, Dark Mode, A11y & RTL Excellence",
         "subtitle": "Resolves all 5 frontline and admin P0 operational defects, adds in-app Light/Dark/System theme switching across charts and login, refines PDF reports and air-gapped maps, and improves laptop, keyboard, and 11-language RTL usability.",
