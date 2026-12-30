@@ -754,7 +754,7 @@
       "closeVideoLabel": "关闭视频",
       "captionsNote": "1080p H.264 · 内置 11 种语言同步隐藏字幕 (.vtt)（English、Español、Français、Ελληνικά）；点击播放前不加载任何视频数据。",
       "localCatalogCardTitle": "内置操作视频指南 (/video-guides/index.html)",
-      "localCatalogCardDesc": "内置于 OSCAR 中的 42 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
+      "localCatalogCardDesc": "内置于 OSCAR 中的 44 个高压缩 1080p 工作流录屏（每个 < 2 分钟，总计约 105 MiB），专为离线及气隙工作站打造，并配备同步隐藏字幕。",
       "openLocalCatalogButtonLabel": "打开本地视频指南页面",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides（GitHub）",
       "inAppCatalogHeading": "在线浏览并内嵌播放全部 44 个工作流视频指南",

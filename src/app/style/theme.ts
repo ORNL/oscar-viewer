@@ -127,13 +127,16 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
       MuiAppBar: {
         styleOverrides: {
           root: {
-            "& .MuiButtonBase-root:focus-visible, & .MuiIconButton-root:focus-visible, & .MuiButton-root:focus-visible, & a:focus-visible": {
-              outline: "2px solid #ffffff",
+            "& .MuiButtonBase-root:focus-visible, & .MuiIconButton-root:focus-visible, & .MuiButton-root:focus-visible, & a:focus-visible, & .MuiSelect-select:focus-visible, & [role='combobox']:focus-visible": {
+              outline: isDark ? "2px solid #ffffff" : "2px solid #1565c0",
               outlineOffset: "2px",
-              boxShadow: "0 0 0 4px rgba(15, 23, 42, 0.45)",
+              borderRadius: "4px",
+              boxShadow: isDark
+                ? "0 0 0 4px rgba(15, 23, 42, 0.55)"
+                : "0 0 0 4px rgba(21, 101, 192, 0.22)",
             },
             "@media (forced-colors: active)": {
-              "& .MuiButtonBase-root:focus-visible, & a:focus-visible": {
+              "& .MuiButtonBase-root:focus-visible, & a:focus-visible, & .MuiSelect-select:focus-visible, & [role='combobox']:focus-visible": {
                 outline: "2px solid Highlight",
                 boxShadow: "none",
               },
@@ -168,6 +171,13 @@ export const getTheme = (mode: PaletteMode, direction: Direction = "ltr") => {
       },
       MuiSelect: {
         styleOverrides: {
+          select: {
+            "&:focus-visible": {
+              outline: isDark ? "2px solid #90caf9" : "2px solid #1565c0",
+              outlineOffset: "2px",
+              borderRadius: "4px",
+            },
+          },
           root: {
             variants: [
               {

@@ -840,7 +840,7 @@ export default function HelpDialog({
                                     variant="outlined"
                                     sx={{ p: 1.5, flex: '1 1 220px' }}
                                 >
-                                    <Chip label={format.title} size="small" color="primary" sx={{ mb: 0.75 }} />
+                                    <Chip label={renderTextWithIconsAndCode(format.title)} size="small" color="primary" sx={{ mb: 0.75 }} />
                                     <Typography variant="body2" sx={{
                                         color: "text.secondary"
                                     }}>
@@ -1150,7 +1150,7 @@ export default function HelpDialog({
                                 <Typography variant="subtitle2" sx={{
                                     fontWeight: 700
                                 }}>
-                                    {content.supportBundleTitle}
+                                    {renderTextWithIconsAndCode(content.supportBundleTitle)}
                                 </Typography>
                                 <Typography variant="body2" sx={{
                                     color: "text.secondary"

@@ -30,7 +30,8 @@ import {
 } from "@/lib/data/oscar/adjudication/EmlMetadata";
 import {parseAdjudicationProvenance} from "@/lib/data/oscar/adjudication/AdjudicationMetadata";
 import ControlStreamFilter from "osh-js/source/core/consysapi/controlstream/ControlStreamFilter";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {useLanguage} from "@/app/contexts/LanguageContext";
 import {INode} from "@/lib/data/osh/Node";
 import {EventType} from "osh-js/source/core/event/EventType";
@@ -833,7 +834,25 @@ export default function AdjudicationLog(props: {
                 maxWidth="sm"
                 fullWidth
             >
-                <DialogTitle>{t('feedback')}</DialogTitle>
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                        pr: 1.5,
+                    }}
+                >
+                    <span>{t('feedback')}</span>
+                    <IconButton
+                        size="small"
+                        onClick={() => setFeedbackDialog({ open: false, text: "" })}
+                        aria-label={t('close')}
+                        data-testid="adjudication-feedback-dialog-close"
+                    >
+                        <CloseRoundedIcon fontSize="small" aria-hidden="true" />
+                    </IconButton>
+                </DialogTitle>
                 <DialogContent>
                     <Typography sx={{
                         whiteSpace: "pre-wrap"

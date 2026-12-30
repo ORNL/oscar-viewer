@@ -754,7 +754,7 @@
       "closeVideoLabel": "Cerrar vídeo",
       "captionsNote": "1080p H.264 · incluye subtítulos sincronizados (.vtt) en 11 idiomas (English, Español, Français, Ελληνικά); no descarga datos hasta reproducir.",
       "localCatalogCardTitle": "Videoguías prácticas integradas (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 grabaciones cortas en 1080p (< 2 min cada una, ~109 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.",
+      "localCatalogCardDesc": "44 grabaciones cortas en 1080p (< 2 min cada una, ~109 MiB en total) integradas localmente en OSCAR para estaciones sin conexión o aisladas, con subtítulos sincronizados.",
       "openLocalCatalogButtonLabel": "Abrir catálogo local de videoguías",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Explorar y reproducir las 44 videoguías aquí mismo",

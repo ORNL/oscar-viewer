@@ -754,7 +754,7 @@
       "closeVideoLabel": "Fermer la vidéo",
       "captionsNote": "1080p H.264 · sous-titres synchronisés (.vtt) inclus en 11 langues (English, Español, Français, Ελληνικά) ; aucune donnée chargée avant lecture.",
       "localCatalogCardTitle": "Guides vidéo pratiques intégrés (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 courtes captures 1080p (< 2 min chacune, ~105 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.",
+      "localCatalogCardDesc": "44 courtes captures 1080p (< 2 min chacune, ~105 Mio au total) embarquées localement dans OSCAR pour les postes hors ligne ou isolés, avec sous-titres synchronisés.",
       "openLocalCatalogButtonLabel": "Ouvrir la page locale des guides vidéo",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Parcourir et lire les 44 guides vidéo intégrés",

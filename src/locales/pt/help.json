@@ -754,7 +754,7 @@
       "closeVideoLabel": "Fechar vídeo",
       "captionsNote": "1080p H.264 · legendas ocultas sincronizadas (.vtt) em 11 idiomas (English, Español, Français, Ελληνικά) incluídas; zero dados carregados até a reprodução.",
       "localCatalogCardTitle": "Guias em Vídeo Práticos Integrados (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~109 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
+      "localCatalogCardDesc": "44 gravações de tela de fluxo de trabalho compactadas em 1080p (< 2 min cada, ~109 MiB no total) incluídas diretamente no OSCAR para estações offline e isoladas, com legendas ocultas sincronizadas.",
       "openLocalCatalogButtonLabel": "Abrir Página Local de Guias em Vídeo",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Navegar e Reproduzir Todos os 44 Guias em Vídeo no Aplicativo",

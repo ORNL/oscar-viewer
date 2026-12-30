@@ -218,7 +218,11 @@ export default function HostAdminSystemLogsCard({
             id={`${idPrefix}-sec-host`}
             testId="host-admin-host-section"
             title={t('hostAdminHostSectionTitle')}
-            description={t('hostAdminHostSectionDesc')}
+            description={
+                showLinuxOsPatch
+                    ? `${t('hostAdminHostSectionDesc')} · ${t('hostAdminOsPatchTitle')}`
+                    : t('hostAdminHostSectionDesc')
+            }
             icon={<TerminalRoundedIcon color="primary" fontSize="small" aria-hidden="true" />}
             expanded={expanded}
             onToggle={onToggle}

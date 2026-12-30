@@ -754,7 +754,7 @@
       "closeVideoLabel": "Close video",
       "captionsNote": "1080p H.264 · synchronized closed captions (.vtt) in all 11 supported languages included; zero data loaded until played.",
       "localCatalogCardTitle": "Built-In How-To Video Guides (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
+      "localCatalogCardDesc": "44 compressed 1080p workflow screen recordings (< 2 min each, ~109 MiB total) bundled directly inside OSCAR for offline and air-gapped workstations, with synchronized closed captions.",
       "openLocalCatalogButtonLabel": "Open Local Video Guide Page",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "Browse & Play All 44 Workflow Video Guides Inline",

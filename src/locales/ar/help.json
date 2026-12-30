@@ -754,7 +754,7 @@
       "closeVideoLabel": "إغلاق الفيديو",
       "captionsNote": "دقة 1080p بترميز H.264 · يتضمّن ترجمة نصية متزامنة (.vtt) بأربع لغات (English, Español, Français, Ελληνικά)؛ لا يتم تحميل أي بيانات إلا عند التشغيل.",
       "localCatalogCardTitle": "أدلة الفيديو الإرشادية المدمجة (/video-guides/index.html)",
-      "localCatalogCardDesc": "42 تسجيلاً مضغوطاً للشاشة بدقة 1080p لسير العمل (أقل من دقيقتين لكل فيديو، بإجمالي ~109 MiB) مدمجة مباشرةً داخل OSCAR لمحطات العمل غير المتصلة والمعزولة شبكياً، مع ترجمة نصية متزامنة.",
+      "localCatalogCardDesc": "44 تسجيلاً مضغوطاً للشاشة بدقة 1080p لسير العمل (أقل من دقيقتين لكل فيديو، بإجمالي ~109 MiB) مدمجة مباشرةً داخل OSCAR لمحطات العمل غير المتصلة والمعزولة شبكياً، مع ترجمة نصية متزامنة.",
       "openLocalCatalogButtonLabel": "فتح صفحة أدلة الفيديو المحلية",
       "openGithubCatalogButtonLabel": "ORNL/oscar-video-guides (GitHub)",
       "inAppCatalogHeading": "تصفّح وشغّل جميع أدلة فيديو سير العمل الـ 44 مباشرةً هنا",

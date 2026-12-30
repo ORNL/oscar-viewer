@@ -1113,8 +1113,10 @@ export default function UsbBackupManager({
                         </Typography>
 
                         {(status?.candidateDrives.length || 0) === 0 ? (
-                            <Alert severity="warning" sx={{ mb: 1 }}>
-                                {copy.noCandidateDrives}
+                            <Alert severity={status?.agentActive ? "warning" : "info"} sx={{ mb: 1 }}>
+                                {status?.agentActive
+                                    ? copy.noCandidateDrives
+                                    : (copy.watcherInactiveDisabledHint || 'Host USB backup watcher is not active.')}
                             </Alert>
                         ) : (
                             <Stack spacing={2}>

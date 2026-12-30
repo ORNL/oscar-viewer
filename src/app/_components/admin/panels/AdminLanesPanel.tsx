@@ -855,7 +855,7 @@ export default function AdminLanesPanel({
                                                 size="small"
                                                 variant="outlined"
                                                 startIcon={<CampaignRoundedIcon fontSize="small" aria-hidden="true" />}
-                                                onClick={() => setWebRelayLane(lane.uniqueID || lane.name)}
+                                                onClick={() => setWebRelayLane(lane.name || lane.uniqueID)}
                                                 disabled={busy}
                                                 data-testid={`admin-lane-webrelay-${lane.id}`}
                                             >

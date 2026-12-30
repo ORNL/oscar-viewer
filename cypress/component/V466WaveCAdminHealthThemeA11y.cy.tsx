@@ -43,6 +43,7 @@ import {getDefaultSopPack} from "@/lib/data/oscar/DefaultSopPack";
 import {TRAINING_COACH_UI} from "@/lib/data/oscar/TrainingCurriculum";
 import type {AlarmTransferPayload} from "@/lib/data/oscar/AlarmQrTransfer";
 import HealthPage from "@/app/health/page";
+import NationalDatePicker from "@/app/_components/national/NationalDatePicker";
 import laneReducer, {setLaneMap} from "@/lib/state/OSCARLaneSlice";
 
 describe("OSCAR v4.6.6 Wave C — Admin, Health, Theme, Charts, A11y & RTL Excellence", () => {
@@ -872,5 +873,70 @@ describe("OSCAR v4.6.6 Wave C — Admin, Health, Theme, Charts, A11y & RTL Excel
         expect(darkOpts.plugins.title.color).to.equal(getOscarChartPalette("dark").text);
         expect(darkOpts.scales.x.ticks.color).to.equal(getOscarChartPalette("dark").mutedText);
         expect(darkOpts.scales.x.grid.color).to.equal(getOscarChartPalette("dark").grid);
+    });
+
+    it("Gate B polish: LaneWebRelayDialog pre-selects Lane50 from short suffix 'lane-50' and NationalDatePicker emits zero-second defaults on mount", () => {
+        cy.intercept("GET", "**/sensorhub/oscar/webrelay/status*", {
+            statusCode: 200,
+            body: {
+                lanes: [
+                    {
+                        laneUid: "urn:osh:system:lane:lane-01",
+                        laneName: "Lane01",
+                        enabled: true,
+                        mode: "AUTO",
+                        host: "127.0.0.1",
+                        port: 80,
+                        online: false,
+                    },
+                    {
+                        laneUid: "urn:osh:system:lane:lane-50",
+                        laneName: "Lane50",
+                        enabled: false,
+                        mode: "AUTO",
+                        host: "",
+                        port: 80,
+                        online: false,
+                    },
+                ],
+            },
+        }).as("webRelayMultiLane");
+
+        cy.mount(
+            <ThemeProvider theme={getTheme("light")}>
+                <LanguageProvider>
+                    <LaneWebRelayDialog
+                        open
+                        initialLaneNameOrUid="lane-50"
+                        onClose={cy.stub()}
+                        onUpdated={cy.stub()}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        cy.wait("@webRelayMultiLane");
+        cy.get("dialog.lane-webrelay-dialog").should("have.attr", "open");
+        cy.get("dialog.lane-webrelay-dialog select").first().should("have.value", "urn:osh:system:lane:lane-50");
+
+        const emittedStarts: string[] = [];
+        const emittedEnds: string[] = [];
+        cy.mount(
+            <ThemeProvider theme={getTheme("light")}>
+                <LanguageProvider>
+                    <NationalDatePicker
+                        onCustomStartChange={(v) => emittedStarts.push(v)}
+                        onCustomEndChange={(v) => emittedEnds.push(v)}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+
+        cy.wrap(null).should(() => {
+            expect(emittedStarts.length).to.be.greaterThan(0);
+            expect(emittedEnds.length).to.be.greaterThan(0);
+            expect(emittedStarts[0]).to.match(/:00\.000Z$/);
+            expect(emittedEnds[0]).to.match(/:00\.000Z$/);
+        });
     });
 });

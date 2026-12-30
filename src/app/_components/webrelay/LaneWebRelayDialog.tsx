@@ -118,11 +118,11 @@ export default function LaneWebRelayDialog({
             }
             const needle = (preferredUidOrName ?? '').trim().toLowerCase();
             const matched = needle
-                ? nextLanes.find(
-                      (l) =>
-                          l.laneUid.toLowerCase() === needle ||
-                          l.laneName.toLowerCase() === needle
-                  )
+                ? nextLanes.find((l) => {
+                      const uid = l.laneUid.toLowerCase();
+                      const name = l.laneName.toLowerCase();
+                      return uid === needle || uid.endsWith(`:${needle}`) || name === needle;
+                  })
                 : undefined;
             const chosen = matched ?? nextLanes[0];
             setSelectedLaneUid(chosen.laneUid);
