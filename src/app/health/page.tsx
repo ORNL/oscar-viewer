@@ -86,11 +86,6 @@ import {
     type UpsPowerStatus,
 } from "@/lib/data/oscar/UpsStatusApi";
 import {
-    fetchLaneWebRelayStatusSafe,
-    type LaneWebRelayStatusEntry,
-} from "@/lib/data/oscar/WebRelayApi";
-import {
-    OSCAR_SANDBOX_LANES_EVENT,
     OSCAR_SANDBOX_TELEMETRY_EVENT,
 } from "@/lib/data/oscar/TrainingSandboxApi";
 import type {DiagnosticSeverity} from "@/lib/data/oscar/SubsystemDiagnosticsApi";
@@ -207,14 +202,31 @@ export default function HealthPage() {
     const contextSession = dataSourceCtx?.currentSession ?? null;
     const tabIdPrefix = useId();
 
-    const {lanes, isLoading, thresholdMinutes} = useLaneHealth();
     const [now, setNow] = useState(Date.now());
     const [cachedSession, setCachedSession] = useState<OscarSessionInfo | null>(() => getCachedSessionInfo());
     const effectiveSession = cachedSession ?? contextSession;
-    const [isAdminOverride, setIsAdminOverride] = useState(false);
+    const sessionIsAdmin = Boolean(effectiveSession?.isAdmin);
+    const webRelayLabels = useMemo(
+        () => ({
+            primary: t("webrelayChipPrimary"),
+            ancillary: t("webrelayChipAncillary"),
+        }),
+        [t],
+    );
+    const {
+        lanes,
+        isLoading,
+        thresholdMinutes,
+        webRelayByLane,
+        applyWebRelayEntries,
+        webRelayIsAdmin,
+    } = useLaneHealth({
+        pollWebRelaysForAdmin: sessionIsAdmin,
+        webRelayLabels,
+    });
 
-    const isAdmin = Boolean(effectiveSession?.isAdmin || isAdminOverride);
-    const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || isAdminOverride);
+    const isAdmin = Boolean(sessionIsAdmin || webRelayIsAdmin);
+    const canAcknowledge = Boolean(effectiveSession?.isAdmin || effectiveSession?.canAdjudicate || webRelayIsAdmin);
     const hasSession = Boolean(effectiveSession);
 
     const nextTabParam = nextSearchParams?.get("tab") ?? null;
@@ -226,7 +238,6 @@ export default function HealthPage() {
     const [issuesLaneFilter, setIssuesLaneFilter] = useState<string | null>(null);
     const [includeDismissed, setIncludeDismissed] = useState(false);
 
-    const [webRelayByLane, setWebRelayByLane] = useState<Map<string, LaneWebRelayStatusEntry>>(new Map());
     const [webRelayDialogOpen, setWebRelayDialogOpen] = useState(false);
     const [webRelayDialogLane, setWebRelayDialogLane] = useState<string | undefined>(undefined);
     const [fleetBenchmarkExpanded, setFleetBenchmarkExpanded] = useState(false);
@@ -410,82 +421,9 @@ export default function HealthPage() {
         });
     }, []);
 
-    const applyWebRelayEntries = useCallback((entries: LaneWebRelayStatusEntry[]) => {
-        const next = new Map<string, LaneWebRelayStatusEntry>();
-        for (const entry of entries) {
-            if (entry.laneName) {
-                next.set(entry.laneName, entry);
-            }
-        }
-        setWebRelayByLane(next);
-    }, []);
-
-    const anyLaneHasWebRelayKeyword = useMemo(
-        () => lanes.some((lane) => Boolean(lane.webRelayConfigured)),
-        [lanes],
-    );
-
-    useEffect(() => {
-        if (!isAdmin && !anyLaneHasWebRelayKeyword) {
-            return;
-        }
-        let active = true;
-        const controller = new AbortController();
-        const pollWebRelays = async () => {
-            const payload = await fetchLaneWebRelayStatusSafe({signal: controller.signal});
-            if (!active || !payload) return;
-            if (payload.isAdmin) {
-                setIsAdminOverride(true);
-            }
-            applyWebRelayEntries(payload.lanes ?? []);
-        };
-        void pollWebRelays();
-        const interval = window.setInterval(() => {
-            void pollWebRelays();
-        }, 30_000);
-        const onSandboxMutated = () => {
-            void pollWebRelays();
-        };
-        window.addEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxMutated);
-        window.addEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onSandboxMutated);
-        return () => {
-            active = false;
-            controller.abort();
-            window.clearInterval(interval);
-            window.removeEventListener(OSCAR_SANDBOX_LANES_EVENT, onSandboxMutated);
-            window.removeEventListener(OSCAR_SANDBOX_TELEMETRY_EVENT, onSandboxMutated);
-        };
-    }, [anyLaneHasWebRelayKeyword, applyWebRelayEntries, isAdmin]);
-
-    const mergedLanes = useMemo(() => {
-        if (webRelayByLane.size === 0) return lanes;
-        return lanes.map((lane) => {
-            const wr = webRelayByLane.get(lane.laneName);
-            if (!wr || !wr.enabled) return lane;
-            const chips: ComponentHealth[] = [
-                {
-                    id: `${lane.laneName}-webrelay-primary`,
-                    label: `${t("webrelayChipPrimary")} (${wr.mode})`,
-                    state: wr.primaryOnline ? "online" : "offline",
-                },
-            ];
-            if (wr.ancillaryEnabled) {
-                chips.push({
-                    id: `${lane.laneName}-webrelay-ancillary`,
-                    label: t("webrelayChipAncillary"),
-                    state: wr.ancillaryOnline ? "online" : "offline",
-                });
-            }
-            return {
-                ...lane,
-                webRelays: chips,
-            };
-        });
-    }, [lanes, t, webRelayByLane]);
-
     const laneRows = useMemo(
-        () => deriveLaneHealthRows(mergedLanes, now, thresholdMinutes),
-        [mergedLanes, now, thresholdMinutes],
+        () => deriveLaneHealthRows(lanes, now, thresholdMinutes),
+        [lanes, now, thresholdMinutes],
     );
     const summary = useMemo(() => summarizeLaneHealth(laneRows), [laneRows]);
 

@@ -99,12 +99,21 @@ export default function AddWidgetDialog({pageId, open, onClose}: AddWidgetDialog
                                     data-testid={`add-widget-${type}`}
                                 >
                                     <CardContent>
-                                        <Stack spacing={1} sx={{
+                                        <Stack spacing={0.75} sx={{
                                             alignItems: "center"
                                         }}>
                                             {entry.icon}
-                                            <Typography variant="body2" align="center">
+                                            <Typography variant="body2" align="center" sx={{fontWeight: 600}}>
                                                 {widgetLabel}
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                align="center"
+                                                color="text.secondary"
+                                                sx={{lineHeight: 1.3}}
+                                                data-testid={`add-widget-desc-${type}`}
+                                            >
+                                                {t(entry.descriptionKey)}
                                             </Typography>
                                             {cap !== undefined && (
                                                 <Chip

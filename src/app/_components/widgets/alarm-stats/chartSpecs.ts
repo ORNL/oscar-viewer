@@ -29,12 +29,66 @@ function bucketLabel(t: number, bucketMs: number): string {
     return new Intl.DateTimeFormat(locale, {hour: '2-digit', minute: '2-digit'}).format(d);
 }
 
-/** Compact duration label for axis ticks and histogram bin edges ("30s", "5m", "1h"). */
+/** Compact duration label for histogram bin edges ("30s", "5m", "1h"). */
 function shortDuration(seconds: number): string {
     if (seconds < 60) return `${Math.round(seconds)}s`;
     if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
     const h = seconds / 3600;
     return `${Number.isInteger(h) ? h : h.toFixed(1)}h`;
+}
+
+/**
+ * Formats a numeric duration axis tick without collapsing sub-second or sub-minute
+ * steps into duplicate labels (e.g., avoids repeating "1s, 1s, 0s" on short-duration axes).
+ */
+export function formatDurationAxisTick(
+    seconds: number,
+    scaleTicks?: ReadonlyArray<{value?: number}>,
+): string {
+    if (!Number.isFinite(seconds)) return '';
+    if (seconds <= 0) return '0s';
+
+    let minStep = Infinity;
+    if (Array.isArray(scaleTicks) && scaleTicks.length >= 2) {
+        for (let i = 1; i < scaleTicks.length; i++) {
+            const prev = Number(scaleTicks[i - 1]?.value);
+            const curr = Number(scaleTicks[i]?.value);
+            const diff = Math.abs(curr - prev);
+            if (Number.isFinite(diff) && diff > 1e-9 && diff < minStep) {
+                minStep = diff;
+            }
+        }
+    }
+
+    if (seconds < 60) {
+        if (Math.abs(seconds - Math.round(seconds)) < 1e-6) {
+            return `${Math.round(seconds)}s`;
+        }
+        const decimals = minStep < 0.1 ? 2 : 1;
+        return `${Number(seconds.toFixed(decimals))}s`;
+    }
+    if (seconds < 3600) {
+        const wholeMinutes = Math.floor(seconds / 60);
+        const remSec = Math.round(seconds % 60);
+        if (minStep < 60 && remSec > 0 && remSec < 60) {
+            return `${wholeMinutes}m ${remSec}s`;
+        }
+        return `${Math.round(seconds / 60)}m`;
+    }
+    const h = seconds / 3600;
+    return `${Number.isInteger(h) ? h : Number(h.toFixed(1))}h`;
+}
+
+function buildDurationTickCallback() {
+    return (v: any, index?: number, ticks?: Array<{value?: number}>) => {
+        const num = Number(v);
+        const label = formatDurationAxisTick(num, ticks);
+        if (typeof index === 'number' && index > 0 && Array.isArray(ticks)) {
+            const prevLabel = formatDurationAxisTick(Number(ticks[index - 1]?.value), ticks);
+            if (label === prevLabel) return '';
+        }
+        return label;
+    };
 }
 
 function binLabel(bins: number[], index: number): string {
@@ -228,7 +282,10 @@ export function buildAdjTrendSpec(snapshot: AlarmStatsSnapshot, theme: Theme, t:
                 x: axis(theme, {ticks: {maxTicksLimit: 8, maxRotation: 0, autoSkip: true}}),
                 y: axis(theme, {
                     beginAtZero: true,
-                    ticks: {callback: (v: any) => (Number(v) === 0 ? '0s' : shortDuration(Number(v)))},
+                    ticks: {
+                        maxTicksLimit: 6,
+                        callback: buildDurationTickCallback(),
+                    },
                 }),
             },
         },
@@ -280,7 +337,7 @@ export function buildLaneComparisonSpec(
     const tickCallback = isPercent
         ? (v: any) => `${Number(v).toFixed(0)}%`
         : isDuration
-            ? (v: any) => formatDuration(Number(v))
+            ? buildDurationTickCallback()
             : undefined;
 
     return {

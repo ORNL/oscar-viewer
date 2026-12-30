@@ -431,6 +431,7 @@ export default function AdjudicationLog(props: {
     shouldFetch?: boolean;
     onFetchComplete?: () => void;
     onAdjudicationsChange?: (entries: AdjudicationData[]) => void;
+    onLoadingChange?: (loading: boolean) => void;
 }) {
     const { language, t } = useLanguage();
     const dataGridLocaleText = useDataGridLocaleText(language);
@@ -498,8 +499,8 @@ export default function AdjudicationLog(props: {
         {
             field: 'feedback',
             headerName: t('feedback'),
-            minWidth: 120,
-            flex: 1,
+            minWidth: 200,
+            flex: 1.8,
             type: 'string',
             renderCell: (params) => {
                 const {cleanText, provenance} = parseAdjudicationProvenance(params.value);
@@ -528,8 +529,9 @@ export default function AdjudicationLog(props: {
                             alignItems: "center",
                             flexWrap: "wrap",
                             whiteSpace: "normal",
-                            wordWrap: "break-word",
-                            py: 0.5
+                            overflowWrap: "anywhere",
+                            lineHeight: 1.35,
+                            py: 0.75,
                         }}>
                         {bulkChipLabel && (
                             <Chip
@@ -541,17 +543,22 @@ export default function AdjudicationLog(props: {
                                 sx={{ height: 20, fontSize: "0.7rem" }}
                             />
                         )}
-                        <span>
+                        <Box component="span" sx={{ whiteSpace: "normal", overflowWrap: "anywhere" }}>
                             {truncated}
                             {(summaryText.length > maxLength || emlMetadata !== null) && (
-                                <button
-                                    className="no-print oscar-inline-link"
-                                    onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
-                                >
-                                    {t('readMore')}
-                                </button>
+                                <>
+                                    {" "}
+                                    <button
+                                        type="button"
+                                        className="no-print oscar-inline-link"
+                                        style={{ marginInlineStart: 2, whiteSpace: "nowrap" }}
+                                        onClick={() => setFeedbackDialog({ open: true, text: dialogText })}
+                                    >
+                                        {t('readMore')}
+                                    </button>
+                                </>
                             )}
-                        </span>
+                        </Box>
                     </Stack>
                 );
             }
@@ -667,14 +674,28 @@ export default function AdjudicationLog(props: {
         if (!isStopped()) setAdjLog((prev) => mergeAdjudicationLogs(prev, adjudications));
     }, [laneMapRef, props.event, props.node]);
 
+    const onLoadingChangeRef = React.useRef(props.onLoadingChange);
+    onLoadingChangeRef.current = props.onLoadingChange;
+
     useEffect(() => {
         let cancelled = false;
         const controller = new AbortController();
-        if (props.event) void fetchStatuses(() => cancelled, controller.signal).catch((error) => {
-            if (!cancelled && !controller.signal.aborted && error?.name !== "AbortError") {
-                console.error("Error loading adjudication statuses:", error);
-            }
-        });
+        if (props.event) {
+            onLoadingChangeRef.current?.(true);
+            void fetchStatuses(() => cancelled, controller.signal)
+                .catch((error) => {
+                    if (!cancelled && !controller.signal.aborted && error?.name !== "AbortError") {
+                        console.error("Error loading adjudication statuses:", error);
+                    }
+                })
+                .finally(() => {
+                    if (!cancelled && !controller.signal.aborted) {
+                        onLoadingChangeRef.current?.(false);
+                    }
+                });
+        } else {
+            onLoadingChangeRef.current?.(false);
+        }
         return () => {
             cancelled = true;
             controller.abort();
@@ -783,7 +804,14 @@ export default function AdjudicationLog(props: {
                     localeText={dataGridLocaleText}
                     rows={filteredLog}
                     columns={logColumns}
+                    getRowHeight={() => "auto"}
+                    getEstimatedRowHeight={() => 56}
                     sx={{
+                        '& .MuiDataGrid-cell': {
+                            display: 'flex',
+                            alignItems: 'center',
+                            py: 0.5,
+                        },
                         '& .MuiDataGrid-footerContainer': {
                             '@media print': { display: 'none' },
                         },

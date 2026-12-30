@@ -16,6 +16,8 @@ import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import SettingsIcon from '@mui/icons-material/Settings';
+import VolumeOffRoundedIcon from '@mui/icons-material/VolumeOffRounded';
+import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import LanguageSelector from '@/app/_components/LanguageSelector';
 import type {TrainingCoachUiStrings} from '@/lib/data/oscar/training/types';
 
@@ -35,6 +37,8 @@ export interface NavbarAccountAndUtilityControlsProps {
     visualUnreadAlert: boolean;
     continuousAlarmAudio: boolean;
     unreadAlarmCount: number;
+    volumeValue?: number;
+    onToggleAlarmAudioMute?: () => void;
     t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -54,8 +58,17 @@ export function NavbarAccountAndUtilityControls({
     visualUnreadAlert,
     continuousAlarmAudio,
     unreadAlarmCount,
+    volumeValue = 30,
+    onToggleAlarmAudioMute,
     t,
 }: NavbarAccountAndUtilityControlsProps) {
+    const isAudioMuted = volumeValue <= 0;
+    const audioAriaLabel = isAudioMuted ? t('alarmAudioUnmuteLabel') : t('alarmAudioMuteLabel');
+    const audioTooltip = isAudioMuted
+        ? t('alarmAudioStatusMuted')
+        : continuousAlarmAudio
+            ? t('alarmAudioStatusLatching', {volume: Math.round(volumeValue)})
+            : t('alarmAudioStatusActive', {volume: Math.round(volumeValue)});
     return (
         <Stack
             direction="row"
@@ -130,6 +143,35 @@ export function NavbarAccountAndUtilityControls({
                             {coachUi.walkthroughButtonLabel}
                         </Box>
                     </Button>
+                </Tooltip>
+            )}
+            {onToggleAlarmAudioMute && (
+                <Tooltip title={audioTooltip} arrow placement="top">
+                    <IconButton
+                        color={isAudioMuted ? 'error' : 'inherit'}
+                        aria-label={audioAriaLabel}
+                        aria-pressed={isAudioMuted}
+                        data-testid="navbar-alarm-audio-toggle"
+                        onClick={onToggleAlarmAudioMute}
+                        sx={{
+                            minInlineSize: 40,
+                            minBlockSize: 40,
+                            '@media (pointer: coarse)': {minInlineSize: 44, minBlockSize: 44},
+                        }}
+                    >
+                        <Badge
+                            color="warning"
+                            variant="dot"
+                            invisible={isAudioMuted || !continuousAlarmAudio}
+                            data-testid="navbar-alarm-audio-latching-badge"
+                        >
+                            {isAudioMuted ? (
+                                <VolumeOffRoundedIcon aria-hidden="true" />
+                            ) : (
+                                <VolumeUpRoundedIcon aria-hidden="true" />
+                            )}
+                        </Badge>
+                    </IconButton>
                 </Tooltip>
             )}
             <Tooltip title={t('operatorHelp')} arrow placement="top">
