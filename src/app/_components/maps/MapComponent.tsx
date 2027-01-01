@@ -892,6 +892,10 @@ export default function MapComponent({
                                     href,
                                     viewEventLabel: t('viewEvent'),
                                 }),
+                                {
+                                    autoPanPaddingTopLeft: L.point(60, 16),
+                                    autoPanPaddingBottomRight: L.point(16, 16),
+                                },
                             );
                             marker.getElement()?.setAttribute('data-occ-obs', obsId);
                             markers.set(key, marker);
@@ -1227,7 +1231,11 @@ export default function MapComponent({
                         if (curCached) markerRenderCacheRef.current.set(marker!, {...curCached, popupHtml: latestHtml});
                     }
                 });
-                marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
+                marker.bindPopup(nextPopupHtml, {
+                    offset: L.point(-5, -15),
+                    autoPanPaddingTopLeft: L.point(60, 16),
+                    autoPanPaddingBottomRight: L.point(16, 16),
+                });
                 laneMarkerLayersRef.current.set(laneName, marker);
                 markerRenderCacheRef.current.set(marker, {iconKey, popupHtml: nextPopupHtml});
             } else {
@@ -1239,7 +1247,11 @@ export default function MapComponent({
                     marker.setIcon(markerIcon);
                 }
                 if (!marker.getPopup()) {
-                    marker.bindPopup(nextPopupHtml, {offset: L.point(-5, -15)});
+                    marker.bindPopup(nextPopupHtml, {
+                    offset: L.point(-5, -15),
+                    autoPanPaddingTopLeft: L.point(60, 16),
+                    autoPanPaddingBottomRight: L.point(16, 16),
+                });
                 } else if (cached?.popupHtml !== nextPopupHtml) {
                     marker.setPopupContent(nextPopupHtml);
                 }
