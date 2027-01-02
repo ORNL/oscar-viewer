@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.9",
+      "dialogTitle": "Guia Rápido e Glossário do Operador do OSCAR 4.6.10",
       "dialogSubtitle": "Referência em linguagem clara para fluxos de trabalho do console, relatórios multiformato e terminologia de portais de radiação.",
       "tabs": {
         "pages": "Páginas do Console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recarregar e Ver Novidades"
     },
     "releases": {
+      "4.6.10": {
+        "title": "OSCAR 4.6.10 (Empanada) — Proteção contra rajadas de backup WSL 2 no Windows 11 e estabilidade 24/7",
+        "subtitle": "Protege hosts Windows 11 WSL 2 contra fragmentação de memória vmbus durante backups contínuos, mantém scripts de manutenção atualizados nas atualizações e confirma navegador 24/7 sem vazamento.",
+        "items": {
+          "wsl-backup-burst-hardening": {
+            "title": "Resiliência a rajadas de backup WSL 2 e sincronização automática do script de manutenção",
+            "summary": "Atualiza automaticamente %ProgramData%\\OSCAR\\wsl-maintenance.ps1 em init, start, restart e upgrade e detecta scripts obsoletos no host-check; reduz o temporizador interno de compactação de memória para 5 minutos com limite order >= 7 de 32 (mantendo o piso de 512 MiB de cache limpo, intervalo de 1 hora e política VHDX não esparso); adiciona ganchos condicionais limitados antes e depois de backups contínuos pesados e confirma memória estável do navegador 24/7 com notificações ativas.",
+            "routeLabel": "Abrir integridade do host e energia"
+          }
+        }
+      },
       "4.6.9": {
         "title": "OSCAR 4.6.9 (Empanada) — Proteção adversarial, memória limitada do renderizador e perfilamento nativo",
         "subtitle": "Limita cargas de estado de leitura 24/7 e escritas em localStorage, reforça limites de tempo e recuperação WSL, e aprimora estatísticas PostgreSQL, concorrência de autenticação e gravações atômicas.",
