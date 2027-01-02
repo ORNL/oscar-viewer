@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.9",
+      "dialogTitle": "Guía rápida y glosario del operador de OSCAR 4.6.10",
       "dialogSubtitle": "Referencia en lenguaje claro para flujos de consola, informes multiformato y terminología de pórticos de radiación.",
       "tabs": {
         "pages": "Páginas de consola",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recargar y ver novedades"
     },
     "releases": {
+      "4.6.10": {
+        "title": "OSCAR 4.6.10 (Empanada) — Protección ante ráfagas de respaldo WSL 2 en Windows 11 y verificación 24/7",
+        "subtitle": "Protege los equipos Windows 11 WSL 2 frente a la fragmentación de memoria vmbus durante respaldos continuos, mantiene actualizados los scripts de mantenimiento en las actualizaciones y confirma estabilidad 24/7 del navegador sin fugas.",
+        "items": {
+          "wsl-backup-burst-hardening": {
+            "title": "Resiliencia ante ráfagas de respaldo WSL 2 y sincronización automática del script de mantenimiento",
+            "summary": "Actualiza automáticamente %ProgramData%\\OSCAR\\wsl-maintenance.ps1 durante init, start, restart y upgrade y detecta scripts obsoletos en host-check; ajusta el temporizador interno de compactación de memoria a 5 minutos con umbral order >= 7 de 32 (conservando el mínimo de 512 MiB de caché limpia, espera de 1 hora y política VHDX no dispersa); añade ganchos condicionales acotados antes y después de respaldos continuos pesados y confirma memoria plana del navegador 24/7 con notificaciones activas.",
+            "routeLabel": "Abrir estado del host y energía"
+          }
+        }
+      },
       "4.6.9": {
         "title": "OSCAR 4.6.9 (Empanada) — Endurecimiento adversarial, memoria acotada del renderizador y perfilado nativo",
         "subtitle": "Acota las cargas de estado de lectura del tablero 24/7 y el uso de localStorage, refuerza los presupuestos de tiempo de espera y la recuperación WSL, y mejora las estadísticas PostgreSQL, la concurrencia de autenticación y el almacenamiento atómico.",

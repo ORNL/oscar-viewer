@@ -1,3 +1,8 @@
+## 4.6.10 (2027-01-02)
+
+### Release Alignment (`OSCAR 4.6.10 Empanada`)
+- Synchronizes package metadata (`4.6.10`), `WhatsNewCatalog`, and all 11 localized `help.json` Operator Quick Guide & What's New packs (`en`, `es`, `fr`, `el`, `zh`, `hi`, `ar`, `bn`, `pt`, `ru`, `ur`) with **OSCAR 4.6.10 (Empanada)** (Windows 11 WSL 2 `vmbus` backup-burst hardening, automatic `wsl-maintenance.ps1` upgrade sync, and verified zero-leak 24/7 browser endurance under live notifications).
+
 ## 4.6.9 (2027-01-01)
 
 ### Adversarial Hardening & 24/7 Renderer Memory Boundness

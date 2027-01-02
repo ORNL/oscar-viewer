@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.9",
+      "dialogTitle": "Guide rapide opérateur et glossaire OSCAR 4.6.10",
       "dialogSubtitle": "Référence en langage clair pour les flux de console, les rapports multiformats et la terminologie des portiques.",
       "tabs": {
         "pages": "Pages de la console",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Recharger et voir les nouveautés"
     },
     "releases": {
+      "4.6.10": {
+        "title": "OSCAR 4.6.10 (Empanada) — Protection contre les rafales de sauvegarde WSL 2 et stabilité 24/7",
+        "subtitle": "Protège les hôtes Windows 11 WSL 2 contre la fragmentation mémoire vmbus lors des sauvegardes continues, actualise les scripts de maintenance lors des mises à niveau et confirme l'absence de fuite navigateur 24/7.",
+        "items": {
+          "wsl-backup-burst-hardening": {
+            "title": "Résilience aux rafales de sauvegarde WSL 2 et synchronisation automatique du script de maintenance",
+            "summary": "Met à jour automatiquement %ProgramData%\\OSCAR\\wsl-maintenance.ps1 lors des opérations init, start, restart et upgrade tout en détectant les scripts obsolètes dans host-check, ramène le minuteur interne de compactage mémoire à 5 minutes avec un seuil order >= 7 de 32 (en préservant le plancher de 512 MiB de cache propre, le délai d'une heure et la politique VHDX non clairsemée), ajoute des points de compactage conditionnels bornés avant et après les sauvegardes continues et confirme une empreinte mémoire navigateur stable 24/7 avec notifications actives.",
+            "routeLabel": "Ouvrir l'état de l'hôte et alimentation"
+          }
+        }
+      },
       "4.6.9": {
         "title": "OSCAR 4.6.9 (Empanada) — Durcissement adversarial, mémoire moteur bornée et profilage navigateur natif",
         "subtitle": "Borne la taille d'état de lecture du tableau 24/7 et les écritures localStorage, durcit les délais système et la reprise WSL, et renforce les statistiques PostgreSQL, la concurrence d'authentification et les écritures atomiques.",

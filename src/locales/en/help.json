@@ -1,7 +1,7 @@
 {
   "helpDialog": {
     "content": {
-      "dialogTitle": "OSCAR 4.6.9 Operator Quick Guide & Glossary",
+      "dialogTitle": "OSCAR 4.6.10 Operator Quick Guide & Glossary",
       "dialogSubtitle": "Plain-language reference for console workflows, multi-format reports, and radiation portal terminology.",
       "tabs": {
         "pages": "Console Pages",
@@ -342,6 +342,17 @@
       "viewWhatsNewAfterUpgradeBtn": "Reload & View What's New"
     },
     "releases": {
+      "4.6.10": {
+        "title": "OSCAR 4.6.10 (Empanada) — Windows 11 WSL 2 Backup-Burst Hardening & 24/7 Stability Verification",
+        "subtitle": "Protects Windows 11 WSL 2 hosts against vmbus memory fragmentation during continual backups, keeps host maintenance scripts current across upgrades, and confirms leak-free 24/7 browser endurance.",
+        "items": {
+          "wsl-backup-burst-hardening": {
+            "title": "Windows 11 WSL 2 Backup-Burst Resilience & Automatic Maintenance Script Sync",
+            "summary": "Automatically refreshes %ProgramData%\\OSCAR\\wsl-maintenance.ps1 on init, start, restart, and upgrade while detecting stale scripts in host-check, tightens the in-VM memory compaction timer to 5 minutes with an order >= 7 reserve threshold of 32 (preserving the 512 MiB clean-cache floor, 1-hour cooldown, and non-sparse VHDX policy), adds bounded conditional pre- and post-backup compaction hooks during continual backups, and confirms flat 24/7 browser memory with live notifications enabled.",
+            "routeLabel": "Open Host & Power Health"
+          }
+        }
+      },
       "4.6.9": {
         "title": "OSCAR 4.6.9 (Empanada) — Adversarial Hardening, Bounded Renderer Memory & Native Browser Profiling",
         "subtitle": "Bounds 24/7 wallboard read-state payloads and localStorage churn, hardens host timeout budgets and wedged-WSL recovery, and upgrades PostgreSQL statistics, auth concurrency, and atomic bucket storage.",
